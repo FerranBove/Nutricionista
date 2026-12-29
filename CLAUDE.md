@@ -43,7 +43,7 @@ Los dos procesos son independientes y pueden acabar en cualquier orden. Los camb
 - `src/datos/`: único lugar con consultas a Supabase
 - `src/supabase.js`: cliente único
 - `supabase/migrations/`: cambios de base de datos en SQL
-- `tests/bd/`: tests de RLS y funciones SQL
+- `tests/bd/`: tests de RLS y funciones SQL; `base.js` imita los roles y permisos por defecto de Supabase
 - `wrangler.jsonc`: despliegue; `name` debe seguir siendo `nutricionista`
 
 ## Comandos
@@ -79,7 +79,7 @@ Los dos procesos son independientes y pueden acabar en cualquier orden. Los camb
   3. `grant` explícito a `authenticated` solo de lo necesario; a `anon`, solo si el dato es público
   4. índices en las columnas que usan las políticas y los filtros
 - Avisar y pedir confirmación antes de una migración que borre o transforme datos.
-- `comprobacion` es una tabla de prueba. Se elimina en la fase 1.
+- Toda función nueva: `set search_path = ''`, `revoke` de `execute` a `public`, `anon` y `authenticated`, y `grant` solo a quien la necesite.
 - Toda política nueva lleva tests que prueben también lo que NO se puede hacer.
 
 Ejemplo:
@@ -127,7 +127,8 @@ create policy "Cada usuario gestiona lo suyo" on public.ejemplo
 ## Estado
 - Infraestructura funcionando: probada la lectura de Supabase desde la web publicada (29/12/2026).
 - Fase 0 terminada y aprobada (29/12/2026).
-- Fase actual: 1, sin empezar.
-- Hasta entonces no hay login: la web publicada enseña Hoy y Semana con datos ficticios de `src/composables/useMuestra.js` y no consulta Supabase.
+- Fase actual: 1. Parte A (base de datos) hecha y pendiente de push; parte B (pantallas) sin empezar.
+- Confirmación de email: debe estar desactivada en Supabase solo durante las pruebas.
+- Hasta la parte B no hay login: la web publicada enseña Hoy y Semana con datos ficticios de `src/composables/useMuestra.js` y no consulta Supabase.
 
 Mantener este archivo al día cuando cambie algo de lo anterior.

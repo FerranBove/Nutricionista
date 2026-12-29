@@ -123,6 +123,7 @@ Obligatorio:
 3. Excluir platos cuyos ingredientes no estén completos si el paciente tiene alguna alergia.
 4. Respetar si el plato es para comida, cena o ambas.
 5. Mantener los huecos bloqueados por el nutricionista.
+6. Si la ficha tiene contenido en «otras alergias», el generador no puede garantizar que el menú las respete: es texto libre y no se compara con los ingredientes. Debe avisarlo, mostrar ese texto y exigir una revisión manual antes de publicar.
 
 Preferencias, por puntuación:
 - no repetir plato en la semana, ni los del menú anterior
@@ -157,16 +158,16 @@ Barra inferior: **Hoy · Semana · Menú · Evolución**. Perfil e idioma, arrib
 ### Nutricionista (ordenador primero, usable en móvil)
 Navegación: **Pacientes · Platos · Alimentos**.
 
-1. **Pacientes**: buscador, alta, archivo y borrado definitivo con confirmación.
+1. **Pacientes**: buscador, alta, archivo y borrado definitivo con confirmación. Archivar solo oculta de la lista: el paciente conserva el acceso. Borrar elimina la ficha y sus datos, pero no la cuenta de correo, que se queda sin ficha y se elimina desde el panel de Supabase.
 2. **Ficha**, con pestañas:
    - *Resumen*: cumplimiento desde la última medición, notas del paciente y última evolución.
-   - *Datos*: nombre, fecha de nacimiento (la edad se calcula), altura, teléfono, trabajo, deporte, alergias, alimentos que no le gustan, días de táper y notas privadas.
+   - *Datos*: nombre, fecha de nacimiento (la edad se calcula), altura, teléfono, trabajo, deporte, alergias, «otras alergias» en texto libre (visible y destacado), alimentos que no le gustan, días de táper y notas privadas.
    - *Objetivos*
    - *Pauta*: raciones de proteína, cantidades, desayuno, merienda y consejos
    - *Menús*
    - *Medidas*
    - *Registros*: mismas vistas que el paciente, en solo lectura
-   - *Acceso*: crear, copiar y anular la invitación
+   - *Acceso*: crear, copiar y anular la invitación. El enlace solo se puede copiar al crearlo, porque no se guarda; crear otro anula el anterior
 3. **Platos**: listado con filtros y edición.
 4. **Alimentos**: diccionario por categoría, con opción de añadir alimentos.
 
@@ -178,8 +179,8 @@ Nombres en español, sin tildes. Salvo que se indique, `id uuid` y `created_at`.
 
 **Personas**
 - `perfiles`: `id` (= `auth.users.id`), `rol` (`nutricionista`, `paciente`), `nombre`, `idioma` (`ca`, `es`)
-- `pacientes`: `nutricionista_id`, `usuario_id` (único, nulo hasta aceptar la invitación), `nombre`, `apellidos`, `fecha_nacimiento`, `altura_cm`, `telefono`, `trabajo`, `deporte`, `dias_taper` (smallint[]), `archivado`
-- `notas_privadas`: `paciente_id`, `texto`. Tabla aparte porque el paciente no debe poder leerla.
+- `pacientes`: `nutricionista_id`, `usuario_id` (único, nulo hasta aceptar la invitación), `nombre`, `apellidos`, `fecha_nacimiento`, `altura_cm`, `telefono`, `trabajo`, `deporte`, `dias_taper` (smallint[], 1 = lunes), `otras_alergias` (texto libre), `archivado`
+- `notas_privadas`: `paciente_id` (clave), `texto`. Tabla aparte porque el paciente no debe poder leerla.
 - `invitaciones`: `paciente_id`, `token_hash`, `caduca_at` (7 días), `usada_at`, `anulada_at`
 - `paciente_alergenos`: `paciente_id`, `alergeno_id`
 - `paciente_alimentos`: `paciente_id`, `alimento_id`, `motivo` (`alergia`, `no_gusta`)
@@ -215,7 +216,7 @@ Nombres en español, sin tildes. Salvo que se indique, `id uuid` y `created_at`.
 - `mediciones`: `paciente_id`, `fecha`, `peso_kg`, `cintura_max_cm`, `cintura_min_cm`, `cadera_cm`. Único por paciente y fecha. Al menos un valor.
 - `notas_consulta`: `paciente_id`, `texto`, `tratada`
 
-Los cambios que tocan varias tablas o filas (iniciar semana, registrar comida y recolocar tarjetas, guardar una pauta completa, publicar menú) se hacen con funciones SQL transaccionales, `security invoker`, para no dejar datos a medias. La lógica de recolocación se calcula en `src/dominio/`; la función SQL valida y guarda.
+Los cambios que tocan varias tablas o filas (iniciar semana, registrar comida y recolocar tarjetas, guardar una pauta completa, publicar menú) se hacen con funciones SQL transaccionales, `security invoker`, para no dejar datos a medias. La excepción es `aceptar_invitacion` (apartado 5). La lógica de recolocación se calcula en `src/dominio/`; la función SQL valida y guarda.
 
 ## 5. Seguridad
 
@@ -230,10 +231,13 @@ Los cambios que tocan varias tablas o filas (iniciar semana, registrar comida y 
 | Diccionarios comunes | Leer | Leer; escribir solo alimentos propios |
 
 - Funciones auxiliares en un esquema `privado` no expuesto: `es_mi_ficha(paciente_id)` y `es_mi_paciente(paciente_id)`, `security definer`, `set search_path = ''`, con permiso de ejecución solo para `authenticated`.
+- Toda función lleva `search_path` vacío. Se revoca `execute` a `public`, `anon` y `authenticated`, y se concede solo a quien la necesite.
+- `nutricionista_id` y `usuario_id` de una ficha no se pueden escribir desde la API: el primero sale de `auth.uid()` y el segundo lo pone `aceptar_invitacion`.
 - Nadie puede cambiar su propio `rol`: dar `update` solo sobre `nombre` e `idioma`.
 - La ruta por rol en la web es comodidad; quien protege es RLS.
-- **Invitación:** token aleatorio de 32 bytes generado en el navegador. Se guarda solo su hash SHA-256. El enlace lo lleva detrás de `#`, para que no llegue a los registros del servidor. Una función `aceptar_invitacion(token)` comprueba hash, caducidad y uso, crea el perfil `paciente` y enlaza la ficha en una sola operación.
-- Registrarse sin invitación válida no da acceso a nada.
+- **Invitación:** token aleatorio de 32 bytes generado en el navegador. Se guarda solo su hash SHA-256. El enlace lo lleva detrás de `#`, para que no llegue a los registros del servidor. Una función `aceptar_invitacion(token)` comprueba hash, caducidad y uso, crea el perfil `paciente` y enlaza la ficha en una sola operación. Es `security definer`, porque nadie puede crear perfiles directamente. Bloquea la fila para que no se use dos veces a la vez, da el mismo error en todos los fallos, sirve para una cuenta que ya es paciente pero no tiene ficha y nunca cambia un rol.
+- **Enlaces con `#`:** Supabase también puede usar el `#` en los de recuperar contraseña (`#access_token=…`, `#error=…`). La invitación tiene ruta y nombre propios, `/invitacion#invitacion=TOKEN`, y la recuperación usa otra ruta. El token se borra de la URL en cuanto se lee.
+- Registrarse sin invitación válida no da acceso a nada, tampoco a los diccionarios.
 - El primer nutricionista se crea a mano: registro normal y una sentencia en el SQL Editor que Claude prepara.
 - La PWA solo guarda en caché los archivos de la web, nunca respuestas de Supabase.
 - Al cerrar sesión se limpia el estado en memoria.
@@ -269,7 +273,7 @@ Una fase por conversación. No pasar a la siguiente sin el visto bueno del usuar
 **Fase 0. Base y estilo.** Vue, rutas, idiomas, tests, estilos de `DESIGN.md`, icono nuevo y dos pantallas de muestra con datos ficticios: Hoy y Semana.
 *Hecho cuando:* se ven bien a 360 px y 1280 px, se cambia de idioma y el usuario aprueba el estilo.
 
-**Fase 1. Acceso y pacientes.** Registro, login, recuperar contraseña, roles, alta de pacientes, datos de la ficha, alergias, invitaciones. Diccionarios cargados. Borrar la tabla `comprobacion`.
+**Fase 1. Acceso y pacientes.** Registro, login, recuperar contraseña, roles, alta de pacientes, datos de la ficha, alergias, invitaciones. Diccionarios cargados. Borrar la tabla `comprobacion`. Va en dos pushes: A, base de datos; B, pantallas, que así se pueden probar en local.
 *Hecho cuando:* se crea un paciente ficticio, se acepta su invitación desde una ventana privada y pasan los tests de RLS.
 
 **Fase 2. Objetivos y registro diario.** Objetivos por paciente, contadores de Hoy y edición de días pasados.
@@ -282,7 +286,7 @@ Una fase por conversación. No pasar a la siguiente sin el visto bueno del usuar
 
 **Fase 5. Medidas.** Alta, tabla, gráficas y resumen desde la última medición.
 
-**Fase 6. Platos y menús.** Platos, menú manual, publicación y vista del paciente. Después, el generador.
+**Fase 6. Platos y menús.** Pantalla Alimentos, con los permisos para escribir los propios. Platos, menú manual, publicación y vista del paciente. Después, el generador.
 *Hecho cuando:* el generador cumple todas las reglas obligatorias en tests con muchas semillas.
 
 **Fase 7. Cierre.** Notas de consulta, resumen para la visita, exportar los datos de un paciente en JSON, accesibilidad y repaso en Android e iPhone.
@@ -296,6 +300,6 @@ Bloqueante. No basta con que la app funcione.
 - Región del proyecto de Supabase dentro de la UE.
 - Copias de seguridad automáticas y restauración probada.
 - Proyecto de Supabase separado para pruebas.
-- Servicio de correo propio y confirmación de email activada.
+- Servicio de correo propio y confirmación de email activada. Está desactivada solo durante las pruebas.
 - Verificación en dos pasos para el nutricionista.
 - Un profesional debe revisar diccionario, alérgenos y plantillas.
