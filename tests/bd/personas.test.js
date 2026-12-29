@@ -134,7 +134,10 @@ describe('paciente', () => {
     expect(ids).toEqual(expect.arrayContaining(['pollo', 'propio_1']));
     expect(ids).not.toContain('propio_2');
     expect(await filas(PAC_A, "select * from alimento_alergenos where alimento_id = 'propio_2'")).toEqual([]);
-    await expect(api(PAC_A, "update alimentos set nombre_ca = 'X'")).rejects.toThrow(SIN_PERMISO);
+    // Desde la fase 6 hay permiso para los propios: RLS deja sin efecto lo demás
+    expect((await api(PAC_A, "update alimentos set nombre_ca = 'X'")).afectadas).toBe(0);
+    expect(await real("select 1 from alimentos where nombre_ca = 'X'")).toEqual([]);
+    await expect(api(PAC_A, "insert into alimentos (categoria_id, nombre_ca) values ('otro', 'X')")).rejects.toThrow(RLS);
   });
 });
 

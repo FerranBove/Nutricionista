@@ -117,3 +117,18 @@ Si se corta la sesión, continuar por la primera fase sin marcar como publicada.
 **Qué probar**
 - Nutricionista: Mesures, apuntar tres mediciones con fechas distintas, corregir una y borrar otra. Después, Resum.
 - Paciente: Evolució, en móvil y ordenador, y en los dos idiomas.
+
+## Fase 6. Platos y menús
+
+**Plan**
+- Migración: permisos para escribir alimentos propios, `platos`, `plato_alimentos`, `menus`, `menu_huecos`, `plato_id` en `comidas`, y las funciones para guardar y publicar. Un disparador impide publicar un menú con alérgenos aunque no se pase por la web. En un push anterior al de las pantallas.
+- Reglas en `src/dominio/menus.js`: conflictos con las alergias, cantidades de un plato según la pauta y generador con semilla, con tests de 200 semillas por caso.
+- Nutricionista: Aliments y Plats en la navegación, y pestaña Menús en la ficha (a mano o con el generador, borrador, publicar, duplicar, archivar).
+- Paciente: el menú publicado con cantidades, el plato en Hoy y Semana, y el tablero que empieza con las proteínas del menú.
+
+**Decisiones de la base de datos**
+- En una semana vale el último menú publicado que ya ha empezado. Publicar otro para el mismo lunes archiva el anterior.
+- Lo publicado no se edita: se duplica a un borrador nuevo.
+- Un ingrediente opcional cuenta igual que los demás para las alergias. «Otras alergias» cuenta como alergia: exige platos con todos los ingredientes.
+- Un plato o un alimento en uso no se puede borrar. Los platos se pueden archivar.
+- `personas.test.js` comprobaba que un paciente recibía `permission denied` al cambiar alimentos. Ahora existe ese permiso para los alimentos propios del nutricionista y RLS deja el cambio sin efecto: el test comprueba que afecta a 0 filas, que nada cambia y que tampoco puede añadirlos. No es más débil.
