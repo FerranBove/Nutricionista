@@ -164,26 +164,98 @@ describe('menús', () => {
     await expect(api(NUTRI, `update menus set estado = 'publicado', publicado_at = now(), vigente_desde = '${f.anterior}'`)).rejects.toThrow('semana_pasada');
     expect(await estados()).toEqual(['borrador']);
   });
-  it('otro menú para el mismo lunes archiva el anterior; para otro lunes, no', async () => {
+  it('otro menú para el mismo lunes despublica el anterior; para otro lunes, no', async () => {
     await publicar(NUTRI, await menu());
     await publicar(NUTRI, await menu(NUTRI, { desde: f.siguiente }));
     expect(await estados()).toEqual(['publicado', 'publicado']);
     await publicar(NUTRI, await menu());
-    expect(await estados()).toEqual(['archivado', 'publicado', 'publicado']);
-    expect(await filas(PAC_A, 'select 1 from menus')).toHaveLength(3);
+    expect(await estados()).toEqual(['borrador', 'publicado', 'publicado']);
+    expect(await filas(PAC_A, 'select 1 from menus')).toHaveLength(2);
   });
-  it('lo publicado no se cambia ni se borra, solo se archiva', async () => {
+  it('lo publicado no se cambia a mano', async () => {
     const id = await menu();
     await publicar(NUTRI, id);
     await expect(menu(NUTRI, { id })).rejects.toThrow('menu_no_borrador');
     await expect(publicar(NUTRI, id)).rejects.toThrow('menu_no_borrador');
-    expect(await afectadas(NUTRI, 'delete from menus')).toBe(0);
     expect(await afectadas(NUTRI, 'delete from menu_huecos')).toBe(0);
     await expect(api(NUTRI, `insert into menu_huecos (menu_id, dia, momento) values ('${id}', 1, 'cena')`)).rejects.toThrow(RLS);
-    await expect(api(NUTRI, "update menus set estado = 'borrador'")).rejects.toThrow('menu_no_borrador');
-    await expect(api(NUTRI, "update menus set nombre = 'x'")).rejects.toThrow('menu_no_borrador');
-    expect(await afectadas(NUTRI, "update menus set estado = 'archivado'")).toBe(1);
-    await expect(api(NUTRI, "update menus set estado = 'publicado'")).rejects.toThrow('menu_no_borrador');
+    for (const cambio of ["nombre = 'x'", "estado = 'borrador', nombre = 'x'", `estado = 'borrador', vigente_desde = '${f.siguiente}'`, "estado = 'borrador', publicado_at = null"]) {
+      await expect(api(NUTRI, `update menus set ${cambio}`)).rejects.toThrow('menu_no_borrador');
+    }
+    expect(await estados()).toEqual(['publicado']);
+  });
+  const despublicar = (usuario = NUTRI) => afectadas(usuario, "update menus set estado = 'borrador' where estado = 'publicado'");
+  const empezoHaceSemanas = async () => {
+    await real('alter table menus disable trigger validar_publicacion');
+    await real(`update menus set vigente_desde = '${f.anterior}'`);
+    await real('alter table menus enable trigger validar_publicacion');
+  };
+  it('al despublicar, el paciente deja de verlo; se puede cambiar y volver a publicar', async () => {
+    const p = await plato();
+    const id = await menu(NUTRI, { lista: huecos(p) });
+    await publicar(NUTRI, id);
+    for (const otro of [PAC_A, PAC_B, NUTRI_2, NUEVO]) expect(await despublicar(otro)).toBe(0);
+    expect(await despublicar()).toBe(1);
+    for (const tabla of ['menus', 'menu_huecos', 'platos', 'plato_alimentos']) expect(await filas(PAC_A, `select 1 from ${tabla}`)).toEqual([]);
+    // A mano sigue sin poderse publicar: hace falta la revisión
+    await expect(api(NUTRI, "update menus set estado = 'publicado'")).rejects.toThrow('falta_revision');
+    await menu(NUTRI, { id, desde: f.siguiente, lista: huecos(p) });
+    await publicar(NUTRI, id);
+    expect(await filas(PAC_A, 'select id, vigente_desde::text from menus')).toEqual([{ id, vigente_desde: f.siguiente }]);
+  });
+  it('volver a publicar comprueba otra vez las alergias', async () => {
+    const id = await menu(NUTRI, { lista: huecos(await plato()) });
+    await publicar(NUTRI, id);
+    await despublicar();
+    await real(`insert into paciente_alergenos values ('${FICHA_A}', 'crustaceos')`);
+    await expect(publicar(NUTRI, id)).rejects.toThrow('menu_con_alergenos');
+  });
+  it('uno que ya valía desde hace semanas se vuelve a publicar con su fecha, pero no con otra pasada', async () => {
+    const id = await menu();
+    await publicar(NUTRI, id);
+    await empezoHaceSemanas();
+    await despublicar();
+    await menu(NUTRI, { id, desde: f.anterior });
+    await publicar(NUTRI, id);
+    expect(await filas(PAC_A, 'select vigente_desde::text from menus')).toEqual([{ vigente_desde: f.anterior }]);
+    await despublicar();
+    await menu(NUTRI, { id, desde: f.siguiente });
+    await menu(NUTRI, { id, desde: f.anterior });
+    await expect(publicar(NUTRI, id)).rejects.toThrow('semana_pasada');
+    // Ni diciendo a mano que ya se había publicado
+    await api(NUTRI, 'update menus set publicado_at = now()');
+    await expect(publicar(NUTRI, id)).rejects.toThrow('semana_pasada');
+  });
+  it('se elimina esté como esté, y las comidas del paciente se quedan', async () => {
+    const p = await plato();
+    await publicar(NUTRI, await menu(NUTRI, { lista: huecos(p) }));
+    await menu(NUTRI, { desde: f.siguiente });
+    await api(PAC_A, "insert into comidas (paciente_id, fecha, momento, plato_id) values ($1, $2, 'comida', $3)", [FICHA_A, f.hoy, p]);
+    for (const otro of [PAC_A, PAC_B, NUTRI_2, NUEVO]) expect(await afectadas(otro, 'delete from menus')).toBe(0);
+    expect(await afectadas(NUTRI, 'delete from menus')).toBe(2);
+    expect(await real('select 1 from menu_huecos')).toEqual([]);
+    expect(await filas(PAC_A, 'select c.plato_id, p.nombre_ca from comidas c join platos p on p.id = c.plato_id')).toEqual([{ plato_id: p, nombre_ca: 'Fideuà' }]);
+    expect(await afectadas(PAC_A, "update comidas set nota = 'bo'")).toBe(1);
+  });
+  it('uno sustituido se vuelve a publicar, y uno eliminado no se puede guardar', async () => {
+    const [a, b] = [await menu(), await menu()];
+    for (const id of [a, b, a]) await publicar(NUTRI, id);
+    expect(await filas(PAC_A, 'select id from menus')).toEqual([{ id: a }]);
+    await afectadas(NUTRI, 'delete from menus');
+    await expect(menu(NUTRI, { id: b })).rejects.toThrow('menu_no_borrador');
+  });
+  it('los archivados de antes valen como sin publicar', async () => {
+    const id = await menu();
+    await publicar(NUTRI, id);
+    expect(await afectadas(NUTRI, "update menus set estado = 'archivado'")).toBe(1); // la web anterior
+    expect(await filas(PAC_A, 'select 1 from menus')).toEqual([]);
+    expect(await filas(PAC_A, 'select 1 from menu_huecos')).toEqual([]);
+    await publicar(NUTRI, id);
+    await real("update menus set estado = 'archivado'");
+    await menu(NUTRI, { id, desde: f.siguiente });
+    expect(await estados()).toEqual(['borrador']);
+    await publicar(NUTRI, id);
+    expect(await filas(PAC_A, 'select 1 from menus')).toHaveLength(1);
   });
   it('borrar la pauta con la que se hizo no rompe un menú publicado', async () => {
     const [{ id: pauta }] = await real(`insert into pautas (paciente_id, vigente_desde) values ('${FICHA_A}', '${f.siguiente}') returning id`);
@@ -252,7 +324,7 @@ describe('corregir un menú publicado', () => {
     await expect(corregir(null, id, huecos())).rejects.toThrow(SIN_PERMISO);
     await expect(corregir(NUTRI, await menu(NUTRI, { desde: f.siguiente }), huecos())).rejects.toThrow('menu_no_publicado');
     await expect(corregir(NUTRI, id, huecos(await plato(NUTRI_2)))).rejects.toThrow(RLS);
-    await afectadas(NUTRI, `update menus set estado = 'archivado' where id = '${id}'`);
+    await afectadas(NUTRI, `update menus set estado = 'borrador' where id = '${id}'`);
     await expect(corregir(NUTRI, id, huecos())).rejects.toThrow('menu_no_publicado');
   });
   it('no deja colar alérgenos ni platos incompletos, y el menú queda como estaba', async () => {
@@ -308,7 +380,7 @@ describe('plato de una comida', () => {
     expect(await afectadas(NUTRI, `delete from platos where id = '${p}'`)).toBe(1);
     expect(await real('select plato_id from comidas')).toEqual([{ plato_id: null }]);
   });
-  it('se guarda con el tablero', async () => {
+  it('se guarda con el tablero, y no si el menú se ha despublicado', async () => {
     const p = await plato();
     await publicar(NUTRI, await menu(NUTRI, { lista: huecos(p) }));
     const lista = Array.from({ length: 14 }, (_, i) => ({ fecha: null, dia: Math.floor(i / 2), momento: i % 2 ? 'cena' : 'comida' }));
@@ -316,5 +388,15 @@ describe('plato de una comida', () => {
     await api(PAC_A, 'select guardar_tablero($1, 0, $2::jsonb, $3::jsonb)', [f.lunes, JSON.stringify(lista),
       JSON.stringify({ fecha: f.lunes, momento: 'comida', proteina_id: 'pescado_blanco', plato_id: p })]);
     expect(await filas(NUTRI, 'select plato_id from comidas')).toEqual([{ plato_id: p }]);
+    await real("update menus set estado = 'borrador'; ");
+    const guardar = (momento) => api(PAC_A, 'select guardar_tablero($1, 1, $2::jsonb, $3::jsonb)', [f.lunes, JSON.stringify(lista),
+      JSON.stringify({ fecha: f.lunes, momento, proteina_id: 'pescado_blanco', plato_id: p })]);
+    // La ya apuntada se puede corregir; sin ella, ese plato ya no se admite
+    await guardar('comida');
+    await real('savepoint s');
+    await real('delete from comidas');
+    await expect(api(PAC_A, 'select guardar_tablero($1, 2, $2::jsonb, $3::jsonb)', [f.lunes, JSON.stringify(lista),
+      JSON.stringify({ fecha: f.lunes, momento: 'comida', proteina_id: 'pescado_blanco', plato_id: p })])).rejects.toThrow(RLS);
+    await real('rollback to savepoint s');
   });
 });
