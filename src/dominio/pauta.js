@@ -21,8 +21,8 @@ const toma = (nombre) => ([grupo_ca, grupo_es, texto_ca, texto_es]) =>
 // Valores de ejemplo del nutricionista. Lo que no está aquí está «sin definir».
 export const PLANTILLA_PAUTA = {
   verdura_min_g: 150,
-  verdura_max_g: 200,
-  aceite_min_g: 10,
+  verdura_max_g: null, // la verdura es un mínimo y el aceite, un máximo
+  aceite_min_g: null,
   aceite_max_g: 15,
   proteinas: PROTEINAS.map((categoria_id) => ({ categoria_id, raciones: RACIONES[categoria_id] })),
   cantidades: [

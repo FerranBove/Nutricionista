@@ -239,3 +239,10 @@ Pedido: quitar archivar; que se puedan editar, eliminar, despublicar y publicar.
 - Si el paciente tiene la app abierta y apunta un plato de un menú recién despublicado, la comida se guarda sin el nombre del plato.
 - Si un menú ha cambiado en otro dispositivo, no se publica ni se elimina sin haber visto cómo está ahora.
 - Comprobado: 283 tests, recorridos y revisión independiente (0 graves, 3 medios y 5 menores, corregidos).
+
+## Cantidades: máximo o mínimo (29/12/2026)
+Pedido: indicar al paciente si cada peso es máximo o mínimo. Todos son máximos, menos verdura y fruta.
+- «máx» o «mín» en pequeño delante de cada cantidad: Menú, Hoy, menús anteriores, detalle de una comida y textos de desayuno y merienda (`src/dominio/topes.js`).
+- La verdura pide solo el mínimo y el aceite solo el máximo; antes eran intervalos. Sin migración: de las pautas guardadas se enseña el número que vale, y el otro se vacía al volver a guardarlas.
+- La fruta solo tiene cantidades en los textos de desayuno y merienda. Pauta enseña debajo de cada texto cómo lo verá el paciente.
+- Los consejos son texto libre y no se marcan.

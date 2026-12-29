@@ -397,10 +397,8 @@
     "por_comida": "En cada comida",
     "verdura": "Verdura",
     "aceite": "Aceite de oliva",
-    "entre": "Entre",
-    "y": "y",
     "cantidades": "Cantidades",
-    "cantidades_ayuda": "Lo que dejes vacío saldrá como «sin definir».",
+    "cantidades_ayuda": "Son pesos máximos. Lo que dejes vacío saldrá como «sin definir».",
     "cantidad": "cantidad",
     "unidad": "Unidad",
     "otro_alimento": "Otro alimento",
@@ -412,7 +410,11 @@
     "consejo": "Consejo {n}",
     "anadir_consejo": "Añadir un consejo",
     "en_ca": "{campo} (catalán)",
-    "en_es": "{campo} (castellano)"
+    "en_es": "{campo} (castellano)",
+    "verdura_tope": "Verdura (mínimo)",
+    "aceite_tope": "Aceite de oliva (máximo)",
+    "vera": "El paciente verá:",
+    "sin_tope": "El paciente no verá si los pesos son máximos o mínimos, porque se mezcla la fruta o la verdura con otras cosas. Ponlas en un grupo aparte o escríbelo en el texto."
   },
   "unidad": {
     "g": "gramos",
@@ -423,12 +425,11 @@
     "sin_definir": "sin definir",
     "crudo": "crudo",
     "cocido": "cocido",
-    "con_cocido": "{crudo} crudo, {cocido} cocido",
     "unidades": "1 unidad | {n} unidades",
-    "entre": "de {min} a {max} g por comida",
-    "minimo": "como mínimo {n} g por comida",
-    "maximo": "como máximo {n} g por comida",
-    "rango": "{min}–{max} g"
+    "max": "máx",
+    "min": "mín",
+    "max_largo": "como máximo",
+    "min_largo": "como mínimo"
   },
   "toma": {
     "desayuno": "Desayuno",
@@ -436,7 +437,7 @@
   },
   "menu": {
     "sin_pauta": "Tu nutricionista todavía no ha guardado la pauta para esta semana. Cuando lo haga, en Menú verás cuánto te toca de cada alimento. Mientras tanto, puedes apuntar qué comes.",
-    "en_crudo": "Pesado en crudo, si no se dice otra cosa.",
+    "en_crudo": "«máx» es lo máximo que puedes comer y «mín», lo mínimo. Pesado en crudo, si no se dice otra cosa.",
     "alimento": "Alimento",
     "guia": "Guía de alimentos",
     "semana": "Semana",

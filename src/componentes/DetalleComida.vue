@@ -9,12 +9,13 @@ import { useTablero } from '../composables/useTablero.js';
 import { cantidadDe } from '../dominio/pauta.js';
 import { DETALLE_VACIO, tieneDetalle } from '../dominio/tablero.js';
 import AvisoError from './AvisoError.vue';
+import CantidadPauta from './CantidadPauta.vue';
 
 // Detalle opcional de una comida ya registrada
 const { pauta } = defineProps({ pauta: { type: Object, default: null } });
 const emit = defineEmits(['guardar']);
 const { t } = useI18n();
-const { nombreDe, nombreProteina, nombreHueco, cantidad } = useFormato();
+const { nombreDe, nombreProteina, nombreHueco, partes } = useFormato();
 const { alimentos } = useDetalle();
 const { borrador, platoPrevisto } = useTablero();
 const { platos } = usePlatos();
@@ -86,7 +87,7 @@ function guardar() {
             <option v-for="u in ['g', 'ml', 'unidad']" :key="u" :value="u">{{ t(`unidad.${u}`) }}</option>
           </select>
         </div>
-        <p class="secundario">{{ t('detalle.segun_pauta', { cantidad: cantidad(dePauta) }) }}</p>
+        <p class="secundario"><i18n-t keypath="detalle.segun_pauta" scope="global"><template #cantidad><CantidadPauta :partes="partes(dePauta)" /></template></i18n-t></p>
       </fieldset>
 
       <fieldset>
@@ -103,7 +104,7 @@ function guardar() {
             <option v-for="e in ['crudo', 'cocido']" :key="e" :value="e">{{ t(`cantidad.${e}`) }}</option>
           </select>
         </div>
-        <p v-if="f.alimento_hidrato_id" class="secundario">{{ t('detalle.segun_pauta', { cantidad: cantidad(hidratoDePauta) }) }}</p>
+        <p v-if="f.alimento_hidrato_id" class="secundario"><i18n-t keypath="detalle.segun_pauta" scope="global"><template #cantidad><CantidadPauta :partes="partes(hidratoDePauta)" /></template></i18n-t></p>
       </fieldset>
 
       <fieldset>

@@ -2,7 +2,9 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AvisoError from '../../componentes/AvisoError.vue';
+import CantidadPauta from '../../componentes/CantidadPauta.vue';
 import MenuSemana from '../../componentes/MenuSemana.vue';
+import TextoToma from '../../componentes/TextoToma.vue';
 import { useDetalle } from '../../composables/useDetalle.js';
 import { useFormato } from '../../composables/useFormato.js';
 import { hoy } from '../../composables/useHoy.js';
@@ -14,8 +16,7 @@ import { PROTEINAS, filasDeCantidades } from '../../dominio/pauta.js';
 import { MOMENTOS } from '../../dominio/tablero.js';
 
 const { t } = useI18n();
-const formato = useFormato();
-const { nombreDe, nombreProteina, cantidad, enIdioma, delDia } = formato;
+const { nombreDe, nombreProteina, partes, gramos, enIdioma, delDia } = useFormato();
 const { alimentos, categorias, nombreAlimento } = useDetalle();
 const datos = useTablero();
 const { errorLectura } = datos;
@@ -51,7 +52,7 @@ const filas = computed(() =>
       : { cantidad: f[m].cantidad, cantidad_cocido: f[m].cocido, unidad: f.unidad }]))
   }))
 );
-const porComida = (cosa) => formato.rango(vigente.value[`${cosa}_min_g`], vigente.value[`${cosa}_max_g`]);
+const porComida = computed(() => ({ verdura: gramos('min', vigente.value.verdura_min_g), aceite: gramos('max', vigente.value.aceite_max_g) }));
 const tituloCantidades = ref(null);
 function irACantidades() {
   tituloCantidades.value.scrollIntoView();
@@ -108,11 +109,11 @@ const guia = computed(() =>
           <tbody>
             <tr v-for="f in filas" :key="f.clave">
               <th scope="row"><span v-if="f.color" class="muestra" :style="{ background: `var(--p-${f.color})` }" />{{ f.nombre }}</th>
-              <td v-for="m in MOMENTOS" :key="m" :class="{ secundario: !f[m] }">{{ cantidad(f[m]) }}</td>
+              <td v-for="m in MOMENTOS" :key="m" :class="{ secundario: !f[m] }"><CantidadPauta :partes="partes(f[m])" /></td>
             </tr>
-            <tr v-for="cosa in ['verdura', 'aceite']" :key="cosa">
+            <tr v-for="(cuanto, cosa) in porComida" :key="cosa">
               <th scope="row">{{ t(`pauta.${cosa}`) }}</th>
-              <td v-for="m in MOMENTOS" :key="m">{{ porComida(cosa) }}</td>
+              <td v-for="m in MOMENTOS" :key="m" :class="{ secundario: !cuanto.length }"><CantidadPauta :partes="cuanto" /></td>
             </tr>
           </tbody>
         </table>
@@ -125,7 +126,7 @@ const guia = computed(() =>
           <dl>
             <div v-for="(x, i) in deToma(toma)" :key="i">
               <dt>{{ enIdioma(x, 'grupo') }}</dt>
-              <dd>{{ enIdioma(x, 'texto') }}</dd>
+              <dd><TextoToma :grupo="x" /></dd>
             </div>
           </dl>
         </section>

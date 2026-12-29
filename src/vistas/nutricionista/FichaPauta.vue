@@ -2,6 +2,7 @@
 import { computed, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import EditorVersiones from '../../componentes/EditorVersiones.vue';
+import TextoToma from '../../componentes/TextoToma.vue';
 import { anunciar } from '../../composables/useAnuncio.js';
 import { useFormato } from '../../composables/useFormato.js';
 import { leerDiccionarios } from '../../datos/diccionarios.js';
@@ -10,11 +11,12 @@ import {
   MAX_RACIONES, PLANTILLA_PAUTA, PROTEINAS, cantidadesDeFilas, filaVacia, filasDeCantidades, raciones, sumaRaciones
 } from '../../dominio/pauta.js';
 import { MOMENTOS } from '../../dominio/tablero.js';
+import { tienePesos, topeDeGrupo } from '../../dominio/topes.js';
 
 const { fila } = defineProps({ fila: { type: Object, required: true } });
 defineEmits(['cambio']);
 const { t } = useI18n();
-const { nombreDe, nombreProteina } = useFormato();
+const { nombreDe, nombreProteina, enIdioma } = useFormato();
 const TOMAS = ['desayuno', 'merienda'];
 
 const alimentos = ref([]);
@@ -28,8 +30,7 @@ function rellenar(version) {
   const p = JSON.parse(JSON.stringify(version ?? PLANTILLA_PAUTA));
   const deCada = raciones(p);
   Object.assign(f, {
-    verdura_min_g: p.verdura_min_g, verdura_max_g: p.verdura_max_g,
-    aceite_min_g: p.aceite_min_g, aceite_max_g: p.aceite_max_g,
+    verdura_min_g: p.verdura_min_g, aceite_max_g: p.aceite_max_g,
     proteinas: PROTEINAS.map((categoria_id) => ({ categoria_id, raciones: deCada[categoria_id] ?? 0 })),
     cantidades: filasDeCantidades(p.cantidades),
     consejos: p.consejos
@@ -40,8 +41,9 @@ const oNulo = (v) => (v === '' ? null : v);
 async function guardar(desde, copia) {
   if (sumaRaciones(copia) > MAX_RACIONES) throw new Error('demasiadas_raciones');
   await guardarPauta(fila.id, desde, {
-    verdura_min_g: oNulo(copia.verdura_min_g), verdura_max_g: oNulo(copia.verdura_max_g),
-    aceite_min_g: oNulo(copia.aceite_min_g), aceite_max_g: oNulo(copia.aceite_max_g),
+    // La verdura es un mínimo y el aceite, un máximo: el otro extremo no se usa
+    verdura_min_g: oNulo(copia.verdura_min_g), verdura_max_g: null,
+    aceite_min_g: null, aceite_max_g: oNulo(copia.aceite_max_g),
     proteinas: copia.proteinas.map((p) => ({ ...p, raciones: Number(p.raciones) || 0 })),
     cantidades: cantidadesDeFilas(copia.cantidades),
     tomas: TOMAS.flatMap((toma) => copia[toma].map((x) => ({ ...x, toma }))),
@@ -103,13 +105,10 @@ const TOMA_VACIA = { grupo_ca: '', grupo_es: '', texto_ca: '', texto_es: '' };
 
     <section>
       <h2>{{ t('pauta.por_comida') }}</h2>
-      <fieldset v-for="cosa in ['verdura', 'aceite']" :key="cosa" class="intervalo">
-        <legend>{{ t(`pauta.${cosa}`) }}</legend>
-        <label>{{ t('pauta.entre') }}
-          <input v-model.number="f[`${cosa}_min_g`]" type="number" inputmode="numeric" min="1" max="1000" step="1"></label>
-        <label>{{ t('pauta.y') }}
-          <input v-model.number="f[`${cosa}_max_g`]" type="number" inputmode="numeric" :min="f[`${cosa}_min_g`] || 1" max="1000" step="1"> g</label>
-      </fieldset>
+      <label v-for="(campo, cosa) in { verdura: 'verdura_min_g', aceite: 'aceite_max_g' }" :key="cosa" class="racion">
+        <span class="nombre">{{ t(`pauta.${cosa}_tope`) }}</span>
+        <input v-model.number="f[campo]" type="number" inputmode="numeric" min="1" max="1000" step="1"> g
+      </label>
     </section>
 
     <section>
@@ -157,6 +156,10 @@ const TOMA_VACIA = { grupo_ca: '', grupo_es: '', texto_ca: '', texto_es: '' };
         <label class="campo"><span>{{ t('pauta.en_es', { campo: t('pauta.grupo') }) }}</span><input v-model.trim="x.grupo_es" maxlength="100"></label>
         <label class="campo"><span>{{ t('pauta.en_ca', { campo: t('pauta.texto') }) }}</span><textarea v-model.trim="x.texto_ca" rows="3" required maxlength="500" /></label>
         <label class="campo"><span>{{ t('pauta.en_es', { campo: t('pauta.texto') }) }}</span><textarea v-model.trim="x.texto_es" rows="3" maxlength="500" /></label>
+        <p v-if="tienePesos(enIdioma(x, 'texto') ?? '')" class="secundario vista">
+          <template v-if="topeDeGrupo(enIdioma(x, 'grupo') ?? '', enIdioma(x, 'texto'))">{{ t('pauta.vera') }} <TextoToma :grupo="x" /></template>
+          <template v-else>{{ t('pauta.sin_tope') }}</template>
+        </p>
         <button type="button" class="boton boton-texto" :aria-label="t('alimentos.quitar_uno', { nombre: x.grupo_ca })"
           @click="f[toma].splice(i, 1)">{{ t('alimentos.quitar') }}</button>
       </fieldset>
@@ -188,8 +191,7 @@ input[type='number'] { width: 5.5rem; max-width: 100%; text-align: right; }
 .justa { color: var(--bien); }
 .de_menos { color: var(--limite); }
 .de_mas { color: var(--superado); }
-.intervalo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-.intervalo label { display: flex; align-items: center; gap: 8px; }
+.vista { grid-column: 1 / -1; }
 .cantidad { display: grid; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--linea); }
 .cabeza { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .cabeza strong { flex: 1 1 9rem; }

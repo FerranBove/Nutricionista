@@ -105,7 +105,9 @@ Por paciente y por comida o cena. En crudo y, cuando proceda, cocido.
 | Huevo | sin definir | 2 unidades |
 | Queso | sin definir | curado 40 g, semi 80 g, tierno 120 g, fresco 160 g |
 
-- Verdura: mínimo 150-200 g por comida. Aceite de oliva: 10-15 g por comida.
+- Verdura: mínimo 150 g por comida. Aceite de oliva: máximo 15 g por comida.
+- **Todos los pesos son máximos, menos los de la verdura y la fruta, que son mínimos.** Donde se enseñe una cantidad de la pauta va «máx» o «mín» en pequeño delante del número.
+- En desayuno y merienda los pesos están dentro de un texto libre: la marca se pone sola según el grupo, y de un intervalo queda el número que manda (fruta 120-200 g → «mín 120 g»). Si un grupo mezcla fruta o verdura con otras cosas no se marca nada, y se avisa al nutricionista, que ve en Pauta cómo le queda al paciente.
 - Son valores de ejemplo editables. Si falta una cantidad, mostrar «sin definir»; **nunca inventarla ni copiarla de la otra comida**.
 - La legumbre ocupa el hueco de proteína y también el de hidrato: no se añade otro hidrato por defecto.
 - Se busca primero la cantidad del alimento concreto y, si no existe, la de su categoría.
@@ -203,7 +205,7 @@ Nombres en español, sin tildes. Salvo que se indique, `id uuid` y `created_at`.
 
 **Objetivos y pauta**
 - `objetivos`: `paciente_id`, `tipo_id`, `vigente_desde`, `activo`, `sentido`, `periodo`, `metrica`, `valor`, `umbral_diario`. Único por paciente, tipo y fecha.
-- `pautas`: `paciente_id`, `vigente_desde`, `verdura_min_g`, `verdura_max_g`, `aceite_min_g`, `aceite_max_g`. Único por paciente y fecha.
+- `pautas`: `paciente_id`, `vigente_desde`, `verdura_min_g`, `verdura_max_g`, `aceite_min_g`, `aceite_max_g`. Único por paciente y fecha. De la verdura solo se usa el mínimo y del aceite, el máximo.
 - `pauta_proteinas`: `pauta_id`, `categoria_id`, `raciones`
 - `pauta_cantidades`: `pauta_id`, `momento` (`comida`, `cena`), `categoria_id` o `alimento_id` (exactamente uno), `cantidad`, `cantidad_cocido`, `unidad` (`g`, `ml`, `unidad`)
 - `pauta_tomas`: `pauta_id`, `toma` (`desayuno`, `merienda`), `grupo_ca`, `grupo_es`, `texto_ca`, `texto_es`, `orden`

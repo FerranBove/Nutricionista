@@ -28,21 +28,16 @@ export function useFormato() {
     conUnidad,
     // Con signo: +0,5 o −0,5. Sin nada con qué comparar, un guion.
     diferencia: (n) => (n === null ? '–' : new Intl.NumberFormat(`${locale.value}-ES`, { signDisplay: 'exceptZero' }).format(n)),
-    // Una cantidad de la pauta. Sin ella, «sin definir»: nunca se inventa.
-    cantidad(c) {
-      if (!c) return t('cantidad.sin_definir');
+    // Para CantidadPauta: [{ tope, texto }]. Vacío es «sin definir»: nunca se inventa.
+    // Las cantidades de la pauta son máximos; la verdura, un mínimo.
+    partes(c) {
+      if (!c) return [];
       const texto = conUnidad(c.cantidad, c.unidad);
-      return c.cantidad_cocido ? t('cantidad.con_cocido', { crudo: texto, cocido: conUnidad(c.cantidad_cocido, c.unidad) }) : texto;
+      if (!c.cantidad_cocido) return [{ tope: 'max', texto }];
+      return [{ tope: 'max', texto: `${texto} ${t('cantidad.crudo')}` },
+        { tope: 'max', texto: `${conUnidad(c.cantidad_cocido, c.unidad)} ${t('cantidad.cocido')}` }];
     },
-    // Lo mismo, dentro de una comida
-    rango(min, max) {
-      return min && max ? t('cantidad.rango', { min: numero(min), max: numero(max) }) : this.intervalo(min, max);
-    },
-    intervalo(min, max) {
-      if (min && max) return t('cantidad.entre', { min: numero(min), max: numero(max) });
-      if (min || max) return t(min ? 'cantidad.minimo' : 'cantidad.maximo', { n: numero(min || max) });
-      return t('cantidad.sin_definir');
-    },
+    gramos: (tope, n) => (n ? [{ tope, texto: conUnidad(n, 'g') }] : []),
     diaLargo,
     // 1 = lunes. El 5/1/2026 lo fue.
     nombreDia: (n) => mayuscula(diaLargo(sumarDias('2026-01-05', n - 1))),

@@ -1,10 +1,12 @@
 <script setup>
+import CantidadPauta from './CantidadPauta.vue';
+
 defineProps({ lineas: { type: Array, required: true } }); // de useCantidades()
 </script>
 
 <template>
   <dl v-if="lineas.length">
-    <div v-for="(l, i) in lineas" :key="i"><dt>{{ l.nombre }}</dt><dd :class="{ definida: l.definida }">{{ l.cantidad }}</dd></div>
+    <div v-for="(l, i) in lineas" :key="i"><dt>{{ l.nombre }}</dt><dd :class="{ definida: l.definida }"><CantidadPauta v-if="l.partes" :partes="l.partes" /></dd></div>
   </dl>
 </template>
 

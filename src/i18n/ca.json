@@ -397,10 +397,8 @@
     "por_comida": "A cada àpat",
     "verdura": "Verdura",
     "aceite": "Oli d'oliva",
-    "entre": "Entre",
-    "y": "i",
     "cantidades": "Quantitats",
-    "cantidades_ayuda": "El que deixis buit sortirà com a «sense definir».",
+    "cantidades_ayuda": "Són pesos màxims. El que deixis buit sortirà com a «sense definir».",
     "cantidad": "quantitat",
     "unidad": "Unitat",
     "otro_alimento": "Un altre aliment",
@@ -412,7 +410,11 @@
     "consejo": "Consell {n}",
     "anadir_consejo": "Afegeix un consell",
     "en_ca": "{campo} (català)",
-    "en_es": "{campo} (castellà)"
+    "en_es": "{campo} (castellà)",
+    "verdura_tope": "Verdura (mínim)",
+    "aceite_tope": "Oli d'oliva (màxim)",
+    "vera": "El pacient veurà:",
+    "sin_tope": "El pacient no veurà si els pesos són màxims o mínims, perquè es barreja la fruita o la verdura amb altres coses. Posa-les en un grup a part o escriu-ho al text."
   },
   "unidad": {
     "g": "grams",
@@ -423,12 +425,11 @@
     "sin_definir": "sense definir",
     "crudo": "cru",
     "cocido": "cuit",
-    "con_cocido": "{crudo} cru, {cocido} cuit",
     "unidades": "1 unitat | {n} unitats",
-    "entre": "de {min} a {max} g per àpat",
-    "minimo": "com a mínim {n} g per àpat",
-    "maximo": "com a màxim {n} g per àpat",
-    "rango": "{min}–{max} g"
+    "max": "màx",
+    "min": "mín",
+    "max_largo": "com a màxim",
+    "min_largo": "com a mínim"
   },
   "toma": {
     "desayuno": "Esmorzar",
@@ -436,7 +437,7 @@
   },
   "menu": {
     "sin_pauta": "El teu nutricionista encara no ha desat la pauta per a aquesta setmana. Quan ho faci, a Menú veuràs quant et toca de cada aliment. Mentrestant, pots apuntar què menges.",
-    "en_crudo": "Pesat en cru, si no es diu una altra cosa.",
+    "en_crudo": "«màx» és el màxim que pots menjar i «mín», el mínim. Pesat en cru, si no es diu una altra cosa.",
     "alimento": "Aliment",
     "guia": "Guia d'aliments",
     "semana": "Setmana",
