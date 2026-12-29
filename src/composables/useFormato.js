@@ -1,5 +1,5 @@
 import { useI18n } from 'vue-i18n';
-import { aDate, conArticulo, diaSemana } from '../dominio/fechas.js';
+import { aDate, conArticulo, diaSemana, sumarDias } from '../dominio/fechas.js';
 
 const ANO = { year: 'numeric' };
 const mayuscula = (texto) => texto.charAt(0).toUpperCase() + texto.slice(1);
@@ -40,6 +40,8 @@ export function useFormato() {
       return t('cantidad.sin_definir');
     },
     diaLargo,
+    // 1 = lunes. El 5/1/2026 lo fue.
+    nombreDia: (n) => mayuscula(diaLargo(sumarDias('2026-01-05', n - 1))),
     diaCorto: (fecha) => cortos[locale.value][diaSemana(fecha) - 1],
     fechaLarga: (fecha, conAno = false) =>
       mayuscula(formato(fecha, { weekday: 'long', day: 'numeric', month: 'long', ...(conAno && ANO) }).replace(',', '')),

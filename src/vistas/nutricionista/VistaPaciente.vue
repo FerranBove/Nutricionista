@@ -16,6 +16,7 @@ const PESTANAS = [
   ['ficha_resumen', 'ficha.resumen'],
   ['ficha_objetivos', 'ficha.objetivos'],
   ['ficha_pauta', 'ficha.pauta'],
+  ['ficha_menus', 'ficha.menus'],
   ['ficha_medidas', 'ficha.medidas'],
   ['ficha_registros', 'ficha.registros'],
   ['ficha_acceso', 'ficha.acceso']
@@ -68,7 +69,6 @@ watch([() => ruta.name, pestanas], async () => {
 </template>
 
 <style scoped>
-.volver { display: inline-flex; align-items: center; min-height: var(--tactil); }
 .nombre { overflow-wrap: anywhere; }
 .alerta {
   display: flex;
@@ -92,5 +92,4 @@ nav a {
 }
 nav a:focus-visible { outline-offset: -3px; }
 nav a[aria-current='page'] { box-shadow: inset 0 -3px var(--berenjena); color: var(--berenjena); font-weight: 700; }
-@media (min-width: 900px) { .volver { display: none; } }
 </style>

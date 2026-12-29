@@ -8,7 +8,7 @@ Si se corta la sesión, continuar por la primera fase sin marcar como publicada.
 | 3. Historial | publicada (29/12/2026) |
 | 4. Pauta y tablero | publicada (29/12/2026) |
 | 5. Medidas | publicada (29/12/2026) |
-| 6. Platos y menús | |
+| 6. Platos y menús | publicada (29/12/2026) |
 | 7. Cierre | |
 
 ## Fase 2. Objetivos y registro diario
@@ -124,11 +124,33 @@ Si se corta la sesión, continuar por la primera fase sin marcar como publicada.
 - Migración: permisos para escribir alimentos propios, `platos`, `plato_alimentos`, `menus`, `menu_huecos`, `plato_id` en `comidas`, y las funciones para guardar y publicar. Un disparador impide publicar un menú con alérgenos aunque no se pase por la web. En un push anterior al de las pantallas.
 - Reglas en `src/dominio/menus.js`: conflictos con las alergias, cantidades de un plato según la pauta y generador con semilla, con tests de 200 semillas por caso.
 - Nutricionista: Aliments y Plats en la navegación, y pestaña Menús en la ficha (a mano o con el generador, borrador, publicar, duplicar, archivar).
-- Paciente: el menú publicado con cantidades, el plato en Hoy y Semana, y el tablero que empieza con las proteínas del menú.
+- Paciente: el menú publicado con cantidades, el plato en Hoy, y el tablero que empieza con las proteínas del menú.
 
 **Decisiones de la base de datos**
 - En una semana vale el último menú publicado que ya ha empezado. Publicar otro para el mismo lunes archiva el anterior.
+- Publicar exige que las alergias de la ficha y los huecos sean los mismos que se revisaron; si han cambiado en otro dispositivo, hay que volver a revisar. No se puede publicar cambiando el estado a mano (segunda migración, `20261230000000`).
 - Lo publicado no se edita: se duplica a un borrador nuevo.
 - Un ingrediente opcional cuenta igual que los demás para las alergias. «Otras alergias» cuenta como alergia: exige platos con todos los ingredientes.
 - Un plato o un alimento en uso no se puede borrar. Los platos se pueden archivar.
 - `personas.test.js` comprobaba que un paciente recibía `permission denied` al cambiar alimentos. Ahora existe ese permiso para los alimentos propios del nutricionista y RLS deja el cambio sin efecto: el test comprueba que afecta a 0 filas, que nada cambia y que tampoco puede añadirlos. No es más débil.
+
+**Decisiones de las pantallas**
+- Un menú hecho a mano puede no cuadrar con las raciones de la pauta: se avisa, pero no se impide.
+- Sin pauta, el tablero usa las raciones del menú.
+- El número de propuesta (la semilla) se ve en pantalla, pero no se guarda.
+- Al guardar un plato, un alimento o una ficha se nombra a los pacientes con un menú publicado que deja de ser seguro. No se bloquea el guardado: hay que hacerles otro menú.
+- Si lo publicado choca con una alergia añadida después, el paciente ve el aviso en Hoy y en Menú.
+- El plato se ve en Hoy y en Menú, no en Semana: en el móvil no cabe.
+
+**Hecho:** todo lo del plan. 256 tests y recorridos en navegador de las fases 2 a 6 con una base de datos simulada.
+
+**Revisión independiente:** 2 fallos graves y 11 menores, todos corregidos. Los graves: Hoy ofrecía sin avisar un plato al que el paciente es alérgico, y con la red lenta se podía guardar un alimento antes de cargar sus alérgenos y borrarlos. También: se podía publicar algo distinto de lo revisado, un plato se duplicaba al escribir durante el guardado y no se avisaba de los pacientes afectados por un cambio.
+
+**Pendiente**
+- Volver a leer los datos al regresar a la app desde segundo plano está hecho, pero sin test automático.
+- Si se borrara un hueco del borrador en el mismo instante en que se publica, podría quedar un menú con 13 huecos. No afecta a las alergias.
+
+**Qué probar**
+- Nutricionista: crear un alimento con un alérgeno y dos o tres platos; en una ficha con pauta, Menús, generar, bloquear un hueco, volver a generar, guardar y publicar.
+- Añadir a esa ficha una alergia que choque con un plato publicado: debe salir el nombre del paciente.
+- Paciente: Menú, Avui (con el aviso de la alergia) y Setmana, que empieza con las proteínas del menú.

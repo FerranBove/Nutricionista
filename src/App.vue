@@ -17,7 +17,7 @@ const router = useRouter();
 const { usuario, estado, recuperando, errorCarga, errorIdioma } = useSesion();
 const recargar = () => location.reload();
 
-const SECCIONES = { paciente: ['hoy', 'semana', 'menu', 'evolucion'], nutricionista: ['pacientes'] };
+const SECCIONES = { paciente: ['hoy', 'semana', 'menu', 'evolucion'], nutricionista: ['pacientes', 'platos', 'alimentos'] };
 const secciones = computed(() => (errorCarga.value ? [] : (SECCIONES[estado.value] ?? [])));
 
 // Llegan sin navegar: el enlace de recuperar la contraseña y entrar desde otra pestaña

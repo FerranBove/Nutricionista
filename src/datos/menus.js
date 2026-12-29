@@ -1,0 +1,35 @@
+import { ordenarHuecos } from '../dominio/menus.js';
+import { supabase } from '../supabase.js';
+import { comprobar, comprobarUna } from './errores.js';
+import { leerEntero } from './paginas.js';
+
+// Del más reciente al más antiguo. El paciente no recibe borradores (RLS).
+export const leerMenus = async (pacienteId) =>
+  comprobar(await supabase.from('menus')
+    .select('id, nombre, estado, vigente_desde, pauta_id, huecos:menu_huecos(dia, momento, proteina_id, plato_id, bloqueado)')
+    .eq('paciente_id', pacienteId).order('vigente_desde', { ascending: false }))
+    .map((m) => ({ ...m, huecos: ordenarHuecos(m.huecos) }));
+
+// Devuelve el id
+export const guardarMenu = async (pacienteId, pautaId, menu) =>
+  comprobar(await supabase.rpc('guardar_menu', {
+    p_id: menu.id, p_paciente_id: pacienteId, p_pauta_id: pautaId, p_nombre: menu.nombre,
+    p_vigente_desde: menu.vigente_desde, p_huecos: menu.huecos
+  }));
+
+// revisado: lo que se veía al confirmar. Si ya no coincide con lo guardado, no se publica.
+export const publicarMenu = async (id, revisado) =>
+  comprobar(await supabase.rpc('publicar_menu', { p_id: id, p_revisado: revisado }));
+
+// Los de todos los pacientes del nutricionista, con sus alergias
+export const leerPublicados = () =>
+  leerEntero(() => supabase.from('menus')
+    .select(`id, estado, vigente_desde, huecos:menu_huecos(proteina_id, plato_id),
+      paciente:pacientes(id, nombre, apellidos, otras_alergias, dias_taper, paciente_alergenos(alergeno_id), paciente_alimentos(alimento_id, motivo))`)
+    .eq('estado', 'publicado').order('id'));
+
+export const archivarMenu = async (id) =>
+  comprobarUna(await supabase.from('menus').update({ estado: 'archivado' }).eq('id', id).select('id'));
+
+export const borrarMenu = async (id) =>
+  comprobarUna(await supabase.from('menus').delete().eq('id', id).select('id'));

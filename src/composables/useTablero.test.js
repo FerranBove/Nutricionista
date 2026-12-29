@@ -5,6 +5,7 @@ import { claveHueco, comidaParaGuardar, huecosGuardados } from '../dominio/table
 vi.mock('./useSesion.js', () => ({ fichaId: { value: 'ficha' }, alSalir: (f) => { globalThis.salir = f; } }));
 vi.mock('./useHoy.js', () => ({ hoy: { value: '2026-12-30' } }));
 vi.mock('../datos/pautas.js', () => ({ leerPautas: vi.fn() }));
+vi.mock('../datos/menus.js', () => ({ leerMenus: vi.fn(async () => menus) }));
 vi.mock('../datos/tablero.js', () => ({ leerTablero: vi.fn(), guardarTablero: vi.fn() }));
 
 const LUNES = '2026-12-28';
@@ -12,6 +13,7 @@ const LUNES_COMIDA = claveHueco(LUNES, 'comida');
 const MARTES_CENA = claveHueco('2026-12-29', 'cena');
 const pausa = () => { let soltar; const promesa = new Promise((r) => { soltar = r; }); return { promesa, soltar }; };
 let datos;
+let menus;
 let servidor; // como la base de datos: { version, huecos, comidas }
 let t;
 
@@ -21,6 +23,7 @@ const quieto = () => vi.waitFor(() => expect(t.guardando.value).toBe(false));
 
 beforeEach(async () => {
   vi.resetModules();
+  menus = [];
   vi.stubGlobal('window', { addEventListener() {} });
   vi.stubGlobal('document', { addEventListener() {}, visibilityState: 'visible' });
   vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -172,4 +175,47 @@ it('cerrar la sesión espera a que termine de guardar', async () => {
   t.comer(LUNES_COMIDA, 'huevo');
   await globalThis.salir(false);
   expect(servidor.comidas).toHaveLength(1);
+});
+
+const conMenu = (cambios = {}) => ({
+  estado: 'publicado', vigente_desde: LUNES,
+  huecos: Array.from({ length: 14 }, (_, i) => ({
+    dia: Math.floor(i / 2) + 1, momento: i % 2 ? 'cena' : 'comida', proteina_id: i < 3 ? 'huevo' : null, plato_id: i < 3 ? `plato-${i}` : null
+  })), ...cambios
+});
+it('una semana sin iniciar empieza con las proteínas del menú, sin pasar de la pauta', async () => {
+  menus = [conMenu()];
+  await t.leerSemana(LUNES);
+  // El menú lleva tres huevos y la pauta, dos: sobra el último
+  expect(t.tablero(LUNES).huecos.filter((h) => h.prevista).map((h) => h.clave)).toEqual([LUNES_COMIDA, claveHueco(LUNES, 'cena')]);
+  expect(datos.guardarTablero).not.toHaveBeenCalled();
+});
+it('una semana ya iniciada no se vuelve a llenar con el menú', async () => {
+  await t.leerSemana(LUNES);
+  t.colocar('pescado_azul', MARTES_CENA);
+  await quieto();
+  menus = [conMenu()];
+  await t.leerSemana(LUNES);
+  expect(t.tablero(LUNES).huecos.filter((h) => h.prevista).map((h) => h.prevista)).toEqual(['pescado_azul']);
+});
+it('propone el plato del menú solo si en ese hueco sigue la misma proteína', async () => {
+  menus = [conMenu()];
+  await t.leerSemana(LUNES);
+  const hueco = (clave) => t.tablero(LUNES).huecos.find((h) => h.clave === clave);
+  expect(t.platoPrevisto(hueco(LUNES_COMIDA))).toBe('plato-0');
+  t.comer(LUNES_COMIDA, 'pescado_azul');
+  expect(t.platoPrevisto(hueco(LUNES_COMIDA))).toBeNull();
+  await quieto();
+});
+it('un menú que empieza más adelante aún no cuenta', async () => {
+  menus = [conMenu({ vigente_desde: '2027-01-04' })];
+  await t.leerSemana(LUNES);
+  expect(t.tablero(LUNES).huecos.every((h) => !h.prevista)).toBe(true);
+});
+it('sin pauta, las raciones salen del menú', async () => {
+  (await import('../datos/pautas.js')).leerPautas.mockImplementation(async () => []);
+  menus = [conMenu()];
+  await t.leerSemana(LUNES);
+  expect(t.tablero(LUNES).huecos.filter((h) => h.prevista)).toHaveLength(3);
+  expect(t.hayPlan(LUNES)).toBe(true);
 });

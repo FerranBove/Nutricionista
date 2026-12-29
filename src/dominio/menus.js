@@ -53,6 +53,28 @@ export function proteinaProhibida(proteina, perfil, diccionario) {
   return suyos.length > 0 && suyos.every((a) => motivosAlimento(a.id, perfil, diccionario).length > 0);
 }
 
+// Lo que hay que avisar de un hueco: un plato que no puede comer, que no se ha podido
+// leer, o solo una proteína de la que no puede comer nada.
+export function conflictosHueco(h, plato, perfil, diccionario) {
+  if (plato) return conflictos(plato, perfil, diccionario);
+  if (h.plato_id) return [{ tipo: 'incompleto' }];
+  return h.proteina_id && proteinaProhibida(h.proteina_id, perfil, diccionario) ? [{ tipo: 'proteina' }] : [];
+}
+
+// Pacientes con un menú publicado, en vigor o futuro, que tiene algo que no pueden comer.
+// publicados: [{ vigente_desde, estado, huecos, paciente: ficha }]
+export function afectados(publicados, platos, diccionario, lunes) {
+  const porId = new Map(platos.map((p) => [p.id, p]));
+  const fichas = new Map(publicados.map((m) => [m.paciente.id, m.paciente]));
+  return [...fichas.values()].filter((ficha) => {
+    const suyos = publicados.filter((m) => m.paciente.id === ficha.id);
+    const actual = menuVigente(suyos, lunes);
+    const perfil = perfilDe(ficha);
+    return suyos.filter((m) => m === actual || m.vigente_desde > lunes)
+      .some((m) => m.huecos.some((h) => conflictosHueco(h, porId.get(h.plato_id), perfil, diccionario).length));
+  });
+}
+
 // --------------------------------------------------------------- Raciones
 
 // { [proteina]: { pauta, menu } } de las siete
@@ -75,7 +97,7 @@ export function cantidadesPlato(plato, pauta, momento, diccionario) {
     const de = categoria ?? diccionario.get(suyos[0])?.categoria_id;
     return [{ papel, alimentos: suyos, cantidad: cantidadDe(pauta, momento, { alimento, categoria: de }) }];
   };
-  return [...(plato.proteina_id ? grupo('proteina', plato.proteina_id) : []), ...grupo('hidrato')];
+  return [...grupo('proteina', plato.proteina_id), ...grupo('hidrato')];
 }
 
 // -------------------------------------------------------------- Generador
@@ -91,10 +113,10 @@ export function crearAzar(semilla) {
   };
 }
 
-// Preferencias: cuanto más alto, más se evita. Lo obligatorio no está aquí:
+// Preferencias: cuanto más alto, más se evita. Dejar un hueco sin plato pesa más que todas juntas. Lo obligatorio no está aquí:
 // los platos prohibidos ni siquiera son candidatos.
 const PESO = {
-  sinPlato: 30, repetido: 12, noGusta: 8, mismaProteina: 6, legumbreCena: 5, sinTaper: 5, delAnterior: 4,
+  sinPlato: 1000, repetido: 12, noGusta: 8, mismaProteina: 6, legumbreCena: 5, sinTaper: 5, delAnterior: 4,
   noGustaOpcional: 2, mismoHidratoDia: 3, hidratoRepetido: 1
 };
 const VUELTAS = 4000;

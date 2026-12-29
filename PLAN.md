@@ -134,7 +134,9 @@ Preferencias, por puntuación:
 - evitar alimentos que no le gustan
 - platos aptos para táper los días que lo necesite
 
-Si ningún plato sirve para un hueco, se deja solo la proteína y se explica el motivo. Nunca se relaja una regla de alergias. Antes de publicar, el nutricionista debe confirmar que ha revisado el menú y las alergias. Un paciente nunca ve borradores.
+Si ningún plato sirve para un hueco, se deja solo la proteína y se explica el motivo. Nunca se relaja una regla de alergias. Antes de publicar, el nutricionista debe confirmar que ha revisado el menú y las alergias; si algo de eso cambia mientras lo revisa, tiene que volver a hacerlo. Un paciente nunca ve borradores.
+
+Si una alergia, un plato o un alimento cambia después de publicar, se avisa al nutricionista de los pacientes afectados, y al paciente en Hoy y en Menú.
 
 ## 3. Pantallas
 

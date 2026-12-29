@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  alergenosDe, cantidadesPlato, conflictos, crearAzar, generar, huecosVacios, impedimentos, menuVigente, ordenarHuecos, papelDe, perfilDe,
+  afectados, alergenosDe, cantidadesPlato, conflictos, conflictosHueco, crearAzar, generar, huecosVacios, impedimentos, menuVigente, ordenarHuecos, papelDe, perfilDe,
   proteinaProhibida, recuento
 } from './menus.js';
 import { PLANTILLA_PAUTA, PROTEINAS, raciones } from './pauta.js';
@@ -189,4 +189,34 @@ it('perfil de una ficha, alérgenos de un plato y papel de un ingrediente', () =
     .toEqual({ alergenos: ['gluten'], alergia: ['a'], noGusta: ['b'], otras: 'x', taper: [1] });
   expect(alergenosDe([{ alimento_id: 'merluza' }, { alimento_id: 'gamba' }, { alimento_id: 'salmon' }], diccionario)).toEqual(['pescado', 'crustaceos']);
   expect(['hidrato', 'verdura', 'huevo', 'queso'].map((c) => papelDe(c, 'huevo'))).toEqual(['hidrato', 'verdura', 'proteina', 'otro']);
+});
+
+describe('avisos de lo ya publicado', () => {
+  const ALERGICO = { ...NADIE, alergenos: ['huevos'] };
+  it('avisa de un plato prohibido, de uno que no se ha podido leer y de una proteína que no puede comer', () => {
+    const hueco = (plato_id, proteina_id = 'huevo') => ({ plato_id, proteina_id });
+    expect(conflictosHueco(hueco('x'), plato('x', 'huevo'), ALERGICO, diccionario)).toMatchObject([{ tipo: 'alergia' }]);
+    expect(conflictosHueco(hueco('x'), null, NADIE, diccionario)).toEqual([{ tipo: 'incompleto' }]);
+    expect(conflictosHueco(hueco(null), null, ALERGICO, diccionario)).toEqual([{ tipo: 'proteina' }]);
+    expect(conflictosHueco(hueco(null, 'legumbre'), null, ALERGICO, diccionario)).toEqual([]);
+    expect(conflictosHueco(hueco(null, null), null, ALERGICO, diccionario)).toEqual([]);
+  });
+  it('dice a qué pacientes afecta, solo por menús en vigor o futuros', () => {
+    const ficha = (id, alergeno) => ({ id, otras_alergias: '', dias_taper: [], paciente_alergenos: alergeno ? [{ alergeno_id: alergeno }] : [], paciente_alimentos: [] });
+    const m = (paciente, vigente_desde, plato_id) => ({ estado: 'publicado', vigente_desde, paciente, huecos: [{ plato_id, proteina_id: 'huevo' }] });
+    const platos = [plato('ou', 'huevo'), plato('llegum', 'legumbre')];
+    const [a, b, c, d] = [ficha('a', 'huevos'), ficha('b', null), ficha('c', 'huevos'), ficha('d', 'huevos')];
+    const lista = [m(a, '2026-12-21', 'ou'), m(b, '2026-12-21', 'ou'), m(c, '2026-12-07', 'ou'), m(c, '2026-12-21', 'llegum'), m(d, '2027-01-04', 'ou')];
+    expect(afectados(lista, platos, diccionario, '2026-12-28').map((x) => x.id)).toEqual(['a', 'd']);
+  });
+});
+it('un plato sin proteína asignada también enseña ese ingrediente', () => {
+  const amanida = { proteina_id: null, alimentos: [{ alimento_id: 'pollo', papel: 'proteina' }, { alimento_id: 'arroz', papel: 'hidrato' }] };
+  expect(cantidadesPlato(amanida, PLANTILLA_PAUTA, 'comida', diccionario).map((c) => c.alimentos)).toEqual([['pollo'], ['arroz']]);
+});
+it('no deja un hueco sin plato por una preferencia', () => {
+  // El único plato repite, no gusta, estaba en el menú anterior y no es de táper
+  const unico = plato('x', 'legumbre', { apto_taper: false });
+  const r = crear(1, { raciones: { legumbre: 14 }, platos: [unico], anterior: ['x'], perfil: { ...NADIE, noGusta: ['garbanzo'], taper: [1, 2, 3, 4, 5, 6, 7] } });
+  expect(r.avisos).toEqual([]);
 });

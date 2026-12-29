@@ -50,7 +50,8 @@ function intro() {
     <label :for="id">{{ etiqueta }}</label>
     <ul v-if="elegidos.length" class="elegidos">
       <li v-for="a in elegidos" :key="a">
-        {{ nombre(a) }}
+        <span>{{ nombre(a) }}</span>
+        <slot :id="a" />
         <button type="button" class="boton boton-texto" :aria-label="t('alimentos.quitar_uno', { nombre: nombre(a) })"
           @click="quitar(a)">{{ t('alimentos.quitar') }}</button>
       </li>
@@ -72,8 +73,11 @@ function intro() {
 .elegidos li {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 12px;
   border-bottom: 1px solid var(--linea);
 }
+.elegidos li > span { flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; }
+.elegidos :slotted(select) { width: auto; }
 .resultados { display: flex; flex-wrap: wrap; gap: 8px; }
 </style>

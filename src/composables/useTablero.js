@@ -3,9 +3,11 @@
 // detrás, porque partían de él, y se vuelve a lo que hay en la base de datos.
 import { computed, reactive, ref } from 'vue';
 import { claveError } from '../datos/errores.js';
+import { leerMenus } from '../datos/menus.js';
 import { leerPautas } from '../datos/pautas.js';
 import { guardarTablero, leerTablero } from '../datos/tablero.js';
-import { lunesDe } from '../dominio/fechas.js';
+import { diaSemana, lunesDe } from '../dominio/fechas.js';
+import { menuVigente, recuento } from '../dominio/menus.js';
 import { pautaVigente, raciones } from '../dominio/pauta.js';
 import {
   ajustar, borrarRegistro, buscarHueco, colocar, comidaParaGuardar, crearTablero, detallar, detalleTrasCorregir,
@@ -17,6 +19,7 @@ import { alSalir, fichaId } from './useSesion.js';
 const semanas = reactive({}); // lunes → huecos que se ven; null = sin iniciar
 const confirmadas = {}; // lunes → { version, huecos } de la base de datos
 const pautas = ref(null);
+const menus = ref([]);
 const errorLectura = ref('');
 const errorGuardado = ref('');
 const pendientes = ref(0);
@@ -40,10 +43,13 @@ async function leerSemana(lunes) {
       let vista;
       do { vista = cadena; await vista; } while (vista !== cadena);
       const antes = cambios;
-      const [versiones, leido] = await Promise.all([leerPautas(fichaId.value), leerTablero(fichaId.value, lunes)]);
+      const [versiones, publicados, leido] = await Promise.all([
+        leerPautas(fichaId.value), leerMenus(fichaId.value), leerTablero(fichaId.value, lunes)
+      ]);
       // Si se ha tocado algo durante la lectura, puede ser anterior: se vuelve a leer
       if (antes !== cambios) continue;
       pautas.value = versiones;
+      menus.value = publicados;
       confirmar(lunes, leido);
       return;
     }
@@ -55,9 +61,15 @@ async function leerSemana(lunes) {
 
 function tablero(lunes) {
   if (!(lunes in semanas) || !pautas.value) return null;
-  const pauta = raciones(pautaVigente(pautas.value, lunes));
-  // La pauta de esta semana puede haber cambiado con el tablero ya iniciado
-  return semanas[lunes] ? ajustar({ pauta, huecos: semanas[lunes] }) : crearTablero(lunes, pauta);
+  const suyo = menuVigente(menus.value, lunes);
+  const vigente = pautaVigente(pautas.value, lunes);
+  // Sin pauta, las raciones son las del menú
+  const pauta = vigente || !suyo ? raciones(vigente)
+    : Object.fromEntries(Object.entries(recuento(suyo.huecos, {})).map(([p, n]) => [p, n.menu]));
+  // Sin iniciar, empieza con las proteínas del menú. La pauta puede haber cambiado
+  // después de iniciar el tablero o de publicar el menú: por eso se ajusta.
+  return ajustar(semanas[lunes] ? { pauta, huecos: semanas[lunes] }
+    : crearTablero(lunes, pauta, suyo?.huecos.map((h) => h.proteina_id)));
 }
 
 async function recuperar(lunes, error) {
@@ -100,6 +112,13 @@ function aplicar(lunes, nuevo, clave = null) {
   });
 }
 
+// El plato del menú para un hueco, si sigue tocando la misma proteína
+function platoPrevisto(h) {
+  const suyo = menuVigente(menus.value, lunesDe(h.fecha))?.huecos.find((x) => x.dia === diaSemana(h.fecha) && x.momento === h.momento);
+  const proteina = h.comida ? h.comida.proteina : h.prevista;
+  return suyo && suyo.proteina_id === proteina ? suyo.plato_id : null;
+}
+
 const semanaDe = (clave) => lunesDe(clave.split('_')[0]);
 // Aplica una función del dominio; si no cambia nada, no se guarda
 function cambiar(clave, accion, conComida = false) {
@@ -123,6 +142,9 @@ window.addEventListener('beforeunload', (e) => { if (pendientes.value) e.prevent
 export function useTablero() {
   return {
     tablero, leerSemana, errorLectura, errorGuardado, usado,
+    menus, platoPrevisto,
+    // Si hay de dónde sacar qué toca: pauta o menú
+    hayPlan: (lunes) => Boolean(pautaVigente(pautas.value ?? [], lunes) || menuVigente(menus.value, lunes)),
     pauta: (lunes) => pautaVigente(pautas.value ?? [], lunes),
     guardando: computed(() => pendientes.value > 0),
     mover: (origen, destino) => cambiar(origen, (t) => mover(t, origen, destino)),

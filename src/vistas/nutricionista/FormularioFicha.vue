@@ -3,6 +3,7 @@ import { reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import AvisoError from '../../componentes/AvisoError.vue';
+import AvisoAfectados from '../../componentes/AvisoAfectados.vue';
 import BarraGuardar from '../../componentes/BarraGuardar.vue';
 import DialogoConfirmar from '../../componentes/DialogoConfirmar.vue';
 import DialogoSinGuardar from '../../componentes/DialogoSinGuardar.vue';
@@ -38,6 +39,7 @@ const leer = () => lectura.enviar(async () => { diccionarios.value = await leerD
 leer();
 
 const guardar = useEnvio();
+const afectados = ref(null);
 async function alGuardar() {
   let id;
   const enviado = copiar();
@@ -47,6 +49,7 @@ async function alGuardar() {
   guardado.value = true;
   if (fila) {
     emit('cambio');
+    afectados.value?.comprobar();
   } else {
     lista.cargar();
     anunciar(t('comun.guardado'));
@@ -128,6 +131,7 @@ async function borrar() {
       <span id="ayuda-notas" class="secundario">{{ t('ficha.notas_ayuda') }}</span></label>
 
     <BarraGuardar :error="guardar.error.value" :enviando="guardar.enviando.value" :sucio="sucio" :guardado="guardado" />
+    <AvisoAfectados v-if="fila" ref="afectados" />
   </form>
 
   <section v-if="fila" class="gestion" aria-labelledby="titulo-gestion">

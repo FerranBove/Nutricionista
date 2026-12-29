@@ -54,7 +54,7 @@ const esDestino = (h) => Boolean(enMano.value) && !h.comida && h.clave !== selec
 
 const ayuda = computed(() => {
   const h = huecoSel.value;
-  if (!seleccion.value) return bandeja.value.length || !datos.pauta(lunes.value) ? '' : t('semana.todo_colocado');
+  if (!seleccion.value) return bandeja.value.length || !datos.hayPlan(lunes.value) ? '' : t('semana.todo_colocado');
   if (!h) return t('semana.ayuda_bandeja', { proteina: nombreProteina(enMano.value) });
   if (h.comida) return t('semana.ayuda_comida', { hueco: nombreHueco(h) });
   if (h.prevista) return t('semana.ayuda_mover', { proteina: nombreProteina(h.prevista) });
@@ -206,7 +206,7 @@ function etiquetaHueco(h) {
     <AvisoError :clave="errorLectura" />
     <button v-if="errorLectura" type="button" class="boton" @click="leer">{{ t('comun.reintentar') }}</button>
     <p v-else-if="!tablero" class="secundario">{{ t('comun.cargando') }}</p>
-    <p v-else-if="!datos.pauta(lunes)" class="aviso">{{ t('menu.sin_pauta') }}</p>
+    <p v-else-if="!datos.hayPlan(lunes)" class="aviso">{{ t('menu.sin_pauta') }}</p>
     <p v-if="aviso" class="aviso">{{ aviso }}</p>
 
     <template v-if="tablero">
@@ -240,7 +240,7 @@ function etiquetaHueco(h) {
       </ol>
     </section>
 
-    <section v-if="datos.pauta(lunes) || seleccion" class="bandeja" aria-labelledby="titulo-bandeja">
+    <section v-if="datos.hayPlan(lunes) || seleccion" class="bandeja" aria-labelledby="titulo-bandeja">
       <h2 id="titulo-bandeja" :class="{ 'solo-lector': seleccion }">{{ t('semana.por_colocar') }}</h2>
       <p v-if="ayuda">{{ ayuda }}</p>
       <ul v-if="verBandeja && bandeja.length" class="tarjetas">
@@ -276,7 +276,7 @@ function etiquetaHueco(h) {
       </div>
     </section>
 
-    <section v-if="datos.pauta(lunes)" class="resumen" aria-labelledby="titulo-resumen">
+    <section v-if="datos.hayPlan(lunes)" class="resumen" aria-labelledby="titulo-resumen">
       <h2 id="titulo-resumen">{{ t('semana.resumen') }}</h2>
       <div class="tabla" tabindex="0" role="region" aria-labelledby="titulo-resumen">
         <table>

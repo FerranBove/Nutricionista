@@ -10,9 +10,14 @@ import VistaInvitacion from './vistas/acceso/VistaInvitacion.vue';
 import VistaRecuperar from './vistas/acceso/VistaRecuperar.vue';
 import VistaRegistro from './vistas/acceso/VistaRegistro.vue';
 import VistaSinInvitacion from './vistas/acceso/VistaSinInvitacion.vue';
+import FormularioAlimento from './vistas/nutricionista/FormularioAlimento.vue';
 import FormularioFicha from './vistas/nutricionista/FormularioFicha.vue';
+import FormularioPlato from './vistas/nutricionista/FormularioPlato.vue';
+import VistaAlimentos from './vistas/nutricionista/VistaAlimentos.vue';
+import VistaPlatos from './vistas/nutricionista/VistaPlatos.vue';
 import FichaAcceso from './vistas/nutricionista/FichaAcceso.vue';
 import FichaMedidas from './vistas/nutricionista/FichaMedidas.vue';
+import FichaMenus from './vistas/nutricionista/FichaMenus.vue';
 import FichaObjetivos from './vistas/nutricionista/FichaObjetivos.vue';
 import FichaPauta from './vistas/nutricionista/FichaPauta.vue';
 import FichaRegistros from './vistas/nutricionista/FichaRegistros.vue';
@@ -61,11 +66,26 @@ export const rutas = createRouter({
             { path: 'resumen', name: 'ficha_resumen', component: FichaResumen },
             { path: 'objetivos', name: 'ficha_objetivos', component: FichaObjetivos },
             { path: 'pauta', name: 'ficha_pauta', component: FichaPauta },
+            { path: 'menus', name: 'ficha_menus', component: FichaMenus },
             { path: 'medidas', name: 'ficha_medidas', component: FichaMedidas },
             { path: 'registros', name: 'ficha_registros', component: FichaRegistros },
             { path: 'acceso', name: 'ficha_acceso', component: FichaAcceso }
           ]
         }
+      ]
+    },
+    {
+      path: '/platos', name: 'platos', component: VistaPlatos, meta: { para: 'nutricionista', titulo: 'nav.platos' },
+      children: [
+        { path: 'nuevo', name: 'plato_nuevo', component: FormularioPlato },
+        { path: ':id', name: 'plato', component: FormularioPlato, props: true }
+      ]
+    },
+    {
+      path: '/alimentos', name: 'alimentos', component: VistaAlimentos, meta: { para: 'nutricionista', titulo: 'nav.alimentos' },
+      children: [
+        { path: 'nuevo', name: 'alimento_nuevo', component: FormularioAlimento },
+        { path: ':id', name: 'alimento', component: FormularioAlimento, props: true }
       ]
     },
     { path: '/:resto(.*)*', redirect: '/' }

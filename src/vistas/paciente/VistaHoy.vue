@@ -12,22 +12,37 @@ import SelectorProteina from '../../componentes/SelectorProteina.vue';
 import TarjetaProteina from '../../componentes/TarjetaProteina.vue';
 import { anunciar } from '../../composables/useAnuncio.js';
 import { useComidas } from '../../composables/useComidas.js';
-import { cargarAlimentos, useDetalle } from '../../composables/useDetalle.js';
+import { useConflictos } from '../../composables/useConflictos.js';
+import { mapaAlimentos, useDetalle } from '../../composables/useDetalle.js';
 import { useFormato } from '../../composables/useFormato.js';
 import { hoy } from '../../composables/useHoy.js';
 import { useProgreso } from '../../composables/useProgreso.js';
+import { useMisAlergias } from '../../composables/useMisAlergias.js';
+import { usePlatos } from '../../composables/usePlatos.js';
 import { useRegistros } from '../../composables/useRegistros.js';
 import { useTablero } from '../../composables/useTablero.js';
 import { lunesDe } from '../../dominio/fechas.js';
+import { conflictosHueco } from '../../dominio/menus.js';
 import { fechaValida } from '../../dominio/historial.js';
 import { TIPOS, evaluarPeriodo, sinDato, vigentes } from '../../dominio/objetivos.js';
 import { racionesDeVerdura, tieneDetalle, totalVerdura } from '../../dominio/tablero.js';
 
 const { t } = useI18n();
-const { nombreProteina, nombreHueco } = useFormato();
+const { nombreDe, nombreProteina, nombreHueco } = useFormato();
 const datosTablero = useTablero();
 const { errorLectura: errorTablero } = datosTablero;
 const { describir } = useDetalle();
+const { platoDe } = usePlatos();
+const { explicar } = useConflictos();
+const alergias = useMisAlergias();
+// Lo que toca según el menú: { plato, conflicto }. Sin las alergias leídas no se enseña nada como bueno.
+function delMenu(h) {
+  const plato_id = datosTablero.platoPrevisto(h);
+  if (h.comida || !h.prevista && !plato_id) return null;
+  if (!alergias.perfil.value) return plato_id && alergias.error.value ? { sinComprobar: true } : null;
+  const plato = platoDe(plato_id);
+  return { plato, conflicto: explicar(conflictosHueco({ proteina_id: h.prevista, plato_id }, plato, alergias.perfil.value, mapaAlimentos.value)) };
+}
 const registros = useRegistros();
 const { valor, apuntar, errorLectura } = registros;
 const progreso = useProgreso();
@@ -53,8 +68,8 @@ const total = (d, tipo) => (tipo === 'verdura' ? totalVerdura(valor(d, tipo), de
 const leer = () => registros.leerSemana(lunes.value);
 const leerTablero = () => datosTablero.leerSemana(lunes.value);
 watch(lunes, () => { leer(); leerTablero(); }, { immediate: true });
-cargarAlimentos().catch((e) => console.error(e)); // solo para los nombres del detalle
-const alVolver = () => { if (document.visibilityState === 'visible') { registros.refrescar(dia.value); leerTablero(); } };
+alergias.cargar();
+const alVolver = () => { if (document.visibilityState === 'visible') { registros.refrescar(dia.value); leerTablero(); alergias.cargar(); } };
 document.addEventListener('visibilitychange', alVolver);
 onBeforeUnmount(() => document.removeEventListener('visibilitychange', alVolver));
 
@@ -151,6 +166,11 @@ const etiqueta = (accion, h) =>
                 </button>
               </div>
             </div>
+            <template v-if="delMenu(h)">
+              <p v-if="delMenu(h).sinComprobar" class="secundario">{{ t('menu.no_cargado') }}</p>
+              <p v-if="delMenu(h).plato" class="secundario">{{ t('comida.del_menu', { plato: nombreDe(delMenu(h).plato) }) }}</p>
+              <p v-if="delMenu(h).conflicto" class="conflicto"><Icono nombre="aviso" /><span>{{ delMenu(h).conflicto }}. {{ t('menu.aviso_alergia') }}</span></p>
+            </template>
             <div v-if="h.comida" class="detalle">
               <p v-if="tieneDetalle(h.comida)" class="secundario">{{ describir(h.comida.detalle).join(' · ') }}</p>
               <button type="button" class="boton boton-texto" :aria-label="etiqueta(tieneDetalle(h.comida) ? 'cambiar_detalle' : 'anadir_detalle', h)"
@@ -204,6 +224,8 @@ li h2 { font-size: 1rem; }
 .detalle p { margin-top: 4px; overflow-wrap: anywhere; }
 .detalle .boton { padding-left: 0; }
 .titulo { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+.conflicto { display: flex; gap: 8px; margin-top: 4px; color: var(--superado); font-weight: 700; }
+.conflicto svg { flex: none; }
 /* Dos líneas, para que quepa junto a la tarjeta en el móvil */
 .comer { max-width: 5.75rem; }
 .hecho { display: flex; align-items: center; gap: 4px; color: var(--bien); font-weight: 700; }

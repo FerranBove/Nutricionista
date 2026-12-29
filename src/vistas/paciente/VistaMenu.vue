@@ -1,30 +1,41 @@
 <script setup>
-import { computed, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AvisoError from '../../componentes/AvisoError.vue';
-import { cargarAlimentos, useDetalle } from '../../composables/useDetalle.js';
-import { useEnvio } from '../../composables/useEnvio.js';
+import MenuSemana from '../../componentes/MenuSemana.vue';
+import { useDetalle } from '../../composables/useDetalle.js';
 import { useFormato } from '../../composables/useFormato.js';
 import { hoy } from '../../composables/useHoy.js';
+import { useMisAlergias } from '../../composables/useMisAlergias.js';
 import { useTablero } from '../../composables/useTablero.js';
-import { lunesDe } from '../../dominio/fechas.js';
+import { diaSemana, lunesDe } from '../../dominio/fechas.js';
+import { menuVigente } from '../../dominio/menus.js';
 import { PROTEINAS, filasDeCantidades } from '../../dominio/pauta.js';
 import { MOMENTOS } from '../../dominio/tablero.js';
 
 const { t } = useI18n();
-const { nombreDe, nombreProteina, cantidad, enIdioma, intervalo } = useFormato();
+const { nombreDe, nombreProteina, cantidad, enIdioma, intervalo, delDia } = useFormato();
 const { alimentos, categorias, nombreAlimento } = useDetalle();
 const datos = useTablero();
 const { errorLectura } = datos;
 
-const lunes = computed(() => lunesDe(hoy.value));
-const leer = () => datos.leerSemana(lunes.value);
-watch(lunes, leer, { immediate: true });
-const lectura = useEnvio();
-const leerAlimentos = () => lectura.enviar(cargarAlimentos);
+const esteLunes = computed(() => lunesDe(hoy.value));
+const leer = () => datos.leerSemana(esteLunes.value);
+watch(esteLunes, leer, { immediate: true });
+// Se puede mirar ya el menú publicado para más adelante
+const futuros = computed(() => datos.menus.value.filter((m) => m.estado === 'publicado' && m.vigente_desde > esteLunes.value)
+  .map((m) => m.vigente_desde).sort());
+const elegido = ref(null);
+const lunes = computed(() => (futuros.value.includes(elegido.value) ? elegido.value : esteLunes.value));
+const publicado = computed(() => menuVigente(datos.menus.value, lunes.value));
+// Para avisar si un plato choca con una alergia apuntada después de publicar
+const { perfil, error: errorAlimentos, cargar: leerAlimentos } = useMisAlergias();
+const alVolver = () => { if (document.visibilityState === 'visible') { leer(); leerAlimentos(); } };
+document.addEventListener('visibilitychange', alVolver);
+onBeforeUnmount(() => document.removeEventListener('visibilitychange', alVolver));
 leerAlimentos();
 
-const listo = computed(() => Boolean(datos.tablero(lunes.value)));
+const listo = computed(() => Boolean(datos.tablero(esteLunes.value)));
 const vigente = computed(() => datos.pauta(lunes.value));
 const filas = computed(() =>
   filasDeCantidades(vigente.value.cantidades).map((f) => ({
@@ -50,8 +61,22 @@ const guia = computed(() =>
     <AvisoError :clave="errorLectura" />
     <button v-if="errorLectura" type="button" class="boton" @click="leer">{{ t('comun.reintentar') }}</button>
     <p v-else-if="!listo" class="secundario">{{ t('comun.cargando') }}</p>
-    <p v-else-if="!vigente">{{ t('menu.sin_pauta') }}</p>
     <template v-else>
+      <label v-if="futuros.length" class="campo semanas"><span>{{ t('menu.semana') }}</span>
+        <select v-model="elegido">
+          <option :value="null">{{ t('menu.esta_semana') }}</option>
+          <option v-for="f in futuros" :key="f" :value="f">{{ t('menu.a_partir', { fecha: delDia(f) }) }}</option>
+        </select></label>
+      <section>
+        <h2>{{ t('menu.menu_semana') }}</h2>
+        <p v-if="!publicado">{{ t('menu.sin_menu') }}</p>
+        <p v-else-if="!perfil" class="secundario">{{ t(errorAlimentos ? 'menu.no_cargado' : 'comun.cargando') }}</p>
+        <MenuSemana v-else :huecos="publicado.huecos" :pauta="vigente" :perfil="perfil" :dia-actual="lunes === esteLunes ? diaSemana(hoy) : 0"
+          :aviso="t('menu.aviso_alergia')" />
+      </section>
+      <p v-if="!vigente">{{ t('menu.sin_pauta') }}</p>
+    </template>
+    <template v-if="listo && vigente">
       <section>
         <h2 id="titulo-cantidades">{{ t('pauta.cantidades') }}</h2>
         <p class="secundario">{{ t('menu.en_crudo') }}</p>
@@ -96,8 +121,8 @@ const guia = computed(() =>
 
     <section>
       <h2>{{ t('menu.guia') }}</h2>
-      <AvisoError :clave="lectura.error.value" />
-      <button v-if="lectura.error.value" type="button" class="boton" @click="leerAlimentos">{{ t('comun.reintentar') }}</button>
+      <AvisoError :clave="errorAlimentos" />
+      <button v-if="errorAlimentos" type="button" class="boton" @click="leerAlimentos">{{ t('comun.reintentar') }}</button>
       <details v-for="c in guia" :key="c.id">
         <summary>
           <span v-if="PROTEINAS.includes(c.id)" class="muestra" :style="{ background: `var(--p-${c.id})` }" />{{ nombreDe(c) }}
@@ -110,6 +135,7 @@ const guia = computed(() =>
 
 <style scoped>
 .menu { display: grid; gap: 24px; max-width: 46rem; }
+.semanas { max-width: 20rem; }
 table { width: 100%; margin-top: 8px; border-collapse: collapse; }
 th, td { padding: 10px 0 10px 8px; border-bottom: 1px solid var(--linea); text-align: right; vertical-align: top; font-variant-numeric: tabular-nums; }
 th:first-child { width: 34%; padding-left: 0; text-align: left; }

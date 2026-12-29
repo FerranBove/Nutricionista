@@ -6,7 +6,7 @@ import { useEnvio } from '../composables/useEnvio.js';
 import { useFormato } from '../composables/useFormato.js';
 import { hoy } from '../composables/useHoy.js';
 import { useProgreso } from '../composables/useProgreso.js';
-import { cargarAlimentos, useDetalle } from '../composables/useDetalle.js';
+import { cargarNombres, useDetalle } from '../composables/useDetalle.js';
 import { leerObjetivos } from '../datos/objetivos.js';
 import { leerRegistros } from '../datos/registros.js';
 import { leerComidas } from '../datos/tablero.js';
@@ -29,7 +29,7 @@ const { pacienteId, antes } = defineProps({
 const { t } = useI18n();
 const { fechaLarga, delDia, alDia, mayuscula, fechaCorta, mesLargo, diaCorto, diaLargo, nombreProteina } = useFormato();
 const { describir } = useDetalle();
-cargarAlimentos().catch((e) => console.error(e)); // solo para los nombres del detalle
+cargarNombres().catch((e) => console.error(e)); // solo para los nombres del detalle
 const progreso = useProgreso();
 const ruta = useRoute();
 const router = useRouter();

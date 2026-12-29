@@ -90,5 +90,8 @@ legend { padding: 0; }
 .marca { display: flex; align-items: center; gap: 8px; min-height: var(--tactil); }
 .marca input { flex: none; min-height: 0; width: 24px; height: 24px; margin: 0; accent-color: var(--berenjena); }
 .enlace { color: var(--berenjena); }
+.volver { display: inline-flex; align-items: center; justify-self: start; min-height: var(--tactil); }
+/* En ordenador la lista ya está al lado */
+@media (min-width: 900px) { a.volver { display: none; } }
 .cuenta { overflow-wrap: anywhere; }
 .bien { color: var(--bien); font-weight: 700; }

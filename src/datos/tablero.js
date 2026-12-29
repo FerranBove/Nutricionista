@@ -4,7 +4,7 @@ import { sumarDias } from '../dominio/fechas.js';
 import { comprobar } from './errores.js';
 
 const COMIDA = `fecha, momento, proteina_id, alimento_proteina_id, cantidad_proteina, unidad_proteina,
-  alimento_hidrato_id, cantidad_hidrato, estado_hidrato, verdura_g, raciones_verdura, nota`;
+  alimento_hidrato_id, cantidad_hidrato, estado_hidrato, verdura_g, raciones_verdura, plato_id, nota`;
 
 export const leerComidas = async (pacienteId, desde, hasta) =>
   comprobar(await supabase.from('comidas').select(COMIDA)

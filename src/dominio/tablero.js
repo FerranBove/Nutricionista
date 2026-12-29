@@ -143,9 +143,9 @@ export function borrarRegistro(tablero, clave) {
 export const DETALLE_VACIO = {
   alimento_proteina_id: null, cantidad_proteina: null, unidad_proteina: null,
   alimento_hidrato_id: null, cantidad_hidrato: null, estado_hidrato: null,
-  verdura_g: null, raciones_verdura: null, nota: ''
+  verdura_g: null, raciones_verdura: null, plato_id: null, nota: ''
 };
-const DE_PROTEINA = { alimento_proteina_id: null, cantidad_proteina: null, unidad_proteina: null };
+const DE_PROTEINA = { plato_id: null, alimento_proteina_id: null, cantidad_proteina: null, unidad_proteina: null };
 
 // Añade el detalle a una comida ya registrada
 export const detallar = (tablero, clave, detalle) => {
@@ -153,7 +153,7 @@ export const detallar = (tablero, clave, detalle) => {
   return comida ? conCambios(tablero, { [clave]: { comida: { ...comida, detalle } } }) : tablero;
 };
 
-// Al corregir una comida se conserva su detalle, menos el de la proteína si ha cambiado
+// Al corregir una comida se conserva su detalle, menos el de la proteína y el plato si ha cambiado
 export const detalleTrasCorregir = (anterior, proteina) => {
   if (!anterior?.detalle) return { ...DETALLE_VACIO };
   return anterior.proteina === proteina ? anterior.detalle : { ...anterior.detalle, ...DE_PROTEINA };

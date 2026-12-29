@@ -25,6 +25,7 @@ const POR_CODIGO = {
   signup_disabled: 'registro_cerrado',
   email_address_not_authorized: 'correo_no_autorizado',
   42501: 'permiso',
+  23503: 'en_uso',
   PGRST301: 'sesion',
   PGRST303: 'sesion'
 };
@@ -40,7 +41,14 @@ const POR_MENSAJE = {
   medicion_repetida: 'medicion_repetida',
   tablero_no_valido: 'generico',
   demasiadas_raciones: 'demasiadas_raciones',
-  faltan_datos: 'faltan_datos'
+  faltan_datos: 'faltan_datos',
+  menu_no_borrador: 'menu_no_borrador',
+  menu_incompleto: 'faltan_datos',
+  menu_con_alergenos: 'menu_con_alergenos',
+  plato_incompleto: 'plato_incompleto',
+  falta_revision: 'falta_revision',
+  revision_anticuada: 'revision_anticuada',
+  faltan_ingredientes: 'faltan_ingredientes'
 };
 
 export const esDeRed = (e) =>
