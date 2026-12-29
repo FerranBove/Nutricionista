@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Debe coincidir con el nombre de la app en Cloudflare
+  "name": "nutricionista",
+  "compatibility_date": "2026-12-28",
+  // "npx wrangler deploy" compila antes de publicar
+  "build": { "command": "npm run build" },
+  "assets": {
+    "directory": "./dist/",
+    "not_found_handling": "single-page-application"
+  }
+}

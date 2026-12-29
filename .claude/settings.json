@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": ["Bash(npm run *)", "Bash(git status)", "Bash(git diff *)"],
+    "ask": ["Bash(npm install *)", "Bash(git push *)"],
+    "deny": ["Read(./.env)", "Read(./.env.local)"]
+  }
+}
