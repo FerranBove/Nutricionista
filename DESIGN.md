@@ -34,6 +34,7 @@ Proteínas. Son fondos, siempre con texto `--tinta`:
 | Legumbre | `#B5CB7A` |
 | Queso | `#F2A65A` |
 
+- Sobre las tarjetas no se usa `--tinta-suave`: no llega a 4,5:1.
 - Los colores de proteína se reservan para las proteínas.
 - Nunca informar solo con color: siempre también con texto o icono.
 - Solo tema claro en la primera versión.
@@ -61,8 +62,9 @@ Usar `rem`. Los campos de formulario, a 16 px o más, para que iPhone no haga zo
 
 ### Hoy (móvil)
 ```
-Dimarts 29 desembre            (perfil)
-‹  dl  [dt]  dc  dj  dv  ds  dg  ›
+                               (perfil)
+Dimarts 29 de desembre            ‹  ›
+dl  [dt]  dc  dj  dv  ds  dg
 
 [ DINAR      Carn blanca   ✓ Menjat   ]
 [ SOPAR      Ou      Menjat  Altra cosa]
@@ -73,7 +75,7 @@ Portes 5 de 11 aquesta setmana
 Fruita                     −   1   +
 Fet avui
 ----------------------------------------
-Cervesa, vi i refrescos    −   0   +
+Cervesa, vi i refrescos    −   –   +
 En queden 3 aquesta setmana
 ----------------------------------------
 Cardio                    45 min  +15 +30
@@ -82,6 +84,9 @@ Cardio                    45 min  +15 +30
 Avui · Setmana · Menú · Evolució
 ```
 Los textos en mayúsculas del esquema son solo para leerlo mejor; en la app van en minúscula normal.
+
+- Las flechas cambian de semana. Van junto a la fecha porque con los siete días no caben a 360 px. Margen lateral en móvil: 12 px, para que cada día mida 48 px.
+- «–» significa sin apuntar. El 0 solo aparece si la persona lo indica.
 
 ### Semana
 - **Móvil:** 7 filas (días) por 2 columnas (comida y cena), para que quepa sin desplazar en horizontal. «Por colocar» queda fija encima de la barra inferior.

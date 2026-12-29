@@ -1,6 +1,6 @@
 # Diccionario inicial (catalán / castellano)
 
-Datos de partida para la migración de la fase 1. El `id` se forma con el nombre castellano sin tildes, en minúsculas y con `_`.
+Datos de partida para la migración de la fase 1. Donde la tabla indica un `id`, vale ese. En los alimentos, que no lo indican, se forma con el nombre castellano sin tildes, en minúsculas y con `_`.
 
 **Los alérgenos son orientativos.** Debe revisarlos un profesional. En productos envasados manda la etiqueta. No añadir ni quitar alérgenos sin confirmarlo.
 

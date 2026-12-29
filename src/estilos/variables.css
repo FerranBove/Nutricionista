@@ -1,0 +1,37 @@
+:root {
+  color-scheme: light;
+
+  --fondo: #F6F5F9;
+  --superficie: #FFFFFF;
+  --tinta: #2A1B33;
+  --tinta-suave: #655A6E;
+  --linea: #DDD8E3;
+  --borde: #8C8296;
+  --berenjena: #5B2A6F;
+  --bien: #1F6B4A;
+  --limite: #8A5200;
+  --superado: #A3263B;
+
+  /* Reservados para las proteínas. Encima, solo texto --tinta. */
+  --p-huevo: #F6C945;
+  --p-carne_blanca: #F0B08C;
+  --p-carne_roja: #E58A93;
+  --p-pescado_azul: #7FB2E5;
+  --p-pescado_blanco: #BFD9E6;
+  --p-legumbre: #B5CB7A;
+  --p-queso: #F2A65A;
+
+  --radio-tarjeta: 14px;
+  --radio-control: 8px;
+  --tactil: 48px;
+  --alto-nav: 4rem;
+  --margen: 12px;
+}
+
+@media (min-width: 900px) {
+  :root {
+    --margen: 32px;
+    /* Borde del contenido centrado, para alinear la cabecera con él */
+    --lateral: calc(max(0px, (100vw - 75rem) / 2) + var(--margen));
+  }
+}

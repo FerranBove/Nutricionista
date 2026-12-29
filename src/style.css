@@ -1,9 +1,0 @@
-:root { color-scheme: light; font-family: system-ui, sans-serif; color: #1d2b22; background: #f5f7f4; }
-* { box-sizing: border-box; }
-body { margin: 0; }
-main { max-width: 32rem; margin: 0 auto; padding: max(2rem, env(safe-area-inset-top)) 1.25rem 2rem; }
-h1 { margin: 0; color: #2f6b46; }
-ul { list-style: none; margin: 1.5rem 0; padding: 0; border-top: 1px solid #d5ddd4; }
-li { display: flex; justify-content: space-between; padding: 1rem 0; border-bottom: 1px solid #d5ddd4; }
-.ok { color: #2f6b46; }
-.error { color: #b3261e; }

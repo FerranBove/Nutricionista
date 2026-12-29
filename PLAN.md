@@ -1,6 +1,6 @@
 # NutricionistaApp: plan funcional y técnico
 
-Nombre provisional. Sustituye las hojas de papel que un nutricionista da a sus pacientes: objetivos diarios, menú semanal, tablero de proteínas y evolución de medidas.
+Nombre provisional; bajo el icono del móvil se ve «Nutricionista», porque el largo se corta. Sustituye las hojas de papel que un nutricionista da a sus pacientes: objetivos diarios, menú semanal, tablero de proteínas y evolución de medidas.
 
 ## 1. Decisiones cerradas
 
@@ -44,7 +44,7 @@ Plantilla inicial, editable para cada paciente:
 | `cardio` | minutos | min | semana | dias | 4 | 60 |
 | `fuerza` | sí/no | min | semana | dias | 2 | 1 |
 
-- **Sin dato no es cero.** Un día sin apuntar se muestra como «sin apuntar» y se avisa de cuántos faltan. El 0 se guarda solo si la persona lo indica. El botón «El resto, cero» rellena con 0 lo no apuntado de ese día.
+- **Sin dato no es cero.** Un día sin apuntar se muestra como «sin apuntar» y se avisa de cuántos faltan. El 0 se guarda solo si la persona lo indica. Sin apuntar se ve «–»; desde ahí, el botón − apunta 0 y el + apunta 1. El botón «El resto, cero» rellena con 0 lo no apuntado de ese día.
 - Estados de un mínimo: `en_curso`, `conseguido`; `no_conseguido` solo cuando el periodo ha terminado.
 - Estados de un máximo: `dentro`, `al_limite` (igual al máximo), `superado`.
 - Con días sin apuntar en un periodo terminado, un máximo `dentro` y un mínimo `no_conseguido` se marcan como «datos incompletos».
@@ -59,6 +59,8 @@ Plantilla inicial, editable para cada paciente:
 - El botón − solo resta de la parte manual. Si ya es 0, enlaza a la comida.
 - El resto de tipos solo usa el contador.
 
+- **Por decidir antes de la fase 4:** si «Lo he comido» sin más detalle suma 1 ración de verdura o ninguna.
+
 ### 2.3 Tablero semanal de proteínas
 14 huecos: comida y cena de 7 días. La pauta fija cuántas raciones de cada proteína tocan por semana.
 
@@ -70,13 +72,14 @@ Para cada proteína:
 
 Comportamiento:
 1. La semana empieza con las proteínas del menú publicado. Sin menú, todas quedan por colocar.
-2. Se puede mover una tarjeta a un hueco vacío o intercambiarla con otra. Una comida ya registrada no se mueve.
+2. Se puede mover una tarjeta a un hueco vacío o intercambiarla con otra. Una comida ya registrada no se mueve. Si una tarjeta «por colocar» se pone sobre otra, la que estaba queda por colocar. También se puede devolver una tarjeta a «por colocar».
 3. «Lo he comido» registra la proteína prevista. «He comido otra cosa» permite elegir otra.
 4. Al comer X en un hueco donde tocaba Y: Y pasa a por colocar. Si sobra una X colocada, se quita la que esté más tarde en la semana y su hueco queda libre, sugerido para Y. Ejemplo: el lunes tocaba pescado azul y se come huevo; se retira el último huevo previsto y el pescado puede ir en su lugar.
 5. Si X supera la pauta, se registra igualmente y se muestra el exceso sin bloquear.
 6. Borrar o corregir un registro recalcula todo. No se restauran posiciones: la tarjeta vuelve a por colocar.
-7. Se puede registrar una comida sin proteína.
-8. Huecos pasados sin registrar: se muestran como «sin apuntar» y permiten registrar.
+7. Se puede registrar una comida sin proteína. La prevista vuelve a por colocar.
+8. Huecos pasados sin registrar: se muestran como «sin apuntar» y permiten registrar. Su tarjeta cuenta como colocada y se puede mover.
+9. En huecos futuros se pueden mover tarjetas, pero no registrar comidas.
 
 Invariante a comprobar en tests: si no hay exceso, `comidas + colocadas + por_colocar = pauta` para cada proteína.
 

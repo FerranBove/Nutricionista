@@ -1,0 +1,135 @@
+{
+  "app": { "nombre": "NutricionistaApp", "muestra": "Datos de muestra", "idioma": "Idioma", "saltar": "Ir al contenido" },
+  "nav": { "etiqueta": "Principal", "hoy": "Hoy", "semana": "Semana", "menu": "Menú", "evolucion": "Evolución" },
+  "version": { "texto": "Hay una versión nueva.", "actualizar": "Actualizar", "despues": "Más tarde" },
+  "momento": { "comida": "Comida", "cena": "Cena" },
+  "proteina": {
+    "huevo": "Huevo",
+    "carne_blanca": "Carne blanca",
+    "carne_roja": "Carne roja",
+    "pescado_azul": "Pescado azul",
+    "pescado_blanco": "Pescado blanco y marisco",
+    "legumbre": "Legumbre",
+    "queso": "Queso",
+    "ninguna": "Sin proteína"
+  },
+  "tipo": {
+    "verdura": "Verdura",
+    "fruta": "Fruta",
+    "chocolate": "Chocolate negro",
+    "dulce": "Dulces",
+    "salado": "Salados",
+    "cerveza_vino_refresco": "Cerveza, vino y refrescos",
+    "destilado": "Cubatas y destilados",
+    "cardio": "Cardio",
+    "fuerza": "Fuerza"
+  },
+  "descripcion": {
+    "chocolate": "10 g, más del 70 % de cacao",
+    "dulce": "Bollería, pastelería, dulces o galletas",
+    "salado": "Picoteo, salsas, queso, chips o fritos",
+    "cardio": "Por ejemplo, caminar o voleibol",
+    "fuerza": "Por ejemplo, pesas o máquinas"
+  },
+  "comida": {
+    "sin_apuntar": "Sin apuntar",
+    "sin_prevision": "Nada previsto",
+    "comido": "Comido",
+    "lo_he_comido": "Comido",
+    "otra_cosa": "Otra cosa",
+    "corregir": "Corregir",
+    "borrar": "Borrar el registro",
+    "que_has_comido": "¿Qué has comido?",
+    "cerrar": "Cerrar",
+    "accion_en": "{accion}: {momento}, {proteina}",
+    "registrada": "{momento}: {proteina}, apuntado.",
+    "borrada": "Registro borrado.",
+    "retirada": "Se ha quitado {proteina} de {hueco}.",
+    "retirada_sugerida": "Se ha quitado {proteina} de {hueco}. Puedes poner {sugerida}."
+  },
+  "hoy": {
+    "semana_anterior": "Semana anterior",
+    "semana_siguiente": "Semana siguiente",
+    "dias": "Elige el día",
+    "comidas": "Comidas",
+    "contadores": "Qué has hecho",
+    "resto_cero": "El resto, cero",
+    "resto_hecho": "El resto se ha apuntado a cero.",
+    "todo_apuntado": "Lo tienes todo apuntado."
+  },
+  "contador": {
+    "sumar": "Añadir uno: {nombre}",
+    "restar": "Quitar uno: {nombre}",
+    "sumar_minutos": "Añadir {n} minutos",
+    "minutos": "Minutos",
+    "min": "min",
+    "si": "Sí",
+    "no": "No",
+    "sin_apuntar": "sin apuntar",
+    "valor": "{nombre}: {valor}"
+  },
+  "objetivo": {
+    "semana": {
+      "en_curso": "Llevas {n} de {v} esta semana",
+      "conseguido": "Objetivo de la semana hecho: {n} de {v}",
+      "no_conseguido": "{n} de {v} en toda la semana",
+      "dentro": "Te queda 1 esta semana | Te quedan {n} esta semana",
+      "dentro_terminado": "{n} en toda la semana, máximo {v}",
+      "al_limite": "Has llegado al máximo de la semana ({n} de {v})",
+      "superado": "Has pasado el máximo de la semana ({n} de {v})"
+    },
+    "dias": {
+      "en_curso": "{n} de {v} días esta semana",
+      "conseguido": "Objetivo de la semana hecho: {n} de {v} días",
+      "no_conseguido": "{n} de {v} días en toda la semana"
+    },
+    "dia": {
+      "en_curso": "{n} de {v} al día",
+      "conseguido": "Objetivo del día hecho",
+      "no_conseguido": "{n} de {v} al día",
+      "dentro": "Máximo {v} al día",
+      "al_limite": "Has llegado al máximo del día",
+      "superado": "Has pasado el máximo del día ({n} de {v})"
+    },
+    "faltan_dias": "Falta 1 día por apuntar | Faltan {n} días por apuntar",
+    "incompleto": "Datos incompletos"
+  },
+  "semana": {
+    "titulo": "Semana",
+    "rango": "Del {desde} al {hasta}",
+    "tablero": "Tablero de proteínas",
+    "por_colocar": "Por colocar",
+    "todo_colocado": "Lo tienes todo colocado. Toca una tarjeta para moverla.",
+    "ayuda_bandeja": "Elige dónde va {proteina}.",
+    "ayuda_mover": "Elige dónde va {proteina}, o qué quieres hacer.",
+    "ayuda_libre": "¿Qué pones, {hueco}?",
+    "ayuda_libre_nada": "No queda ninguna tarjeta por colocar.",
+    "ayuda_comida": "{hueco}: ya está apuntado.",
+    "me_lo_he_comido": "Me lo he comido",
+    "registrar": "Apuntar qué has comido",
+    "quitar": "Dejarla por colocar",
+    "cancelar": "Cancelar",
+    "libre": "Libre",
+    "sugerida": "Sugerido: {proteina}",
+    "seleccionada": "seleccionada",
+    "destino": "destino posible",
+    "tarjetas": "1 tarjeta | {n} tarjetas",
+    "colocada": "{proteina}: {hueco}.",
+    "intercambiada": "{proteina}: {hueco}. Intercambiada con {otra}.",
+    "devuelta": "{proteina} vuelve a estar por colocar.",
+    "cancelado": "Selección cancelada.",
+    "resumen": "Cómo va la semana",
+    "proteina": "Proteína",
+    "comidas": "Comidas",
+    "previstas": "Previstas",
+    "pendientes": "Por colocar",
+    "de": "{n} de {v}",
+    "exceso": "{n} de más"
+  },
+  "proximamente": {
+    "menu": "Aquí verás el menú que te publique tu nutricionista, con las cantidades.",
+    "evolucion": "Aquí verás el peso y las medidas de cada visita.",
+    "estado": "Todavía no está disponible.",
+    "ir": "Ir a la semana"
+  }
+}

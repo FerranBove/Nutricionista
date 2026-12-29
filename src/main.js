@@ -1,25 +1,9 @@
-import './style.css';
-import { supabase } from './supabase.js';
+import '@fontsource-variable/atkinson-hyperlegible-next';
+import './estilos/variables.css';
+import './estilos/base.css';
+import { createApp } from 'vue';
+import App from './App.vue';
+import { i18n } from './i18n/index.js';
+import { rutas } from './rutas.js';
 
-function mostrar(id, texto, ok) {
-  const el = document.getElementById(id);
-  el.textContent = texto;
-  el.className = ok ? 'ok' : 'error';
-}
-
-mostrar('estado-web', 'Correcto', true);
-
-const { data, error } = await supabase
-  .from('comprobacion')
-  .select('mensaje')
-  .eq('id', 1)
-  .maybeSingle();
-
-if (error || !data) {
-  mostrar('estado-bbdd', 'Error', false);
-  document.getElementById('detalle').textContent =
-    error?.message ?? 'La tabla existe, pero no devuelve ninguna fila.';
-} else {
-  mostrar('estado-bbdd', 'Correcto', true);
-  document.getElementById('detalle').textContent = data.mensaje;
-}
+createApp(App).use(i18n).use(rutas).mount('#app');

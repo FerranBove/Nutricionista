@@ -9,14 +9,21 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.121.0"
+    "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.0",
+    "@supabase/supabase-js": "^2.121.0",
+    "vue": "^3.5.48",
+    "vue-i18n": "^11.7.3",
+    "vue-router": "^5.7.7"
   },
   "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.2",
     "vite": "^8.4.6",
     "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
     "wrangler": "^4.177.0"
   }
 }

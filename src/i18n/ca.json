@@ -1,0 +1,135 @@
+{
+  "app": { "nombre": "NutricionistaApp", "muestra": "Dades de mostra", "idioma": "Idioma", "saltar": "Ves al contingut" },
+  "nav": { "etiqueta": "Principal", "hoy": "Avui", "semana": "Setmana", "menu": "Menú", "evolucion": "Evolució" },
+  "version": { "texto": "Hi ha una versió nova.", "actualizar": "Actualitza", "despues": "Més tard" },
+  "momento": { "comida": "Dinar", "cena": "Sopar" },
+  "proteina": {
+    "huevo": "Ou",
+    "carne_blanca": "Carn blanca",
+    "carne_roja": "Carn vermella",
+    "pescado_azul": "Peix blau",
+    "pescado_blanco": "Peix blanc i marisc",
+    "legumbre": "Llegum",
+    "queso": "Formatge",
+    "ninguna": "Sense proteïna"
+  },
+  "tipo": {
+    "verdura": "Verdura",
+    "fruta": "Fruita",
+    "chocolate": "Xocolata negra",
+    "dulce": "Dolços",
+    "salado": "Salats",
+    "cerveza_vino_refresco": "Cervesa, vi i refrescos",
+    "destilado": "Cubates i destil·lats",
+    "cardio": "Cardio",
+    "fuerza": "Força"
+  },
+  "descripcion": {
+    "chocolate": "10 g, més del 70 % de cacau",
+    "dulce": "Brioixeria, pastisseria, dolços o galetes",
+    "salado": "Pica-pica, salses, formatge, xips o fregits",
+    "cardio": "Per exemple, caminar o vòlei",
+    "fuerza": "Per exemple, peses o màquines"
+  },
+  "comida": {
+    "sin_apuntar": "Sense apuntar",
+    "sin_prevision": "Res previst",
+    "comido": "Menjat",
+    "lo_he_comido": "Menjat",
+    "otra_cosa": "Altra cosa",
+    "corregir": "Corregeix",
+    "borrar": "Esborra el registre",
+    "que_has_comido": "Què has menjat?",
+    "cerrar": "Tanca",
+    "accion_en": "{accion}: {momento}, {proteina}",
+    "registrada": "{momento}: {proteina}, apuntat.",
+    "borrada": "Registre esborrat.",
+    "retirada": "S'ha tret {proteina} de {hueco}.",
+    "retirada_sugerida": "S'ha tret {proteina} de {hueco}. Hi pots posar {sugerida}."
+  },
+  "hoy": {
+    "semana_anterior": "Setmana anterior",
+    "semana_siguiente": "Setmana següent",
+    "dias": "Tria el dia",
+    "comidas": "Àpats",
+    "contadores": "Què has fet",
+    "resto_cero": "La resta, zero",
+    "resto_hecho": "La resta s'ha apuntat a zero.",
+    "todo_apuntado": "Ho tens tot apuntat."
+  },
+  "contador": {
+    "sumar": "Afegeix-ne un: {nombre}",
+    "restar": "Treu-ne un: {nombre}",
+    "sumar_minutos": "Afegeix {n} minuts",
+    "minutos": "Minuts",
+    "min": "min",
+    "si": "Sí",
+    "no": "No",
+    "sin_apuntar": "sense apuntar",
+    "valor": "{nombre}: {valor}"
+  },
+  "objetivo": {
+    "semana": {
+      "en_curso": "Portes {n} de {v} aquesta setmana",
+      "conseguido": "Objectiu de la setmana fet: {n} de {v}",
+      "no_conseguido": "{n} de {v} en tota la setmana",
+      "dentro": "Te'n queda 1 aquesta setmana | Te'n queden {n} aquesta setmana",
+      "dentro_terminado": "{n} en tota la setmana, màxim {v}",
+      "al_limite": "Has arribat al màxim de la setmana ({n} de {v})",
+      "superado": "Has passat el màxim de la setmana ({n} de {v})"
+    },
+    "dias": {
+      "en_curso": "{n} de {v} dies aquesta setmana",
+      "conseguido": "Objectiu de la setmana fet: {n} de {v} dies",
+      "no_conseguido": "{n} de {v} dies en tota la setmana"
+    },
+    "dia": {
+      "en_curso": "{n} de {v} al dia",
+      "conseguido": "Objectiu del dia fet",
+      "no_conseguido": "{n} de {v} al dia",
+      "dentro": "Màxim {v} al dia",
+      "al_limite": "Has arribat al màxim del dia",
+      "superado": "Has passat el màxim del dia ({n} de {v})"
+    },
+    "faltan_dias": "Falta 1 dia per apuntar | Falten {n} dies per apuntar",
+    "incompleto": "Dades incompletes"
+  },
+  "semana": {
+    "titulo": "Setmana",
+    "rango": "Del {desde} al {hasta}",
+    "tablero": "Tauler de proteïnes",
+    "por_colocar": "Per col·locar",
+    "todo_colocado": "Ho tens tot col·locat. Toca una targeta per moure-la.",
+    "ayuda_bandeja": "Tria on va {proteina}.",
+    "ayuda_mover": "Tria on va {proteina}, o què vols fer.",
+    "ayuda_libre": "Què hi poses, {hueco}?",
+    "ayuda_libre_nada": "No queda cap targeta per col·locar.",
+    "ayuda_comida": "{hueco}: ja està apuntat.",
+    "me_lo_he_comido": "M'ho he menjat",
+    "registrar": "Apunta què has menjat",
+    "quitar": "Deixa-la per col·locar",
+    "cancelar": "Cancel·la",
+    "libre": "Lliure",
+    "sugerida": "Suggerit: {proteina}",
+    "seleccionada": "seleccionada",
+    "destino": "destí possible",
+    "tarjetas": "1 targeta | {n} targetes",
+    "colocada": "{proteina}: {hueco}.",
+    "intercambiada": "{proteina}: {hueco}. Intercanviada amb {otra}.",
+    "devuelta": "{proteina} torna a estar per col·locar.",
+    "cancelado": "Selecció cancel·lada.",
+    "resumen": "Com va la setmana",
+    "proteina": "Proteïna",
+    "comidas": "Menjades",
+    "previstas": "Previstes",
+    "pendientes": "Per col·locar",
+    "de": "{n} de {v}",
+    "exceso": "{n} de més"
+  },
+  "proximamente": {
+    "menu": "Aquí veuràs el menú que et publiqui el teu nutricionista, amb les quantitats.",
+    "evolucion": "Aquí veuràs el pes i les mides de cada visita.",
+    "estado": "Encara no està disponible.",
+    "ir": "Ves a la setmana"
+  }
+}

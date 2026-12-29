@@ -50,7 +50,7 @@ Los dos procesos son independientes y pueden acabar en cualquier orden. Los camb
 - `npm install`: instalar dependencias
 - `npm run dev`: desarrollo local (normalmente http://localhost:5173)
 - `npm run build`: compilar
-- `npm test`: todos los tests (se añade en la fase 0)
+- `npm test`: todos los tests. Ejecutarlo desde PowerShell: en Git Bash falla con «failed to find the current suite» por la letra de unidad en minúscula
 - `npm run preview`: probar la versión compilada, incluida la PWA
 
 ## Variables de entorno
@@ -126,6 +126,7 @@ create policy "Cada usuario gestiona lo suyo" on public.ejemplo
 
 ## Estado
 - Infraestructura funcionando: la web publicada lee de Supabase (29/12/2026).
-- Fase actual: 0, sin empezar.
+- Fase 0 hecha en local, pendiente de que el usuario apruebe el estilo. Hoy y Semana usan datos ficticios de `src/composables/useMuestra.js`; la web ya no consulta Supabase hasta la fase 1.
+- No hay login hasta la fase 1: si se hace push, la web pública muestra la muestra.
 
 Mantener este archivo al día cuando cambie algo de lo anterior.
