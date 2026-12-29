@@ -1,21 +1,131 @@
-# Nutricionista
+# NutricionistaApp
 
-PWA para móvil y ordenador, con coste 0 €.
+PWA (web instalable) para móvil y ordenador: seguimiento entre un nutricionista y sus pacientes. Coste objetivo: 0 €, solo planes gratuitos.
+
+## Leer antes de trabajar
+- `PLAN.md`: qué hace la app, reglas de negocio, datos, seguridad y fases. Es la referencia.
+- `DESIGN.md`: antes de tocar cualquier interfaz.
+- `docs/diccionario.md`: alimentos, categorías y textos en catalán y castellano.
+
+Si algo del código contradice estos documentos, o un documento contradice a otro, avisar en lugar de elegir en silencio. Si una decisión cambia, actualizar el documento en el mismo commit.
+
+El usuario es programador, pero quiere que Claude escriba todo el código. Responder en español.
+
+## Infraestructura
+
+| Pieza | Servicio | Detalle |
+|---|---|---|
+| Código | GitHub | Repositorio `Nutricionista`, rama de producción `main` |
+| Web | Cloudflare Workers (archivos estáticos) | Worker `nutricionista`, https://nutricionista.ferranboverexach.workers.dev |
+| Base de datos, login y API | Supabase (PostgreSQL) | Proyecto `cvwhtlnurjtjdnoyebbu`, https://cvwhtlnurjtjdnoyebbu.supabase.co |
+
+No hay servidor propio: el navegador habla directamente con Supabase. Por eso la seguridad de los datos depende de RLS, no del JavaScript.
+
+### Qué pasa al hacer push a `main`
+1. **Cloudflare** instala dependencias y ejecuta `npx wrangler deploy`, que lanza `npm run build` (definido en `wrangler.jsonc`) y publica `dist/`.
+2. **Supabase**, mediante su integración con GitHub, aplica las migraciones nuevas de `supabase/migrations/`.
+
+Los dos procesos son independientes y pueden acabar en cualquier orden. Los cambios de base de datos deben ser compatibles con la versión de la web ya publicada: primero añadir, y borrar o renombrar en un push posterior.
+
+**Un push a `main` es publicar en producción.** No hay entorno de pruebas: el desarrollo local y las previews usan la misma base de datos que la web real.
 
 ## Stack
-- HTML, CSS y JavaScript (módulos ES) con Vite. Sin React ni TypeScript.
-- Supabase (PostgreSQL, login y API) con `@supabase/supabase-js`.
-- Cloudflare: cada push a `main` ejecuta `npx wrangler deploy`, que compila y publica `dist/`.
+- Vue 3 (`<script setup>`), `vue-router` y `vue-i18n`, con Vite. JavaScript, sin TypeScript ni React.
+- CSS propio con variables; sin Bootstrap ni Tailwind.
+- `@supabase/supabase-js` para datos y login.
+- `vite-plugin-pwa` para la instalación en el móvil y la caché.
+- `vitest` y `@electric-sql/pglite` (PostgreSQL en memoria) para tests, sin Docker.
+- Node 22.12 o superior.
+
+## Estructura
+- `src/`: ver el árbol en `PLAN.md`, apartado 6
+- `src/dominio/`: reglas de negocio puras, sin Vue ni Supabase, siempre con tests
+- `src/datos/`: único lugar con consultas a Supabase
+- `src/supabase.js`: cliente único
+- `supabase/migrations/`: cambios de base de datos en SQL
+- `tests/bd/`: tests de RLS y funciones SQL
+- `wrangler.jsonc`: despliegue; `name` debe seguir siendo `nutricionista`
 
 ## Comandos
 - `npm install`: instalar dependencias
-- `npm run dev`: desarrollo local
-- `npm run build`: compilar; debe pasar antes de cada commit
+- `npm run dev`: desarrollo local (normalmente http://localhost:5173)
+- `npm run build`: compilar
+- `npm test`: todos los tests (se añade en la fase 0)
+- `npm run preview`: probar la versión compilada, incluida la PWA
 
-## Reglas
-- Cambios de base de datos siempre con un archivo nuevo en `supabase/migrations/`. No editar los ya aplicados.
-- Toda tabla nueva: RLS activado, políticas por usuario y `grant` explícito solo de lo necesario.
-- Nunca poner claves secretas ni la contraseña de la base de datos en el código, en `.env.production` ni en ningún `VITE_*`.
-- No insertar datos de usuarios con `innerHTML`; usar `textContent`.
+## Variables de entorno
+- `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` son públicas: acaban en el JavaScript de la web.
+- `.env.local`: desarrollo; no se sube a GitHub.
+- `.env.production`: lo usa el build; sí se sube, a propósito.
+- Si cambian, actualizar los dos archivos. No hay variables configuradas en Cloudflare.
+- Nunca poner en el repositorio ni en un `VITE_*` la contraseña de la base de datos, claves `sb_secret_...` ni `service_role`. Si hace falta una, avisar al usuario y no pedirle que la pegue en el chat.
+
+## Cómo trabajar
+1. Trabajar solo en la fase indicada. Proponer primero un plan breve y esperar el visto bueno.
+2. Implementar en pasos pequeños.
+3. Ejecutar `npm test` y `npm run build`, y corregir los errores.
+4. Decir al usuario qué probar y en qué pantalla.
+5. Hacer commit con un mensaje claro en español.
+6. Hacer push solo cuando el usuario lo pida.
+7. Tras el push, pedirle que compruebe la web publicada.
+
+## Base de datos
+- Todo cambio va en un archivo nuevo: `supabase/migrations/AAAAMMDDHHMMSS_descripcion.sql`, con fecha posterior a la última.
+- No editar, renombrar ni borrar migraciones ya subidas. Para corregir una, crear otra.
+- No cambiar la estructura desde el panel de Supabase; ahí solo se consultan o editan datos.
+- Toda tabla nueva necesita, en la misma migración:
+  1. `enable row level security`
+  2. políticas por usuario con `(select auth.uid())`
+  3. `grant` explícito a `authenticated` solo de lo necesario; a `anon`, solo si el dato es público
+  4. índices en las columnas que usan las políticas y los filtros
+- Avisar y pedir confirmación antes de una migración que borre o transforme datos.
+- `comprobacion` es una tabla de prueba. Se elimina en la fase 1.
+- Toda política nueva lleva tests que prueben también lo que NO se puede hacer.
+
+Ejemplo:
+
+```sql
+create table public.ejemplo (
+  id bigint generated always as identity primary key,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  nombre text not null,
+  created_at timestamptz not null default now()
+);
+create index on public.ejemplo (user_id);
+alter table public.ejemplo enable row level security;
+revoke all on public.ejemplo from anon, authenticated;
+grant select, insert, update, delete on public.ejemplo to authenticated;
+create policy "Cada usuario gestiona lo suyo" on public.ejemplo
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+```
+
+## Reglas de código
+- Diseño mobile-first; comprobar también en escritorio.
+- Catalán como idioma principal y castellano como segundo. Ningún texto visible escrito en los componentes: todo en `src/i18n/ca.json` y `es.json`, con las mismas claves.
+- No usar `v-html` ni `innerHTML`.
+- Fechas de calendario como `AAAA-MM-DD` en hora local; no usar `toISOString()` para obtener el día.
+- Comprobar siempre `error` en las respuestas de Supabase y mostrar un mensaje comprensible.
 - No añadir dependencias sin justificarlas.
-- Textos de la interfaz en español.
+- No ejecutar `npm audit fix --force`: cambia versiones de la herramienta de la PWA.
+- Solo pacientes ficticios. Para usar datos reales de otras personas, cumplir antes el apartado 8 de `PLAN.md`.
+
+## Si algo falla
+- **La web no se actualiza:** mirar el log del build en Cloudflare. Si terminó bien, es la caché de la PWA: recargar o cerrar y abrir la app.
+- **El build falla:** reproducirlo con `npm run build`. Subir siempre `package-lock.json` junto con `package.json`.
+- **`permission denied for table`:** falta el `grant`.
+- **La consulta devuelve vacío sin error:** suele ser una política RLS o que no hay sesión iniciada.
+- **La tabla no existe:** comprobar en Supabase, Database > Migrations, si se aplicó la migración.
+- **Supabase no responde:** el plan gratuito pausa el proyecto tras una semana con poca actividad; se reactiva desde el panel.
+- **Volver atrás:** `git revert` del commit y push. Esto no deshace la base de datos; para eso hace falta una migración nueva.
+
+## Límites gratuitos
+- Supabase: 500 MB de base de datos, 1 GB de archivos y 5 GB de tráfico al mes. No contar con copias de seguridad automáticas.
+- Cloudflare: archivos estáticos sin límite de peticiones.
+
+## Estado
+- Infraestructura funcionando: la web publicada lee de Supabase (29/12/2026).
+- Fase actual: 0, sin empezar.
+
+Mantener este archivo al día cuando cambie algo de lo anterior.
