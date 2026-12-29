@@ -65,3 +65,30 @@ button { cursor: pointer; }
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Enlaces con aspecto de botón y botones desactivados */
+a.boton { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.boton:disabled { border-color: var(--linea); background: none; color: var(--tinta-suave); cursor: default; }
+.boton-peligro { border-color: var(--superado); color: var(--superado); }
+.botones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+
+/* Formularios */
+.formulario { display: grid; gap: 16px; max-width: 26rem; }
+.campo { display: grid; gap: 4px; align-content: start; }
+.campo > span:first-child, .campo > label, legend { font-weight: 700; }
+.campo input, .campo textarea {
+  width: 100%;
+  min-height: var(--tactil);
+  padding: 8px 12px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-control);
+  background: var(--superficie);
+}
+textarea { font: inherit; color: inherit; resize: vertical; }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+legend { padding: 0; }
+.marca { display: flex; align-items: center; gap: 8px; min-height: var(--tactil); }
+.marca input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--berenjena); }
+.enlace { color: var(--berenjena); }
+.cuenta { overflow-wrap: anywhere; }
+.bien { color: var(--bien); font-weight: 700; }

@@ -1,0 +1,46 @@
+// Lanza el error de una respuesta de Supabase o devuelve sus datos.
+export function comprobar({ data, error }) {
+  if (error) throw error;
+  return data;
+}
+
+// Para escrituras que RLS puede dejar en nada sin dar error
+export function comprobarUna(respuesta) {
+  const filas = comprobar(respuesta);
+  if (!filas.length) throw new Error('sin_cambios');
+  return filas[0];
+}
+
+const POR_CODIGO = {
+  invalid_credentials: 'credenciales',
+  email_not_confirmed: 'sin_confirmar',
+  user_already_exists: 'ya_registrado',
+  email_exists: 'ya_registrado',
+  weak_password: 'contrasena_debil',
+  same_password: 'misma_contrasena',
+  over_email_send_rate_limit: 'demasiados_correos',
+  over_request_rate_limit: 'demasiados_intentos',
+  email_address_invalid: 'correo',
+  validation_failed: 'correo',
+  signup_disabled: 'registro_cerrado',
+  email_address_not_authorized: 'correo_no_autorizado',
+  42501: 'permiso',
+  PGRST301: 'sesion',
+  PGRST303: 'sesion'
+};
+const POR_MENSAJE = {
+  invitacion_no_valida: 'invitacion',
+  paciente_no_invitable: 'no_invitable',
+  paciente_no_encontrado: 'no_encontrado',
+  sin_cambios: 'no_encontrado'
+};
+
+// Clave de i18n con una explicación comprensible
+export function claveError(e) {
+  const mensaje = e?.message ?? '';
+  if (e?.name === 'AuthRetryableFetchError' || /failed to fetch|networkerror|load failed|fetch failed/i.test(mensaje)) {
+    return 'error.conexion';
+  }
+  if (e?.name === 'AuthSessionMissingError') return 'error.sesion';
+  return `error.${POR_MENSAJE[mensaje] ?? POR_CODIGO[e?.code] ?? 'generico'}`;
+}

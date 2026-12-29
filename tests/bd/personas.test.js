@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { crearToken, hashToken } from '../../src/dominio/enlaces.js';
+import { aFormulario, aParametros, formularioVacio } from '../../src/dominio/pacientes.js';
 import { como, crearBase } from './base.js';
 
 const uuid = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -212,6 +214,22 @@ describe('guardar_ficha', () => {
     await expect(guardar(NUTRI, { p_altura_cm: 1.7 })).rejects.toThrow();
     await expect(guardar(NUTRI, { p_alimentos_alergia: ['kiwi'], p_alimentos_no_gusta: ['kiwi'] })).rejects.toThrow(/duplicate/);
     await expect(guardar(NUTRI, { p_alimentos_alergia: ['propio_2'] })).rejects.toThrow(RLS);
+  });
+});
+
+describe('la web encaja con las funciones SQL', () => {
+  it('los parámetros del formulario son los de guardar_ficha', async () => {
+    const id = await guardar(NUTRI, aParametros(null, { ...formularioVacio(), nombre: 'Web', alergenos: ['apio'] }));
+    const [fila] = await real('select * from pacientes where id = $1', [id]);
+    const f = aFormulario({ ...fila, paciente_alergenos: [], paciente_alimentos: [], notas_privadas: { texto: 'n' } });
+    expect(f).toMatchObject({ nombre: 'Web', notas_privadas: 'n', altura_cm: '' });
+    expect(await guardar(NUTRI, aParametros(id, f))).toBe(id);
+  });
+  it('el hash que calcula el navegador es el que comprueba la base de datos', async () => {
+    const token = crearToken();
+    await api(NUTRI, 'select crear_invitacion($1, $2)', [FICHA_LIBRE, await hashToken(token)]);
+    await aceptar(NUEVO, token);
+    expect(await filas(NUEVO, 'select id from pacientes')).toEqual([{ id: FICHA_LIBRE }]);
   });
 });
 

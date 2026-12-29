@@ -1,3 +1,5 @@
+// El primero: quita el token de la dirección antes de que nadie más la lea
+import './composables/useEnlace.js';
 import '@fontsource-variable/atkinson-hyperlegible-next';
 import './estilos/variables.css';
 import './estilos/base.css';

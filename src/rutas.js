@@ -1,17 +1,77 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import { invitacion, recoger } from './composables/useEnlace.js';
+import { preparar, useSesion } from './composables/useSesion.js';
+import { redirigir } from './dominio/acceso.js';
+import { leerFragmento } from './dominio/enlaces.js';
+import VistaPerfil from './vistas/VistaPerfil.vue';
+import VistaContrasena from './vistas/acceso/VistaContrasena.vue';
+import VistaEntrar from './vistas/acceso/VistaEntrar.vue';
+import VistaInvitacion from './vistas/acceso/VistaInvitacion.vue';
+import VistaRecuperar from './vistas/acceso/VistaRecuperar.vue';
+import VistaRegistro from './vistas/acceso/VistaRegistro.vue';
+import VistaSinInvitacion from './vistas/acceso/VistaSinInvitacion.vue';
+import FormularioFicha from './vistas/nutricionista/FormularioFicha.vue';
+import FichaAcceso from './vistas/nutricionista/FichaAcceso.vue';
+import VistaPaciente from './vistas/nutricionista/VistaPaciente.vue';
+import VistaPacientes from './vistas/nutricionista/VistaPacientes.vue';
 import VistaHoy from './vistas/paciente/VistaHoy.vue';
-import VistaSemana from './vistas/paciente/VistaSemana.vue';
 import VistaProximamente from './vistas/paciente/VistaProximamente.vue';
+import VistaSemana from './vistas/paciente/VistaSemana.vue';
+
+// meta.para: quién puede verla (dominio/acceso.js). meta.titulo: clave de i18n.
+// meta.muestra: la pantalla aún enseña datos ficticios.
+const paciente = (titulo, muestra = false) => ({ para: 'paciente', titulo, muestra });
+const nutricionista = { para: 'nutricionista', titulo: 'nav.pacientes' };
 
 export const rutas = createRouter({
   history: createWebHistory(),
   scrollBehavior: (a, de, guardada) => guardada ?? { top: 0 },
   routes: [
-    { path: '/', redirect: '/hoy' },
-    { path: '/hoy', name: 'hoy', component: VistaHoy },
-    { path: '/semana', name: 'semana', component: VistaSemana },
-    { path: '/menu', name: 'menu', component: VistaProximamente, props: { seccion: 'menu' } },
-    { path: '/evolucion', name: 'evolucion', component: VistaProximamente, props: { seccion: 'evolucion' } },
-    { path: '/:resto(.*)*', redirect: '/hoy' }
+    // Solo reparte: el guard lleva a cada persona a su pantalla
+    { path: '/', name: 'inicio', component: { render: () => null } },
+
+    { path: '/entrar', name: 'entrar', component: VistaEntrar, meta: { para: 'anonimo', titulo: 'acceso.entrar' } },
+    { path: '/registro', name: 'registro', component: VistaRegistro, meta: { para: 'anonimo', titulo: 'acceso.registro' } },
+    { path: '/recuperar', name: 'recuperar', component: VistaRecuperar, meta: { para: 'anonimo', titulo: 'acceso.recuperar' } },
+    { path: '/contrasena', name: 'contrasena', component: VistaContrasena, meta: { para: 'todos', titulo: 'acceso.nueva' } },
+    { path: '/invitacion', name: 'invitacion', component: VistaInvitacion, meta: { para: 'todos', titulo: 'invitacion.titulo' } },
+    { path: '/sin-invitacion', name: 'sin_invitacion', component: VistaSinInvitacion, meta: { para: 'sin_ficha', titulo: 'sin_invitacion.titulo' } },
+    { path: '/perfil', name: 'perfil', component: VistaPerfil, meta: { para: 'con_cuenta', titulo: 'nav.perfil' } },
+
+    { path: '/hoy', name: 'hoy', component: VistaHoy, meta: paciente('nav.hoy', true) },
+    { path: '/semana', name: 'semana', component: VistaSemana, meta: paciente('nav.semana', true) },
+    { path: '/menu', name: 'menu', component: VistaProximamente, props: { seccion: 'menu' }, meta: paciente('nav.menu') },
+    { path: '/evolucion', name: 'evolucion', component: VistaProximamente, props: { seccion: 'evolucion' }, meta: paciente('nav.evolucion') },
+
+    {
+      path: '/pacientes', name: 'pacientes', component: VistaPacientes, meta: nutricionista,
+      children: [
+        { path: 'nuevo', name: 'paciente_nuevo', component: FormularioFicha },
+        {
+          path: ':id', component: VistaPaciente, props: true,
+          children: [
+            { path: '', name: 'ficha', component: FormularioFicha },
+            { path: 'acceso', name: 'ficha_acceso', component: FichaAcceso }
+          ]
+        }
+      ]
+    },
+    { path: '/:resto(.*)*', redirect: '/' }
   ]
+});
+
+rutas.beforeEach(async (a) => {
+  const recogido = recoger(a.hash);
+  const { estado, recuperando, errorCarga } = useSesion();
+  await preparar();
+  // Supabase ya ha leído lo suyo: tampoco debe quedar en la dirección
+  if (recogido || leerFragmento(a.hash)) return { path: a.path, query: a.query, replace: true };
+  // App.vue enseña el error y deja reintentar sin cambiar de dirección
+  if (errorCarga.value) return true;
+
+  const destino = redirigir(
+    { name: a.name, para: a.meta.para },
+    { estado: estado.value, recuperando: recuperando.value, invitacion: Boolean(invitacion.value) }
+  );
+  return destino ? { name: destino, replace: true } : true;
 });

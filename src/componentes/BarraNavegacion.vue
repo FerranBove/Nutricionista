@@ -2,13 +2,13 @@
 import { useI18n } from 'vue-i18n';
 import Icono from './Icono.vue';
 
-const SECCIONES = ['hoy', 'semana', 'menu', 'evolucion'];
+defineProps({ secciones: { type: Array, required: true } });
 const { t } = useI18n();
 </script>
 
 <template>
   <nav :aria-label="t('nav.etiqueta')">
-    <RouterLink v-for="s in SECCIONES" :key="s" :to="{ name: s }">
+    <RouterLink v-for="s in secciones" :key="s" :to="{ name: s }">
       <Icono :nombre="s" />
       <span>{{ t(`nav.${s}`) }}</span>
     </RouterLink>
@@ -21,7 +21,8 @@ nav {
   z-index: 5;
   bottom: 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   padding-bottom: env(safe-area-inset-bottom);
   border-top: 1px solid var(--linea);
   background: var(--superficie);
@@ -40,7 +41,7 @@ a {
   text-decoration: none;
 }
 a:focus-visible { outline-offset: -3px; }
-a[aria-current='page'] {
+a.router-link-active {
   box-shadow: inset 0 3px var(--berenjena);
   color: var(--berenjena);
   font-weight: 700;

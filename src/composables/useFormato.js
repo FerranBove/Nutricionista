@@ -14,6 +14,8 @@ export function useFormato() {
 
   return {
     nombreProteina,
+    // Datos bilingües: si falta el castellano, se enseña el catalán
+    nombreDe: (fila) => (locale.value === 'es' && fila.nombre_es) || fila.nombre_ca,
     diaLargo,
     diaCorto: (fecha) => cortos[locale.value][diaSemana(fecha) - 1],
     fechaLarga: (fecha) =>

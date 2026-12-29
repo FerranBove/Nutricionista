@@ -127,8 +127,9 @@ create policy "Cada usuario gestiona lo suyo" on public.ejemplo
 ## Estado
 - Infraestructura funcionando: probada la lectura de Supabase desde la web publicada (29/12/2026).
 - Fase 0 terminada y aprobada (29/12/2026).
-- Fase actual: 1. Parte A (base de datos) hecha y pendiente de push; parte B (pantallas) sin empezar.
+- Fase actual: 1. Parte A (base de datos) publicada; parte B (acceso, pacientes e invitaciones) hecha, pendiente de probar con el Supabase real y de push.
 - Confirmación de email: debe estar desactivada en Supabase solo durante las pruebas.
-- Hasta la parte B no hay login: la web publicada enseña Hoy y Semana con datos ficticios de `src/composables/useMuestra.js` y no consulta Supabase.
+- Hoy y Semana siguen con datos ficticios de `src/composables/useMuestra.js`, avisados en pantalla con «Dades de mostra», hasta las fases 2 y 4.
+- Hasta el push de la parte B, la web publicada no tiene login ni consulta Supabase.
 
 Mantener este archivo al día cuando cambie algo de lo anterior.
