@@ -6,6 +6,10 @@ export function contiene(texto, busqueda) {
   return normalizar(busqueda).split(/\s+/).every((palabra) => donde.includes(palabra));
 }
 
+// Un alimento con ese nombre en cualquiera de los dos idiomas
+export const seLlama = (alimento, nombre) =>
+  [alimento.nombre_ca, alimento.nombre_es].some((n) => n && normalizar(n.trim()) === normalizar(nombre.trim()));
+
 export const nombreCompleto = (p) => `${p.nombre} ${p.apellidos ?? ''}`.trim();
 
 export function filtrarPacientes(pacientes, busqueda, archivados) {

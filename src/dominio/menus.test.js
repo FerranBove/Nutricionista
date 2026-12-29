@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  afectados, alergenosDe, cantidadesPlato, conflictos, conflictosHueco, crearAzar, generar, huecosVacios, impedimentos, menuVigente, ordenarHuecos, papelDe, perfilDe,
+  afectados, alergenosDe, cantidadesPlato, cantidadesQueFaltan, conflictos, conflictosHueco, crearAzar, generar, huecosVacios, impedimentos, menuVigente, menusAnteriores, ordenarHuecos, papelDe, perfilDe,
   proteinaProhibida, recuento
 } from './menus.js';
 import { PLANTILLA_PAUTA, PROTEINAS, raciones } from './pauta.js';
@@ -219,4 +219,23 @@ it('no deja un hueco sin plato por una preferencia', () => {
   const unico = plato('x', 'legumbre', { apto_taper: false });
   const r = crear(1, { raciones: { legumbre: 14 }, platos: [unico], anterior: ['x'], perfil: { ...NADIE, noGusta: ['garbanzo'], taper: [1, 2, 3, 4, 5, 6, 7] } });
   expect(r.avisos).toEqual([]);
+});
+it('menús anteriores: ni el que vale, ni los futuros, ni los borradores', () => {
+  const m = (id, vigente_desde, estado = 'publicado', publicado_at = '') => ({ id, vigente_desde, estado, publicado_at });
+  const lista = [m('futuro', '2027-01-04'), m('actual', '2026-12-21'), m('b', '2026-12-07'), m('a', '2026-11-23'),
+    m('retirado', '2026-12-07', 'archivado', '2026-12-05'), m('retirado2', '2026-12-07', 'archivado', '2026-12-06'),
+    m('nunca', '2027-01-04', 'archivado'), m('borrador', '2026-12-14', 'borrador')];
+  expect(menusAnteriores(lista, '2026-12-28').map((x) => [x.id, x.hasta])).toEqual([
+    ['retirado2', null], ['retirado', null], ['b', '2026-12-20'], ['a', '2026-12-06']]);
+  expect(menusAnteriores([m('r', '2026-12-07', 'archivado')], '2026-12-28').map((x) => x.id)).toEqual(['r']);
+  expect(menusAnteriores([], '2026-12-28')).toEqual([]);
+});
+it('dice qué cantidades del menú faltan en la pauta, sin repetir ni mezclar comida y cena', () => {
+  const platos = new Map([['arroz', con(plato('arroz', 'carne_blanca'), 'arroz', 'hidrato')], ['dos', con(plato('dos', 'pescado_blanco'), 'gamba', 'proteina')]]);
+  const h = (momento, proteina_id, plato_id = null) => ({ momento, proteina_id, plato_id });
+  const faltan = (...huecos) => cantidadesQueFaltan(huecos, (id) => platos.get(id) ?? null, PLANTILLA_PAUTA, diccionario);
+  expect(faltan(h('comida', 'carne_blanca', 'arroz'), h('comida', 'pescado_blanco', 'dos'), h('comida', null))).toEqual([]);
+  // La plantilla no tiene carne blanca de noche: nunca se usa la de mediodía
+  expect(faltan(h('cena', 'carne_blanca', 'arroz'), h('cena', 'carne_blanca', 'arroz'))).toEqual([{ momento: 'cena', alimento: 'pollo', categoria: null }]);
+  expect(faltan(h('comida', 'huevo'))).toEqual([{ momento: 'comida', alimento: null, categoria: 'huevo' }]);
 });

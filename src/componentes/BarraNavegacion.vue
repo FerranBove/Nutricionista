@@ -1,14 +1,16 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
+import { useRoute } from 'vue-router';
 import Icono from './Icono.vue';
 
 defineProps({ secciones: { type: Array, required: true } });
 const { t } = useI18n();
+const ruta = useRoute();
 </script>
 
 <template>
   <nav :aria-label="t('nav.etiqueta')">
-    <RouterLink v-for="s in secciones" :key="s" :to="{ name: s }">
+    <RouterLink v-for="s in secciones" :key="s" :to="{ name: s }" :class="{ 'router-link-active': ruta.meta.seccion === s }">
       <Icono :nombre="s" />
       <span>{{ t(`nav.${s}`) }}</span>
     </RouterLink>

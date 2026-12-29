@@ -3,10 +3,11 @@ import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Icono from './Icono.vue';
 
-// Última revisión antes de que el paciente vea un menú
+// Última revisión antes de que el paciente vea un menú, nuevo o corregido
 defineProps({
   alergias: { type: Array, required: true }, // nombres de alérgenos y alimentos
   otras: { type: String, required: true },
+  corrige: Boolean, // cambios en uno ya publicado
   sustituye: Boolean, // ya hay otro publicado para ese lunes
   avisos: { type: Array, required: true }
 });
@@ -25,7 +26,7 @@ function preguntar() {
 function responder(respuesta) {
   resolver?.(respuesta);
   resolver = null;
-  dialogo.value.close();
+  dialogo.value?.close(); // puede haberse quitado ya de la página
 }
 defineExpose({ preguntar });
 </script>
@@ -33,15 +34,15 @@ defineExpose({ preguntar });
 <template>
   <dialog ref="dialogo" aria-labelledby="titulo-publicar" @close="responder(false)">
     <form @submit.prevent="responder(true)">
-      <h2 id="titulo-publicar">{{ t('menus.publicar_titulo') }}</h2>
-      <p>{{ t(sustituye ? 'menus.publicar_sustituye' : 'menus.publicar_texto') }}</p>
+      <h2 id="titulo-publicar">{{ t(corrige ? 'menus.corregir_pregunta' : 'menus.publicar_titulo') }}</h2>
+      <p>{{ t(corrige ? 'menus.corregir_texto' : sustituye ? 'menus.publicar_sustituye' : 'menus.publicar_texto') }}</p>
       <ul v-if="avisos.length" class="puntos"><li v-for="(a, i) in avisos" :key="i">{{ a }}</li></ul>
       <p>{{ alergias.length ? t('menus.alergias', { lista: alergias.join(', ') }) : t('menus.sin_alergias') }}</p>
       <p v-if="otras" class="otras"><Icono nombre="aviso" /><span>{{ t('menus.otras_revisar') }}<br><strong>{{ otras }}</strong></span></p>
       <label class="marca"><input v-model="menuRevisado" type="checkbox" required>{{ t('menus.menu_revisado') }}</label>
       <label class="marca"><input v-model="alergiasRevisadas" type="checkbox" required>{{ t('menus.alergias_revisadas') }}</label>
       <div class="botones">
-        <button class="boton boton-principal" :disabled="!menuRevisado || !alergiasRevisadas">{{ t('menus.publicar') }}</button>
+        <button class="boton boton-principal" :disabled="!menuRevisado || !alergiasRevisadas">{{ t(corrige ? 'menus.corregir' : 'menus.publicar') }}</button>
         <button type="button" class="boton" @click="responder(false)">{{ t('comun.cancelar') }}</button>
       </div>
     </form>

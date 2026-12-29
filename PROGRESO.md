@@ -129,7 +129,7 @@ Fases 2 a 7 publicadas. Queda lo que debe probar el usuario: ver «Qué probar»
 **Decisiones de la base de datos**
 - En una semana vale el último menú publicado que ya ha empezado. Publicar otro para el mismo lunes archiva el anterior.
 - Publicar exige que las alergias de la ficha y los huecos sean los mismos que se revisaron; si han cambiado en otro dispositivo, hay que volver a revisar. No se puede publicar cambiando el estado a mano (segunda migración, `20261230000000`).
-- Lo publicado no se edita: se duplica a un borrador nuevo.
+- Lo publicado no se edita: se duplica a un borrador nuevo. (Cambiado después: ver «Cambios tras las primeras pruebas».)
 - Un ingrediente opcional cuenta igual que los demás para las alergias. «Otras alergias» cuenta como alergia: exige platos con todos los ingredientes.
 - Un plato o un alimento en uso no se puede borrar. Los platos se pueden archivar.
 - `personas.test.js` comprobaba que un paciente recibía `permission denied` al cambiar alimentos. Ahora existe ese permiso para los alimentos propios del nutricionista y RLS deja el cambio sin efecto: el test comprueba que afecta a 0 filas, que nada cambia y que tampoco puede añadirlos. No es más débil.
@@ -137,8 +137,8 @@ Fases 2 a 7 publicadas. Queda lo que debe probar el usuario: ver «Qué probar»
 **Decisiones de las pantallas**
 - Un menú hecho a mano puede no cuadrar con las raciones de la pauta: se avisa, pero no se impide.
 - Sin pauta, el tablero usa las raciones del menú.
-- El número de propuesta (la semilla) se ve en pantalla, pero no se guarda.
-- Al guardar un plato, un alimento o una ficha se nombra a los pacientes con un menú publicado que deja de ser seguro. No se bloquea el guardado: hay que hacerles otro menú.
+- El número de propuesta (la semilla) se ve en pantalla, pero no se guarda. (Quitado después.)
+- Al guardar un plato, un alimento o una ficha se nombra a los pacientes con un menú publicado que deja de ser seguro. No se bloquea el guardado: hay que corregirles el menú.
 - Si lo publicado choca con una alergia añadida después, el paciente ve el aviso en Hoy y en Menú.
 - El plato se ve en Hoy y en Menú, no en Semana: en el móvil no cabe.
 
@@ -192,3 +192,33 @@ Fases 2 a 7 publicadas. Queda lo que debe probar el usuario: ver «Qué probar»
   5. Sin conexión: apuntar algo, ver el aviso y reintentar al volver.
   6. El enlace de invitación, abierto desde WhatsApp o el correo.
   7. Con el texto del sistema al máximo, recorrer las cuatro secciones.
+
+## Cambios tras las primeras pruebas (29/12/2026)
+
+**Pedido por el usuario**
+- Crear un ingrediente que no existe sin salir del plato.
+- Que se entienda el «Generador» de menús.
+- Poder editar un menú ya publicado.
+- Que el paciente vea el histórico de menús.
+
+**Decisiones**
+- Al buscar un ingrediente sale «Crear «…»». Se abre un diálogo con los mismos datos que en Alimentos y, al guardarlo, queda en el plato y en el diccionario.
+- El generador se llama ahora «Rellenar el menú automáticamente» y explica qué hace. «Fijo» pasa a «Mantener al rellenar». Se quita el número de propuesta: en su lugar, «Probar otra combinación» y «Volver a lo que había».
+- Un menú publicado se corrige en el sitio (migración `20261230020000`), también si empezó hace semanas. Sustituye a la decisión de la fase 6 «Lo publicado no se edita». Vuelve a exigir la revisión y a comprobar las alergias, y la versión anterior no se guarda.
+- Al corregir no se puede cambiar la fecha ni rellenar automáticamente, para no reemplazar por error lo que el paciente ya sigue.
+- Si el paciente ya había apuntado un plato que se quita del menú, lo sigue viendo en esa comida.
+- Si el paciente ya ha iniciado la semana, corregir el menú no mueve sus tarjetas de Hoy y Semana, porque puede haberlas recolocado. La pantalla lo avisa.
+- Dos correcciones desde dispositivos distintos no se pisan: la segunda tiene que volver a abrir el menú.
+- «Menús anteriores» enseña los que ya no valen, con sus fechas, y los que el nutricionista retiró.
+
+**Pedido después**
+- Que el paciente vea las cantidades de cada alimento en cada comida. Ya salían en Menú, pero solo si la pauta las tenía: con la plantilla, muchas quedan «sin definir». Ahora salen también en Hoy, se ven más, incluyen la verdura de cada comida y, si falta alguna en la pauta, se avisa al nutricionista en Menús con un enlace a Pauta. Sigue sin inventarse ninguna ni copiarse la de la otra comida.
+- Que el día de hoy destaque en el menú: va entero en otro color, con la palabra «Avui».
+
+**Revisión independiente** (de los cuatro primeros puntos): ningún fallo grave; 4 medios y 8 menores. Corregidos, salvo uno que se deja así: un menú archivado antes de empezar aparece en «Menús anteriores» como retirado, porque no se guarda cuándo se archivó. Las cantidades y el color del día se hicieron después y no han pasado por el revisor; sí por los tests y los recorridos.
+
+**Qué probar**
+- Plats: buscar un ingrediente que no exista y crearlo desde ahí.
+- Menús de un paciente: rellenar uno nuevo automáticamente, y editar uno publicado.
+- Si sale el aviso de cantidades que faltan, añadirlas en Pauta y mirar el menú como paciente.
+- Paciente: Menú (día de hoy en otro color, cantidades y Menús anteriors) y Avui (cantidades debajo de cada comida).

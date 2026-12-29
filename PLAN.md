@@ -115,8 +115,10 @@ Un plato no guarda gramos: guarda sus ingredientes, su proteína, su hidrato, pa
 
 Ejemplo: «Fideuà de gambes i calamars» = pescado blanco y marisco + pasta + gamba, calamar, cebolla, tomate, ajo; solo comida.
 
+Si al crear un plato falta un ingrediente en el diccionario, se crea desde la misma pantalla, sin guardar el plato a medias.
+
 ### 2.6 Generador de menús
-Funciona con reglas, en el navegador, con semilla para poder repetir resultados.
+En pantalla se llama «Rellenar el menú automáticamente». Funciona con reglas, en el navegador, con semilla para poder repetir resultados en los tests; el número no se enseña.
 
 Obligatorio:
 1. Usar exactamente las raciones de proteína de la pauta.
@@ -136,6 +138,8 @@ Preferencias, por puntuación:
 
 Si ningún plato sirve para un hueco, se deja solo la proteína y se explica el motivo. Nunca se relaja una regla de alergias. Antes de publicar, el nutricionista debe confirmar que ha revisado el menú y las alergias; si algo de eso cambia mientras lo revisa, tiene que volver a hacerlo. Un paciente nunca ve borradores.
 
+Un menú publicado se puede corregir (nombre, proteínas y platos) con la misma revisión de alergias; el paciente ve los cambios en Menú al momento y la versión anterior no se guarda. Si ya había iniciado la semana, sus tarjetas de Hoy y Semana no se tocan. La fecha no se cambia: para eso se duplica. Los archivados no se corrigen.
+
 Si una alergia, un plato o un alimento cambia después de publicar, se avisa al nutricionista de los pacientes afectados, y al paciente en Hoy y en Menú.
 
 ## 3. Pantallas
@@ -154,7 +158,7 @@ Barra inferior: **Hoy · Semana · Menú · Evolución**. Perfil e idioma, arrib
    - Resumen por proteína: comidas, previstas y pendientes.
    - Mover: tocar tarjeta y tocar destino. Arrastrar solo como añadido en ordenador.
 3. **Historial** (desde Hoy y Semana): vista de día, semana y mes. La semana es una tabla de 9 tipos por 7 días, como la hoja original; el mes muestra el cumplimiento por semanas.
-4. **Menú**: menú publicado con cantidades, desayuno y merienda, consejos, tabla crudo/cocido y guía de alimentos por categoría.
+4. **Menú**: menú publicado con cantidades, desayuno y merienda, consejos, tabla crudo/cocido y guía de alimentos por categoría. Desde aquí se abren los menús anteriores. El día de hoy va entero en otro color. Las cantidades salen también en Hoy, debajo de cada comida; las que falten en la pauta se avisan al nutricionista en Menús.
 5. **Evolución**: peso, cintura máxima, cintura mínima y cadera, en gráfica y en tabla, con la diferencia respecto a la medición anterior y a la primera.
 6. **Notas para la consulta**: lista sencilla para no olvidar preguntas.
 

@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import AvisoAfectados from '../../componentes/AvisoAfectados.vue';
 import BarraGuardar from '../../componentes/BarraGuardar.vue';
+import DialogoAlimento from '../../componentes/DialogoAlimento.vue';
 import DialogoConfirmar from '../../componentes/DialogoConfirmar.vue';
 import DialogoSinGuardar from '../../componentes/DialogoSinGuardar.vue';
 import Icono from '../../componentes/Icono.vue';
@@ -58,6 +59,9 @@ const elegidos = computed({
     f.ingredientes_completos = false;
   }
 });
+// Un ingrediente que no existe se crea aquí mismo, sin perder el plato
+const selector = ref(null);
+const dialogoAlimento = ref(null);
 const ingrediente = (alimento) => f.alimentos.find((a) => a.alimento_id === alimento);
 const lleva = computed(() => alergenosDe(f.alimentos, mapaAlimentos.value).map(nombreAlergeno).join(', ') || t('platos.sin_alergenos'));
 const sinMomento = computed(() => !f.apto_comida && !f.apto_cena);
@@ -113,7 +117,8 @@ async function borrar() {
       <p v-if="sinMomento" class="falta" role="alert">{{ t('platos.falta_momento') }}</p>
     </fieldset>
 
-    <SelectorAlimentos v-model="elegidos" :etiqueta="t('platos.ingredientes')" :alimentos="alimentos" :excluidos="[]">
+    <SelectorAlimentos ref="selector" v-model="elegidos" :etiqueta="t('platos.ingredientes')" :alimentos="alimentos" :excluidos="[]"
+      :crear="alimentos.length > 0" @crear="dialogoAlimento.abrir($event)">
       <template #default="{ id: alimento }">
         <select v-model="ingrediente(alimento).papel" :aria-label="t('platos.papel', { nombre: nombreAlimento(alimento) })">
           <option v-for="p in PAPELES" :key="p" :value="p">{{ t(`platos.papel_${p}`) }}</option>
@@ -139,6 +144,7 @@ async function borrar() {
     </BarraGuardar>
     <AvisoAfectados ref="afectados" />
   </form>
+  <DialogoAlimento ref="dialogoAlimento" @creado="selector.anadir($event)" />
   <DialogoConfirmar ref="dialogoBorrar" :titulo="t('platos.borrar')" :texto="t('platos.borrar_texto')" :accion="t('platos.borrar')" />
   <DialogoSinGuardar ref="dialogo" />
 </template>

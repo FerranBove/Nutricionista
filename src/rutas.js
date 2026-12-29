@@ -28,6 +28,7 @@ import VistaEvolucion from './vistas/paciente/VistaEvolucion.vue';
 import VistaHistorial from './vistas/paciente/VistaHistorial.vue';
 import VistaHoy from './vistas/paciente/VistaHoy.vue';
 import VistaMenu from './vistas/paciente/VistaMenu.vue';
+import VistaMenusAnteriores from './vistas/paciente/VistaMenusAnteriores.vue';
 import VistaNotas from './vistas/paciente/VistaNotas.vue';
 import VistaSemana from './vistas/paciente/VistaSemana.vue';
 
@@ -54,6 +55,8 @@ export const rutas = createRouter({
     { path: '/semana', name: 'semana', component: VistaSemana, meta: paciente('nav.semana') },
     { path: '/historial', name: 'historial', component: VistaHistorial, meta: paciente('nav.historial') },
     { path: '/menu', name: 'menu', component: VistaMenu, meta: paciente('nav.menu') },
+    { path: '/menu/anteriores', name: 'menus_anteriores', component: VistaMenusAnteriores, meta: { ...paciente('menu.anteriores'), seccion: 'menu' } },
+    { path: '/menu/anteriores/:id', name: 'menu_anterior', component: VistaMenusAnteriores, props: true, meta: { ...paciente('menu.anteriores'), seccion: 'menu' } },
     { path: '/notas', name: 'notas', component: VistaNotas, meta: paciente('notas.titulo') },
     { path: '/evolucion', name: 'evolucion', component: VistaEvolucion, meta: paciente('nav.evolucion') },
 

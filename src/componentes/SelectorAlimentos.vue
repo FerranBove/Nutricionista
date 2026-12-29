@@ -3,14 +3,16 @@ import { computed, nextTick, ref, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { anunciar } from '../composables/useAnuncio.js';
 import { useFormato } from '../composables/useFormato.js';
-import { contiene } from '../dominio/pacientes.js';
+import { contiene, seLlama } from '../dominio/pacientes.js';
 
-const { alimentos, excluidos } = defineProps({
+const { alimentos, excluidos, crear } = defineProps({
   etiqueta: { type: String, required: true },
   alimentos: { type: Array, required: true },
   // Los de la otra lista: un alimento no puede estar en las dos
-  excluidos: { type: Array, required: true }
+  excluidos: { type: Array, required: true },
+  crear: Boolean // ofrece crear lo que no está; quien lo usa atiende el evento «crear»
 });
+const emit = defineEmits(['crear']);
 const elegidos = defineModel({ type: Array, required: true });
 const { t } = useI18n();
 const { nombreDe } = useFormato();
@@ -30,6 +32,13 @@ const resultados = computed(() => {
     .slice(0, MAXIMO);
 });
 
+// Con el mismo nombre no hace falta otro
+const sePuedeCrear = computed(() => {
+  const buscado = busqueda.value.trim();
+  return crear && Boolean(buscado) && !alimentos.some((a) => seLlama(a, buscado));
+});
+const pedirCrear = () => emit('crear', busqueda.value.trim());
+
 async function cambiar(lista, texto) {
   elegidos.value = lista;
   busqueda.value = '';
@@ -42,7 +51,9 @@ const quitar = (a) => cambiar(elegidos.value.filter((x) => x !== a), t('alimento
 function intro() {
   const libre = resultados.value.find((a) => !excluidos.includes(a.id));
   if (libre) anadir(libre.id);
+  else if (sePuedeCrear.value) pedirCrear();
 }
+defineExpose({ anadir });
 </script>
 
 <template>
@@ -66,6 +77,7 @@ function intro() {
       </li>
     </ul>
     <p v-else-if="busqueda.trim()" class="secundario">{{ t('alimentos.nada') }}</p>
+    <button v-if="sePuedeCrear" type="button" class="boton crear" @click="pedirCrear">{{ t('alimentos.crear', { nombre: busqueda.trim() }) }}</button>
   </div>
 </template>
 
@@ -79,5 +91,6 @@ function intro() {
 }
 .elegidos li > span { flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; }
 .elegidos :slotted(select) { width: auto; }
+.crear { justify-self: start; overflow-wrap: anywhere; }
 .resultados { display: flex; flex-wrap: wrap; gap: 8px; }
 </style>

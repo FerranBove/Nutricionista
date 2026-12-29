@@ -7,6 +7,7 @@
 // diccionario = Map de alimento_id a { id, categoria_id, alergenos: [id] }
 import { MAX_RACIONES, PROTEINAS, cantidadDe, pautaVigente } from './pauta.js';
 import { MOMENTOS } from './tablero.js';
+import { sumarDias } from './fechas.js';
 
 export const huecosVacios = () =>
   Array.from({ length: MAX_RACIONES }, (_, i) => ({
@@ -19,6 +20,19 @@ export const ordenarHuecos = (huecos) =>
 
 // El que vale en una semana: el último publicado que ya ha empezado
 export const menuVigente = (menus, lunes) => pautaVigente(menus.filter((m) => m.estado === 'publicado'), lunes);
+
+// Los que ya no valen, del más reciente al más antiguo. `hasta` es el último día que valió;
+// nulo si se retiró, porque no se sabe cuándo.
+export function menusAnteriores(menus, lunes) {
+  const actual = menuVigente(menus, lunes);
+  const inicios = menus.filter((m) => m.estado === 'publicado').map((m) => m.vigente_desde).sort();
+  return menus.filter((m) => m !== actual && m.estado !== 'borrador' && m.vigente_desde <= lunes)
+    .map((m) => {
+      const siguiente = m.estado === 'publicado' && inicios.find((d) => d > m.vigente_desde);
+      return { ...m, hasta: siguiente ? sumarDias(siguiente, -1) : null };
+    })
+    .toSorted((a, b) => b.vigente_desde.localeCompare(a.vigente_desde) || (b.publicado_at ?? '').localeCompare(a.publicado_at ?? ''));
+}
 
 // ----------------------------------------------------------------- Alergias
 
@@ -98,6 +112,21 @@ export function cantidadesPlato(plato, pauta, momento, diccionario) {
     return [{ papel, alimentos: suyos, cantidad: cantidadDe(pauta, momento, { alimento, categoria: de }) }];
   };
   return [...grupo('proteina', plato.proteina_id), ...grupo('hidrato')];
+}
+
+// Lo que el paciente vería «sin definir»: [{ momento, alimento, categoria }], sin repetir.
+// alimento es nulo si la cantidad que falta es la de todo el grupo.
+export function cantidadesQueFaltan(huecos, platoDe, pauta, diccionario) {
+  const faltan = new Map();
+  for (const h of huecos) {
+    const plato = platoDe(h.plato_id) ?? { proteina_id: h.proteina_id, alimentos: [] };
+    for (const c of cantidadesPlato(plato, pauta, h.momento, diccionario)) {
+      if (c.cantidad) continue;
+      const alimento = c.papel === 'hidrato' || c.alimentos.length === 1 ? c.alimentos[0] : null;
+      faltan.set(`${h.momento} ${alimento ?? plato.proteina_id}`, { momento: h.momento, alimento, categoria: alimento ? null : plato.proteina_id });
+    }
+  }
+  return [...faltan.values()];
 }
 
 // -------------------------------------------------------------- Generador

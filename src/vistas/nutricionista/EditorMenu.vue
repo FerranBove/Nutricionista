@@ -1,6 +1,7 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import AvisoCantidades from '../../componentes/AvisoCantidades.vue';
 import AvisoError from '../../componentes/AvisoError.vue';
 import BarraGuardar from '../../componentes/BarraGuardar.vue';
 import DialogoPublicar from '../../componentes/DialogoPublicar.vue';
@@ -15,13 +16,13 @@ import { hoy } from '../../composables/useHoy.js';
 import { usePlatos } from '../../composables/usePlatos.js';
 import { useSinGuardar } from '../../composables/useSinGuardar.js';
 import { olvidarDiccionarios } from '../../datos/diccionarios.js';
-import { guardarMenu, publicarMenu } from '../../datos/menus.js';
+import { corregirMenu, guardarMenu, publicarMenu } from '../../datos/menus.js';
 import { leerFicha } from '../../datos/pacientes.js';
 import { lunesDe, sumarDias } from '../../dominio/fechas.js';
 import { aptoPara, conflictos, conflictosHueco, generar, impedimentos, menuVigente, perfilDe, recuento } from '../../dominio/menus.js';
 import { PROTEINAS, pautaVigente, raciones } from '../../dominio/pauta.js';
 
-// Un borrador: a mano, con el generador o mezclando los dos.
+// Un borrador, a mano, rellenado solo o mezclando los dos; o uno publicado que hay que corregir.
 const { fila, menu, menus, pautas } = defineProps({
   fila: { type: Object, required: true },
   menu: { type: Object, required: true }, // id nulo = nuevo
@@ -35,7 +36,9 @@ const { nombreAlimento, nombreAlergeno } = useDetalle();
 const { platos, platoDe } = usePlatos();
 const { explicar } = useConflictos();
 
+const corrige = menu.estado === 'publicado';
 const id = ref(menu.id);
+const abierto = { nombre: menu.nombre, huecos: menu.huecos.map((h) => ({ ...h })) };
 const f = reactive({ nombre: menu.nombre, vigente_desde: menu.vigente_desde, huecos: menu.huecos.map((h) => ({ ...h })) });
 const dialogo = ref(null);
 const { sucio, copiar, marcar } = useSinGuardar(f, dialogo);
@@ -83,29 +86,32 @@ function cambiarProteina(h) {
   delete motivos.value[clave(h)];
 }
 
-// ---------------------------------------------------------------- Generador
-const semilla = ref(null);
+// ------------------------------------------------------- Rellenar el menú solo
+const hayPlatos = computed(() => !platos.value || platos.value.some((p) => !p.archivado));
+const resultado = ref('');
 const previo = ref(null); // lo que había antes de generar
 const errorGenerador = ref('');
-function proponer(nueva) {
-  if (nueva) semilla.value = Math.floor(Math.random() * 1e6);
+function proponer() {
   const anterior = menuVigente(menus.filter((m) => m.id !== id.value), sumarDias(f.vigente_desde, -7));
   const r = generar({
     raciones: raciones(pauta.value), huecos: f.huecos, platos: platos.value, perfil: perfil.value,
     diccionario: mapaAlimentos.value, anterior: anterior?.huecos.map((h) => h.plato_id).filter(Boolean) ?? [],
-    semilla: Number(semilla.value) || 0
+    semilla: Math.floor(Math.random() * 1e6)
   });
   errorGenerador.value = r.error ? `menus.error_${r.error}` : '';
+  resultado.value = '';
   if (r.error) return;
-  previo.value = f.huecos;
+  previo.value ??= f.huecos; // lo original, aunque se prueben varias
   f.huecos = r.huecos;
   motivos.value = Object.fromEntries(r.avisos.map((a) => [clave(a), a.motivo]));
   guardado.value = false;
-  anunciar(t('menus.generado', { n: r.avisos.length }, r.avisos.length));
+  resultado.value = t('menus.generado', { n: r.avisos.length }, r.avisos.length);
+  anunciar(resultado.value);
 }
 function recuperar() {
   f.huecos = previo.value;
   previo.value = null;
+  resultado.value = '';
   motivos.value = {};
 }
 watch(() => f.vigente_desde, () => { errorGenerador.value = ''; });
@@ -124,7 +130,7 @@ async function guardar() {
 
 const dialogoPublicar = ref(null);
 const alergias = computed(() => [...perfil.value.alergenos.map(nombreAlergeno), ...perfil.value.alergia.map(nombreAlimento)]);
-const sustituye = computed(() => menus.some((m) => m.estado === 'publicado' && m.vigente_desde === f.vigente_desde));
+const sustituye = computed(() => menus.some((m) => m.id !== id.value && m.estado === 'publicado' && m.vigente_desde === f.vigente_desde));
 const avisosPublicar = computed(() => [
   !cuadra.value && t('menus.no_cuadra'),
   ...f.huecos.flatMap((h) => avisosDe(h).map((a) => `${nombreDia(h.dia)}, ${t(`momento.${h.momento}`).toLowerCase()}: ${a}`))
@@ -141,15 +147,21 @@ async function publicar() {
   if (!alDia || problemas.value.length) return;
   const revisado = {
     otras_alergias: perfil.value.otras, alergenos: perfil.value.alergenos, alergias: perfil.value.alergia,
-    huecos: f.huecos.map(({ dia, momento, proteina_id, plato_id }) => ({ dia, momento, proteina_id, plato_id }))
+    ...(corrige ? { antes: abierto } : { huecos: f.huecos })
   };
   if (!(await dialogoPublicar.value.preguntar())) return;
   // Se guarda siempre: lo que se publica es lo que se está viendo
   const bien = await envio.enviar(async () => {
-    await escribir();
-    await publicarMenu(id.value, revisado);
+    if (corrige) {
+      const copia = copiar();
+      await corregirMenu({ id: id.value, ...JSON.parse(copia) }, revisado);
+      marcar(copia);
+    } else {
+      await escribir();
+      await publicarMenu(id.value, revisado);
+    }
   });
-  if (bien) emit('publicado');
+  if (bien) emit('publicado', corrige);
 }
 async function cerrar() {
   if (!sucio.value || (await dialogo.value.preguntar())) emit('cerrar');
@@ -157,14 +169,15 @@ async function cerrar() {
 </script>
 
 <template>
-  <form class="editor" @submit.prevent="guardar" @input="guardado = false">
+  <form class="editor" @submit.prevent="corrige ? publicar() : guardar()" @input="guardado = false">
     <button type="button" class="boton boton-texto volver" @click="cerrar"><Icono nombre="anterior" />{{ t('menus.volver') }}</button>
-    <h2 tabindex="-1">{{ t(menu.id ? 'menus.borrador' : 'menus.nuevo_titulo') }}</h2>
+    <h2 tabindex="-1">{{ t(corrige ? 'menus.corregir_titulo' : menu.id ? 'menus.borrador' : 'menus.nuevo_titulo') }}</h2>
+    <p v-if="corrige" class="aviso">{{ t('menus.corregir_ayuda') }}</p>
 
     <fieldset class="datos" :disabled="envio.enviando.value">
       <label class="campo"><span>{{ t('menus.nombre') }}</span><input v-model.trim="f.nombre" maxlength="100" autocomplete="off"></label>
       <label class="campo"><span>{{ t('menus.desde') }}</span>
-        <select v-model="f.vigente_desde">
+        <select v-model="f.vigente_desde" :disabled="corrige">
           <option v-for="l in lunes" :key="l" :value="l">{{ t('menus.lunes', { fecha: fechaMedia(l, true) }) }}</option>
         </select></label>
     </fieldset>
@@ -180,17 +193,16 @@ async function cerrar() {
       <p v-if="!cuadra" class="limite">{{ t('menus.no_cuadra') }}</p>
     </section>
 
-    <section class="generador">
+    <section v-if="!corrige" class="generador">
       <h3>{{ t('menus.generador') }}</h3>
       <p class="secundario">{{ t('menus.generador_ayuda') }}</p>
+      <p v-if="!hayPlatos" class="aviso">{{ t('menus.sin_platos') }}</p>
       <p v-if="otrasAlergias" class="aviso"><strong>{{ t('menus.otras_generador') }}</strong> {{ otrasAlergias }}</p>
       <div class="botones">
-        <button type="button" class="boton" :disabled="!pauta || envio.enviando.value" @click="proponer(true)">{{ t('menus.generar') }}</button>
-        <label class="semilla">{{ t('menus.semilla') }} <input v-model.number="semilla" type="number" inputmode="numeric" min="0" max="999999" step="1"></label>
-        <button type="button" class="boton" :disabled="!pauta || !(semilla >= 0 && semilla !== null && semilla !== '') || envio.enviando.value"
-          @click="proponer(false)">{{ t('menus.repetir') }}</button>
+        <button type="button" class="boton" :disabled="!pauta || envio.enviando.value" @click="proponer">{{ t(previo ? 'menus.otra' : 'menus.generar') }}</button>
         <button v-if="previo" type="button" class="boton boton-texto" :disabled="envio.enviando.value" @click="recuperar">{{ t('menus.recuperar') }}</button>
       </div>
+      <p v-if="resultado">{{ resultado }}</p>
       <AvisoError :clave="errorGenerador" />
     </section>
 
@@ -208,17 +220,19 @@ async function cerrar() {
             <option :value="null">{{ t('menus.sin_plato') }}</option>
             <option v-for="o in opciones(h)" :key="o.id" :value="o.id" :disabled="o.prohibido">{{ o.texto }}</option>
           </select>
-          <label class="marca"><input v-model="h.bloqueado" type="checkbox"><Icono nombre="candado" />{{ t('menus.bloquear') }}</label>
+          <label v-if="!corrige" class="marca"><input v-model="h.bloqueado" type="checkbox"><Icono nombre="candado" />{{ t('menus.bloquear') }}</label>
           <p v-for="(a, i) in avisosDe(h)" :key="i" class="limite">{{ a }}</p>
         </fieldset>
       </div>
     </fieldset>
 
-    <p v-if="problemas.length" class="problema">{{ t('menus.hay_problemas') }}</p>
-    <BarraGuardar :error="envio.error.value" :enviando="envio.enviando.value" :sucio="sucio" :guardado="guardado" texto="menus.guardar">
-      <button type="button" class="boton" :disabled="envio.enviando.value || problemas.length > 0" @click="publicar">{{ t('menus.publicar') }}</button>
+    <AvisoCantidades :huecos="f.huecos" :pauta="pauta" :paciente-id="fila.id" />
+    <p v-if="problemas.length" class="problema">{{ t(corrige ? 'menus.hay_problemas_corregir' : 'menus.hay_problemas') }}</p>
+    <BarraGuardar :error="envio.error.value" :enviando="envio.enviando.value" :sucio="sucio" :guardado="guardado"
+      :texto="corrige ? 'menus.corregir' : 'menus.guardar'" :bloqueado="corrige && problemas.length > 0">
+      <button v-if="!corrige" type="button" class="boton" :disabled="envio.enviando.value || problemas.length > 0" @click="publicar">{{ t('menus.publicar') }}</button>
     </BarraGuardar>
-    <DialogoPublicar ref="dialogoPublicar" :alergias="alergias" :otras="otrasAlergias" :sustituye="sustituye" :avisos="avisosPublicar" />
+    <DialogoPublicar ref="dialogoPublicar" :alergias="alergias" :otras="otrasAlergias" :sustituye="sustituye" :corrige="corrige" :avisos="avisosPublicar" />
     <DialogoSinGuardar ref="dialogo" />
   </form>
 </template>
@@ -234,8 +248,6 @@ async function cerrar() {
 .problema { color: var(--superado); font-weight: 700; }
 h3 { font-size: 1.125rem; }
 .generador { display: grid; gap: 8px; padding: 16px 0; border: solid var(--linea); border-width: 1px 0; }
-.semilla { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.semilla input { width: 7rem; }
 select { min-width: 0; max-width: 100%; }
 .dia { display: grid; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--linea); }
 .hueco { display: grid; gap: 4px; align-content: start; }

@@ -73,6 +73,7 @@ const guia = computed(() =>
         <p v-else-if="!perfil" class="secundario">{{ t(errorAlimentos ? 'menu.no_cargado' : 'comun.cargando') }}</p>
         <MenuSemana v-else :huecos="publicado.huecos" :pauta="vigente" :perfil="perfil" :dia-actual="lunes === esteLunes ? diaSemana(hoy) : 0"
           :aviso="t('menu.aviso_alergia')" />
+        <RouterLink class="enlace anteriores" :to="{ name: 'menus_anteriores' }">{{ t('menu.anteriores') }}</RouterLink>
       </section>
       <p v-if="!vigente">{{ t('menu.sin_pauta') }}</p>
     </template>
@@ -136,6 +137,7 @@ const guia = computed(() =>
 <style scoped>
 .menu { display: grid; gap: 24px; max-width: 46rem; }
 .semanas { max-width: 20rem; }
+.anteriores { display: inline-flex; align-items: center; min-height: var(--tactil); }
 table { width: 100%; margin-top: 8px; border-collapse: collapse; }
 th, td { padding: 10px 0 10px 8px; border-bottom: 1px solid var(--linea); text-align: right; vertical-align: top; font-variant-numeric: tabular-nums; }
 th:first-child { width: 34%; padding-left: 0; text-align: left; }

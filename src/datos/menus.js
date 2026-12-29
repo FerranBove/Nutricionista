@@ -21,6 +21,12 @@ export const guardarMenu = async (pacienteId, pautaId, menu) =>
 export const publicarMenu = async (id, revisado) =>
   comprobar(await supabase.rpc('publicar_menu', { p_id: id, p_revisado: revisado }));
 
+// Cambia uno ya publicado. revisado: las alergias que se veían al confirmar y el menú como se abrió.
+export const corregirMenu = async (menu, revisado) =>
+  comprobar(await supabase.rpc('corregir_menu', {
+    p_id: menu.id, p_nombre: menu.nombre, p_huecos: menu.huecos, p_revisado: revisado
+  }));
+
 // Los de todos los pacientes del nutricionista, con sus alergias
 export const leerPublicados = () =>
   leerEntero(() => supabase.from('menus')

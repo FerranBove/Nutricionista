@@ -20,7 +20,7 @@ function preguntar() {
 function responder(respuesta) {
   resolver?.(respuesta);
   resolver = null;
-  dialogo.value.close();
+  dialogo.value?.close(); // puede haberse quitado ya de la página
 }
 defineExpose({ preguntar });
 </script>

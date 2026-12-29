@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router';
 import AvisoAfectados from '../../componentes/AvisoAfectados.vue';
 import AvisoError from '../../componentes/AvisoError.vue';
 import BarraGuardar from '../../componentes/BarraGuardar.vue';
+import CamposAlimento from '../../componentes/CamposAlimento.vue';
 import DialogoConfirmar from '../../componentes/DialogoConfirmar.vue';
 import DialogoSinGuardar from '../../componentes/DialogoSinGuardar.vue';
 import Icono from '../../componentes/Icono.vue';
@@ -18,7 +19,7 @@ const { id } = defineProps({ id: { type: String, default: null } });
 const { t } = useI18n();
 const router = useRouter();
 const { nombreDe } = useFormato();
-const { alimentos, categorias, alergenos } = useDetalle();
+const { alimentos } = useDetalle();
 
 const f = reactive({ categoria_id: '', nombre_ca: '', nombre_es: '', alergenos: [] });
 const dialogo = ref(null);
@@ -70,20 +71,7 @@ async function borrar() {
   </div>
   <form v-else class="alimento" @submit.prevent="guardar" @input="guardado = false">
     <h1>{{ fila ? nombreDe(fila) : t('alimentos.titulo_nuevo') }}</h1>
-    <label class="campo"><span>{{ t('alimentos.nombre_ca') }}</span><input v-model.trim="f.nombre_ca" required maxlength="100" autocomplete="off"></label>
-    <label class="campo"><span>{{ t('alimentos.nombre_es') }}</span><input v-model.trim="f.nombre_es" maxlength="100" autocomplete="off"></label>
-    <label class="campo"><span>{{ t('alimentos.categoria') }}</span>
-      <select v-model="f.categoria_id" required>
-        <option v-for="c in categorias" :key="c.id" :value="c.id">{{ nombreDe(c) }}</option>
-      </select>
-    </label>
-    <fieldset>
-      <legend>{{ t('alimentos.alergenos') }}</legend>
-      <p class="secundario">{{ t('alimentos.alergenos_ayuda') }}</p>
-      <div class="opciones">
-        <label v-for="a in alergenos" :key="a.id" class="marca"><input v-model="f.alergenos" type="checkbox" :value="a.id">{{ nombreDe(a) }}</label>
-      </div>
-    </fieldset>
+    <CamposAlimento :model-value="f" />
     <BarraGuardar :error="error" :enviando="enviando" :sucio="sucio" :guardado="guardado">
       <button v-if="fila" type="button" class="boton boton-peligro" :disabled="enviando" @click="borrar">{{ t('alimentos.borrar') }}</button>
     </BarraGuardar>
@@ -95,5 +83,4 @@ async function borrar() {
 
 <style scoped>
 .alimento { display: grid; gap: 16px; max-width: 34rem; }
-.opciones { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
 </style>

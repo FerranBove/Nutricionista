@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import AvisoCantidades from '../../componentes/AvisoCantidades.vue';
 import AvisoError from '../../componentes/AvisoError.vue';
 import DialogoConfirmar from '../../componentes/DialogoConfirmar.vue';
 import Icono from '../../componentes/Icono.vue';
@@ -50,6 +51,9 @@ const enVigor = computed(() => menuVigente(menus.value ?? [], esteLunes.value)?.
 // La ficha o un plato pueden haber cambiado después de publicar
 const conProblemas = (m) => m.estado === 'publicado'
   && m.huecos.some((h) => conflictosHueco(h, platoDe(h.plato_id), perfil.value, mapaAlimentos.value).length);
+// El que está en vigor usa la pauta de ahora, como lo ve el paciente
+const pautaDe = (m) => pautaVigente(pautas.value, m.id === enVigor.value ? esteLunes.value : m.vigente_desde);
+const alDia = (m) => m.id === enVigor.value || (m.estado === 'publicado' && m.vigente_desde > esteLunes.value);
 const titulo = (m) => m.nombre || t('menus.sin_nombre');
 
 const editando = ref(null);
@@ -71,8 +75,8 @@ async function cerrar() {
   editando.value = null;
   await leer();
 }
-function publicado() {
-  anunciar(t('menus.publicado'));
+function publicado(corregido) {
+  anunciar(t(corregido ? 'menus.corregido' : 'menus.publicado'));
   emit('cambio');
   return cerrar();
 }
@@ -97,7 +101,7 @@ async function confirmar(que, m, hacer) {
     <button type="button" class="boton boton-texto volver" @click="viendo = null"><Icono nombre="anterior" />{{ t('menus.volver') }}</button>
     <h2 tabindex="-1">{{ titulo(menuVisto) }}</h2>
     <p class="secundario">{{ t('menus.lunes', { fecha: fechaMedia(menuVisto.vigente_desde, true) }) }} · {{ t(`menus.estado_${menuVisto.estado}`) }}</p>
-    <MenuSemana :huecos="menuVisto.huecos" :pauta="pautaVigente(pautas, menuVisto.vigente_desde)" :perfil="perfil" :aviso="t('menus.aviso_nutricionista')" />
+    <MenuSemana :huecos="menuVisto.huecos" :pauta="pautaDe(menuVisto)" :perfil="perfil" :aviso="t('menus.aviso_nutricionista')" />
   </div>
 
   <div v-else class="menus">
@@ -119,9 +123,10 @@ async function confirmar(que, m, hacer) {
           </p>
           <p v-if="conProblemas(m)" class="problema"><Icono nombre="aviso" /><span>{{ t('menus.publicado_con_problemas') }}</span></p>
         </div>
+        <AvisoCantidades v-if="alDia(m)" class="cantidades" :huecos="m.huecos" :pauta="pautaDe(m)" :paciente-id="fila.id" />
         <div class="botones">
-          <button v-if="m.estado === 'borrador'" type="button" class="boton" :aria-label="accionDe('editar', m)" @click="editando = m">{{ t('menus.editar') }}</button>
-          <button v-else type="button" class="boton" :aria-label="accionDe('ver', m)" @click="viendo = m.id">{{ t('menus.ver') }}</button>
+          <button v-if="m.estado !== 'archivado'" type="button" class="boton" :aria-label="accionDe('editar', m)" @click="editando = m">{{ t('menus.editar') }}</button>
+          <button v-if="m.estado !== 'borrador'" type="button" class="boton" :aria-label="accionDe('ver', m)" @click="viendo = m.id">{{ t('menus.ver') }}</button>
           <button type="button" class="boton" :aria-label="accionDe('duplicar', m)" @click="duplicar(m)">{{ t('menus.duplicar') }}</button>
           <button v-if="m.estado === 'publicado'" type="button" class="boton" :disabled="accion.enviando.value"
             :aria-label="accionDe('archivar', m)" @click="confirmar('archivar', m, archivarMenu)">{{ t('menus.archivar') }}</button>
@@ -140,6 +145,7 @@ async function confirmar(que, m, hacer) {
 .volver { padding-left: 0; }
 .cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 0; border-top: 1px solid var(--linea); }
+.cantidades { flex: 1 1 100%; order: 1; }
 h3 { font-size: 1rem; overflow-wrap: anywhere; }
 .problema { display: flex; gap: 8px; color: var(--superado); font-weight: 700; }
 .problema svg { flex: none; }

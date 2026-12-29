@@ -19,6 +19,7 @@ Carácter: práctico, claro, cercano. Se usa de pie en la cocina, con una mano y
 | `--borde` | `#8C8296` | Bordes de campos y huecos vacíos |
 | `--berenjena` | `#5B2A6F` | Color principal: botones, selección, foco |
 | `--bien` | `#1F6B4A` | Conseguido, dentro |
+| `--dia-actual` | `#E9DDF1` | Fondo del día de hoy en el menú, siempre con la palabra «Avui» |
 | `--limite` | `#8A5200` | Al límite |
 | `--superado` | `#A3263B` | Superado y errores |
 

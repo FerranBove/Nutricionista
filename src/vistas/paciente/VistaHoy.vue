@@ -7,10 +7,12 @@ import Contador from '../../componentes/Contador.vue';
 import DetalleComida from '../../componentes/DetalleComida.vue';
 import DialogoConfirmar from '../../componentes/DialogoConfirmar.vue';
 import Icono from '../../componentes/Icono.vue';
+import ListaCantidades from '../../componentes/ListaCantidades.vue';
 import SelectorDia from '../../componentes/SelectorDia.vue';
 import SelectorProteina from '../../componentes/SelectorProteina.vue';
 import TarjetaProteina from '../../componentes/TarjetaProteina.vue';
 import { anunciar } from '../../composables/useAnuncio.js';
+import { useCantidades } from '../../composables/useCantidades.js';
 import { useComidas } from '../../composables/useComidas.js';
 import { useConflictos } from '../../composables/useConflictos.js';
 import { mapaAlimentos, useDetalle } from '../../composables/useDetalle.js';
@@ -33,15 +35,18 @@ const datosTablero = useTablero();
 const { errorLectura: errorTablero } = datosTablero;
 const { describir } = useDetalle();
 const { platoDe } = usePlatos();
+const { lineas } = useCantidades();
 const { explicar } = useConflictos();
 const alergias = useMisAlergias();
-// Lo que toca según el menú: { plato, conflicto }. Sin las alergias leídas no se enseña nada como bueno.
+// Lo que toca según el menú y cuánto: { plato, conflicto, lineas }. Sin las alergias leídas no se enseña nada como bueno.
 function delMenu(h) {
   const plato_id = datosTablero.platoPrevisto(h);
   if (h.comida || !h.prevista && !plato_id) return null;
   if (!alergias.perfil.value) return plato_id && alergias.error.value ? { sinComprobar: true } : null;
   const plato = platoDe(plato_id);
-  return { plato, conflicto: explicar(conflictosHueco({ proteina_id: h.prevista, plato_id }, plato, alergias.perfil.value, mapaAlimentos.value)) };
+  const hueco = { momento: h.momento, proteina_id: h.prevista, plato_id };
+  const conflicto = explicar(conflictosHueco(hueco, plato, alergias.perfil.value, mapaAlimentos.value));
+  return { plato, conflicto, lineas: conflicto || !datosTablero.pauta(lunes.value) ? [] : lineas(hueco, datosTablero.pauta(lunes.value)) };
 }
 const registros = useRegistros();
 const { valor, apuntar, errorLectura } = registros;
@@ -170,6 +175,7 @@ const etiqueta = (accion, h) =>
               <p v-if="delMenu(h).sinComprobar" class="secundario">{{ t('menu.no_cargado') }}</p>
               <p v-if="delMenu(h).plato" class="secundario">{{ t('comida.del_menu', { plato: nombreDe(delMenu(h).plato) }) }}</p>
               <p v-if="delMenu(h).conflicto" class="conflicto"><Icono nombre="aviso" /><span>{{ delMenu(h).conflicto }}. {{ t('menu.aviso_alergia') }}</span></p>
+              <ListaCantidades v-if="delMenu(h).lineas" class="cantidades" :lineas="delMenu(h).lineas" />
             </template>
             <div v-if="h.comida" class="detalle">
               <p v-if="tieneDetalle(h.comida)" class="secundario">{{ describir(h.comida.detalle).join(' · ') }}</p>
@@ -226,6 +232,7 @@ li h2 { font-size: 1rem; }
 .detalle p { margin-top: 4px; overflow-wrap: anywhere; }
 .detalle .boton { padding-left: 0; }
 .titulo { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+.cantidades { margin-top: 4px; }
 .conflicto { display: flex; gap: 8px; margin-top: 4px; color: var(--superado); font-weight: 700; }
 .conflicto svg { flex: none; }
 /* Dos líneas, para que quepa junto a la tarjeta en el móvil */
