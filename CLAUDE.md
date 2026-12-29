@@ -125,8 +125,9 @@ create policy "Cada usuario gestiona lo suyo" on public.ejemplo
 - Cloudflare: archivos estáticos sin límite de peticiones.
 
 ## Estado
-- Infraestructura funcionando: la web publicada lee de Supabase (29/12/2026).
-- Fase 0 hecha en local, pendiente de que el usuario apruebe el estilo. Hoy y Semana usan datos ficticios de `src/composables/useMuestra.js`; la web ya no consulta Supabase hasta la fase 1.
-- No hay login hasta la fase 1: si se hace push, la web pública muestra la muestra.
+- Infraestructura funcionando: probada la lectura de Supabase desde la web publicada (29/12/2026).
+- Fase 0 terminada y aprobada (29/12/2026).
+- Fase actual: 1, sin empezar.
+- Hasta entonces no hay login: la web publicada enseña Hoy y Semana con datos ficticios de `src/composables/useMuestra.js` y no consulta Supabase.
 
 Mantener este archivo al día cuando cambie algo de lo anterior.

@@ -15,7 +15,7 @@ const { t } = useI18n();
 const { nombreProteina, nombreHueco, diaCorto, diaLargo, fechaMedia } = useFormato();
 const muestra = useMuestra();
 const { hoy } = muestra;
-const { aviso, comer, borrar } = useComidas();
+const { aviso, comer, deshacer } = useComidas();
 
 const lunes = computed(() => lunesDe(hoy.value));
 const tablero = computed(() => muestra.tablero(lunes.value));
@@ -144,7 +144,7 @@ function sobreHueco(accion) {
   nextTick(() => botonHueco(h.clave)?.focus());
 }
 const comerPrevista = () => sobreHueco((h) => comer(h, h.prevista));
-const borrarComida = () => sobreHueco(borrar);
+const deshacerComida = () => sobreHueco(deshacer);
 const dejarPendiente = () =>
   sobreHueco((h) => {
     aviso.value = '';
@@ -224,13 +224,13 @@ function etiquetaHueco(h) {
       </ul>
       <div v-if="seleccion" class="acciones">
         <template v-if="huecoSel?.comida">
+          <button type="button" class="boton" @click="deshacerComida">{{ t('comida.deshacer') }}</button>
           <button type="button" class="boton" @click="abrirSelector">{{ t('comida.corregir') }}</button>
-          <button type="button" class="boton" @click="borrarComida">{{ t('comida.borrar') }}</button>
         </template>
         <template v-else-if="huecoSel">
           <template v-if="huecoSel.fecha <= hoy">
             <button v-if="huecoSel.prevista" type="button" class="boton boton-principal" @click="comerPrevista">
-              {{ t('semana.me_lo_he_comido') }}
+              {{ t('comida.lo_he_comido') }}
             </button>
             <button type="button" class="boton" @click="abrirSelector">
               {{ t(huecoSel.prevista ? 'comida.otra_cosa' : 'semana.registrar') }}
@@ -258,7 +258,12 @@ function etiquetaHueco(h) {
           </thead>
           <tbody>
             <tr v-for="f in filas" :key="f.id">
-              <th scope="row"><span class="muestra" :style="{ background: `var(--p-${f.id})` }" />{{ nombreProteina(f.id) }}</th>
+              <th scope="row">
+                <span class="nombre">
+                  <span class="muestra" :style="{ background: `var(--p-${f.id})` }" />
+                  <span>{{ nombreProteina(f.id) }}</span>
+                </span>
+              </th>
               <td>
                 {{ t('semana.de', { n: f.comidas, v: f.pauta }) }}
                 <span v-if="f.exceso" class="exceso">{{ t('semana.exceso', { n: f.exceso }) }}</span>
@@ -369,7 +374,9 @@ thead th { font-size: 0.875rem; font-weight: 400; line-height: 1.2; color: var(-
 th:first-child { padding-left: 0; text-align: left; }
 tbody th { font-weight: 700; line-height: 1.3; }
 td { font-variant-numeric: tabular-nums; }
-.muestra { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 3px; }
+.nombre { display: flex; gap: 8px; }
+/* Centrado con la primera línea del nombre */
+.muestra { flex: none; width: 12px; height: 12px; margin-top: calc((1.3em - 12px) / 2); border-radius: 3px; }
 .exceso { display: block; font-size: 0.875rem; color: var(--superado); }
 
 /* Ordenador: siete columnas, como el tablero físico */

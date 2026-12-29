@@ -50,6 +50,7 @@ button { cursor: pointer; }
 }
 .boton-icono[aria-disabled='true'], .boton-icono:disabled {
   border-color: var(--linea);
+  background: none;
   color: var(--borde);
   cursor: default;
 }

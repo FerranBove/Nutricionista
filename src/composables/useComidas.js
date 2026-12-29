@@ -6,7 +6,7 @@ import { anunciar } from './useAnuncio.js';
 import { useFormato } from './useFormato.js';
 import { useMuestra } from './useMuestra.js';
 
-// Registrar y borrar comidas, con el mismo aviso en Hoy y en Semana.
+// Registrar y deshacer comidas, con el mismo aviso en Hoy y en Semana.
 export function useComidas() {
   const { t } = useI18n();
   const { nombreProteina, nombreHueco } = useFormato();
@@ -31,11 +31,11 @@ export function useComidas() {
     anunciar(`${hecho} ${aviso.value}`);
   }
 
-  function borrar(hueco) {
+  function deshacer(hueco) {
     muestra.borrarComida(hueco.clave);
     aviso.value = '';
-    anunciar(t('comida.borrada'));
+    anunciar(t('comida.deshecha'));
   }
 
-  return { aviso, comer, borrar };
+  return { aviso, comer, deshacer };
 }

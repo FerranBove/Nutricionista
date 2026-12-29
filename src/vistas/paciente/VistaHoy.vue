@@ -16,7 +16,7 @@ import { evaluar, sinDato } from '../../dominio/objetivos.js';
 const { t } = useI18n();
 const { nombreProteina, nombreHueco } = useFormato();
 const { hoy, tablero, valor, apuntar } = useMuestra();
-const { aviso, comer, borrar } = useComidas();
+const { aviso, comer, deshacer } = useComidas();
 
 const dia = ref(hoy.value);
 const primera = lunesDe(sumarDias(hoy.value, -7));
@@ -77,7 +77,7 @@ function registrar(hueco, proteina) {
   enfocar(hueco);
 }
 function quitar(hueco) {
-  borrar(hueco);
+  deshacer(hueco);
   enfocar(hueco);
 }
 
@@ -104,19 +104,26 @@ const etiqueta = (accion, h) =>
       <section class="comidas" :aria-label="t('hoy.comidas')">
         <ul ref="lista">
           <li v-for="h in comidas" :key="h.clave" :data-hueco="h.clave">
-            <h2>{{ t(`momento.${h.momento}`) }}</h2>
+            <div class="titulo">
+              <h2>{{ t(`momento.${h.momento}`) }}</h2>
+              <span v-if="h.comida" class="hecho"><Icono nombre="hecho" />{{ t('comida.comido') }}</span>
+              <span v-else-if="h.fecha < hoy" class="secundario">{{ t('comida.sin_apuntar') }}</span>
+            </div>
             <div class="linea">
               <TarjetaProteina v-if="h.comida" class="tarjeta" :proteina="h.comida.proteina" comida />
               <TarjetaProteina v-else-if="h.prevista" class="tarjeta" :proteina="h.prevista" />
               <p v-else class="tarjeta nada">{{ t('comida.sin_prevision') }}</p>
 
               <div v-if="h.comida" class="acciones">
+                <button type="button" class="boton" :aria-label="etiqueta('deshacer', h)" @click="quitar(h)">
+                  {{ t('comida.deshacer') }}
+                </button>
                 <button type="button" class="boton" :aria-label="etiqueta('corregir', h)" @click="otraCosa(h)">
                   {{ t('comida.corregir') }}
                 </button>
               </div>
               <div v-else class="acciones">
-                <button v-if="h.prevista" type="button" class="boton boton-principal"
+                <button v-if="h.prevista" type="button" class="boton boton-principal comer"
                   :aria-label="etiqueta('lo_he_comido', h)" @click="registrar(h, h.prevista)">
                   {{ t('comida.lo_he_comido') }}
                 </button>
@@ -125,13 +132,6 @@ const etiqueta = (accion, h) =>
                 </button>
               </div>
             </div>
-            <p v-if="h.comida" class="estado">
-              <span class="hecho"><Icono nombre="hecho" />{{ t('comida.comido') }}</span>
-              <button type="button" class="boton boton-texto" :aria-label="etiqueta('borrar', h)" @click="quitar(h)">
-                {{ t('comida.borrar') }}
-              </button>
-            </p>
-            <p v-else-if="h.fecha < hoy" class="secundario">{{ t('comida.sin_apuntar') }}</p>
           </li>
         </ul>
         <p v-if="aviso" class="aviso">{{ aviso }}</p>
@@ -156,7 +156,7 @@ const etiqueta = (accion, h) =>
 li { padding: 8px 0; }
 li h2 { font-size: 1rem; }
 .linea { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
-.tarjeta { flex: 1 1 8.5rem; width: auto; min-width: 0; }
+.tarjeta { flex: 1 1 8rem; width: auto; min-width: 0; }
 .nada {
   display: flex;
   align-items: center;
@@ -167,9 +167,10 @@ li h2 { font-size: 1rem; }
 }
 .acciones { display: flex; gap: 8px; }
 .acciones .boton { padding: 8px 10px; }
-.estado { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.titulo { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+/* Dos líneas, para que quepa junto a la tarjeta en el móvil */
+.comer { max-width: 5.75rem; }
 .hecho { display: flex; align-items: center; gap: 4px; color: var(--bien); font-weight: 700; }
-.estado .boton { padding: 0; font-weight: 400; font-size: 0.875rem; }
 .aviso { margin-top: 8px; padding: 12px; border-left: 4px solid var(--berenjena); background: var(--superficie); }
 
 .contadores { margin-top: 24px; }

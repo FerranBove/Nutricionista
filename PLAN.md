@@ -44,7 +44,7 @@ Plantilla inicial, editable para cada paciente:
 | `cardio` | minutos | min | semana | dias | 4 | 60 |
 | `fuerza` | sí/no | min | semana | dias | 2 | 1 |
 
-- **Sin dato no es cero.** Un día sin apuntar se muestra como «sin apuntar» y se avisa de cuántos faltan. El 0 se guarda solo si la persona lo indica. Sin apuntar se ve «–»; desde ahí, el botón − apunta 0 y el + apunta 1. El botón «El resto, cero» rellena con 0 lo no apuntado de ese día.
+- **Sin dato no es cero.** Un día sin apuntar se muestra como «sin apuntar» y se avisa de cuántos faltan. El 0 se guarda solo si la persona lo indica. Sin apuntar se ve «–» (en cardio, el campo vacío). El botón − está desactivado si no hay nada que restar. El botón «El resto, cero» rellena con 0 lo no apuntado de ese día.
 - Estados de un mínimo: `en_curso`, `conseguido`; `no_conseguido` solo cuando el periodo ha terminado.
 - Estados de un máximo: `dentro`, `al_limite` (igual al máximo), `superado`.
 - Con días sin apuntar en un periodo terminado, un máximo `dentro` y un mínimo `no_conseguido` se marcan como «datos incompletos».
@@ -76,7 +76,7 @@ Comportamiento:
 3. «Lo he comido» registra la proteína prevista. «He comido otra cosa» permite elegir otra.
 4. Al comer X en un hueco donde tocaba Y: Y pasa a por colocar. Si sobra una X colocada, se quita la que esté más tarde en la semana y su hueco queda libre, sugerido para Y. Ejemplo: el lunes tocaba pescado azul y se come huevo; se retira el último huevo previsto y el pescado puede ir en su lugar.
 5. Si X supera la pauta, se registra igualmente y se muestra el exceso sin bloquear.
-6. Borrar o corregir un registro recalcula todo. No se restauran posiciones: la tarjeta vuelve a por colocar.
+6. Deshacer o corregir un registro recalcula todo. Al deshacer, la tarjeta que tocaba vuelve a su hueco si sigue por colocar. El resto de posiciones no se restaura: esas tarjetas quedan por colocar.
 7. Se puede registrar una comida sin proteína. La prevista vuelve a por colocar.
 8. Huecos pasados sin registrar: se muestran como «sin apuntar» y permiten registrar. Su tarjeta cuenta como colocada y se puede mover.
 9. En huecos futuros se pueden mover tarjetas, pero no registrar comidas.
@@ -142,7 +142,7 @@ Barra inferior: **Hoy · Semana · Menú · Evolución**. Perfil e idioma, arrib
 1. **Hoy**
    - Selector de día con acceso a días anteriores.
    - Comida y cena de hoy, con proteína prevista y «Lo he comido» / «Otra cosa».
-   - Contadores − / + de los 9 tipos, con su objetivo y cómo va la semana. Cardio admite minutos directos y atajos de +15 y +30. Fuerza es un interruptor.
+   - Contadores − / + de los 9 tipos, con su objetivo y cómo va la semana. Cardio es solo un campo de minutos, con teclado numérico en el móvil y vacío si no hay nada apuntado. Fuerza es un interruptor.
    - Guardado automático, con estado visible y opción de reintentar.
    - Detalle opcional de cada comida: proteína y cantidad, hidrato y cantidad, verdura en gramos y raciones, plato y nota.
 2. **Semana**

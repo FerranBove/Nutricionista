@@ -102,7 +102,7 @@ describe('registrar comidas', () => {
 
   it('registra una comida sin proteína y deja pendiente la prevista', () => {
     const t = comer(nuevo(), lunesComida, null);
-    expect(buscarHueco(t, lunesComida).comida).toEqual({ proteina: null });
+    expect(buscarHueco(t, lunesComida).comida).toEqual({ proteina: null, prevista: 'pescado_azul' });
     expect(resumen(t, 'pescado_azul').porColocar).toBe(1);
   });
 
@@ -111,11 +111,27 @@ describe('registrar comidas', () => {
     expect(registrar(t, martesComida, 'legumbre', LUNES).tablero).toBe(t);
   });
 
-  it('borrar deja la tarjeta por colocar, sin restaurar posiciones', () => {
+  it('deshacer tras comer lo previsto deja el tablero como estaba', () => {
+    expect(borrarRegistro(comer(nuevo(), lunesComida, 'pescado_azul'), lunesComida)).toEqual(nuevo());
+  });
+
+  it('deshacer devuelve la tarjeta prevista a su hueco, pero no la que se retiró', () => {
     const t = borrarRegistro(comer(nuevo(), lunesComida, 'huevo'), lunesComida);
-    expect(buscarHueco(t, lunesComida)).toMatchObject({ prevista: null, comida: null });
+    expect(buscarHueco(t, lunesComida)).toMatchObject({ prevista: 'pescado_azul', comida: null });
+    expect(buscarHueco(t, domingoCena).prevista).toBeNull();
     expect(resumen(t, 'huevo').porColocar).toBe(1);
-    expect(resumen(t, 'pescado_azul').porColocar).toBe(1);
+  });
+
+  it('deshacer recuerda lo previsto aunque se haya corregido el registro', () => {
+    const t = comer(comer(nuevo(), lunesComida, 'huevo'), lunesComida, 'queso');
+    expect(buscarHueco(borrarRegistro(t, lunesComida), lunesComida).prevista).toBe('pescado_azul');
+  });
+
+  it('deshacer deja el hueco libre si la prevista ya está en otro sitio', () => {
+    let t = colocar(comer(nuevo(), lunesComida, 'huevo'), 'pescado_azul', domingoCena);
+    t = borrarRegistro(t, lunesComida);
+    expect(buscarHueco(t, lunesComida)).toMatchObject({ prevista: null, comida: null });
+    expect(resumen(t, 'pescado_azul')).toMatchObject({ colocadas: 1, porColocar: 0 });
   });
 
   it('corregir un registro recalcula las dos proteínas', () => {

@@ -3,7 +3,8 @@
 // tablero = { pauta: { [proteina]: raciones }, huecos: [hueco × 14, en orden] }
 // hueco   = { clave, fecha, momento, prevista, comida, sugerida }
 //   prevista: proteína de la tarjeta colocada, o null
-//   comida:   null si no se ha registrado; si no, { proteina } (null = sin proteína)
+//   comida:   null si no se ha registrado; si no, { proteina, prevista }:
+//             lo que se comió (null = sin proteína) y lo que tocaba, para poder deshacer
 //   sugerida: proteína propuesta para un hueco que ha quedado libre
 //
 // Las funciones no modifican el tablero recibido. Si la acción no está
@@ -95,8 +96,9 @@ export function registrar(tablero, clave, proteina, hoy) {
 
   // Lo que ocupaba el hueco y ahora queda pendiente
   const desplazada = h.comida ? h.comida.proteina : h.prevista;
+  const prevista = h.comida ? h.comida.prevista : h.prevista;
   let nuevo = conCambios(tablero, {
-    [clave]: { prevista: null, sugerida: null, comida: { proteina } }
+    [clave]: { prevista: null, sugerida: null, comida: { proteina, prevista } }
   });
   if (!proteina) return { tablero: nuevo, retirada: null };
 
@@ -113,8 +115,11 @@ export function registrar(tablero, clave, proteina, hoy) {
   return { tablero: nuevo, retirada: { clave: ultima.clave, proteina, sugerida } };
 }
 
-// No se restauran posiciones: la tarjeta vuelve a quedar por colocar.
+// Deshace un registro. La tarjeta que tocaba vuelve a su hueco si sigue por
+// colocar; las demás posiciones no se restauran.
 export function borrarRegistro(tablero, clave) {
-  if (!buscarHueco(tablero, clave)?.comida) return tablero;
-  return conCambios(tablero, { [clave]: { comida: null, prevista: null, sugerida: null } });
+  const comida = buscarHueco(tablero, clave)?.comida;
+  if (!comida) return tablero;
+  const libre = conCambios(tablero, { [clave]: { comida: null, prevista: null, sugerida: null } });
+  return comida.prevista ? colocar(libre, comida.prevista, clave) : libre;
 }

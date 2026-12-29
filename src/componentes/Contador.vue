@@ -35,12 +35,9 @@ function poner(nuevo) {
   anunciar(t('contador.valor', { nombre: nombre.value, valor: textoDe(nuevo) }));
 }
 
-// Desde «sin apuntar», restar apunta un cero
-const restar = () => { if (valor.value !== 0) poner(Math.max(0, (valor.value ?? 0) - 1)); };
-const sumar = (n) => {
-  const total = (valor.value ?? 0) + n;
-  poner(props.unidad === 'minutos' ? Math.min(MAX_MINUTOS, total) : total);
-};
+// Con aria-disabled y no disabled, para no perder el foco al llegar a cero
+const restar = () => { if (valor.value) poner(valor.value - 1); };
+const sumar = () => poner((valor.value ?? 0) + 1);
 function escribirMinutos(e) {
   const texto = e.target.value.trim();
   let nuevo = valor.value;
@@ -64,21 +61,19 @@ function escribirMinutos(e) {
 
     <div v-if="unidad === 'veces'" class="mandos">
       <button type="button" class="boton-icono" :aria-label="t('contador.restar', { nombre })"
-        :aria-disabled="valor === 0" @click="restar"><Icono nombre="menos" /></button>
+        :aria-disabled="!valor" @click="restar"><Icono nombre="menos" /></button>
       <span class="cifra" aria-hidden="true">{{ valor ?? '–' }}</span>
       <button type="button" class="boton-icono sumar" :aria-label="t('contador.sumar', { nombre })"
-        @click="sumar(1)"><Icono nombre="mas" /></button>
+        @click="sumar"><Icono nombre="mas" /></button>
     </div>
 
     <div v-else-if="unidad === 'minutos'" class="mandos">
       <label class="minutos">
         <span class="solo-lector">{{ nombre }}, {{ t('contador.minutos') }}</span>
-        <input type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="–"
+        <input type="text" inputmode="numeric" maxlength="4" autocomplete="off" pattern="[0-9]*"
           :value="valor ?? ''" @change="escribirMinutos" @keydown.enter="$event.target.blur()">
         <span aria-hidden="true">{{ t('contador.min') }}</span>
       </label>
-      <button v-for="n in [15, 30]" :key="n" type="button" class="boton-icono sumar"
-        :aria-label="t('contador.sumar_minutos', { n })" @click="sumar(n)">+{{ n }}</button>
     </div>
 
     <button v-else type="button" role="switch" class="interruptor" :aria-checked="valor === 1"
@@ -120,7 +115,7 @@ h3 { font-size: 1rem; font-weight: 700; line-height: 1.3; }
 }
 .sumar { border-color: var(--berenjena); color: var(--berenjena); font-weight: 700; }
 
-.minutos { display: flex; align-items: center; gap: 4px; margin-right: 4px; }
+.minutos { display: flex; align-items: center; gap: 4px; }
 input {
   width: 3.75rem;
   height: var(--tactil);

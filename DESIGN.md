@@ -66,8 +66,10 @@ Usar `rem`. Los campos de formulario, a 16 px o más, para que iPhone no haga zo
 Dimarts 29 de desembre            ‹  ›
 dl  [dt]  dc  dj  dv  ds  dg
 
-[ DINAR      Carn blanca   ✓ Menjat   ]
-[ SOPAR      Ou      Menjat  Altra cosa]
+DINAR  ✓ Menjat
+[ Carn blanca ✓ ]   (Desfés) (Corregeix)
+SOPAR
+[ Ou ]     (M'ho he menjat) (Altra cosa)
 
 Verdura                    −   2   +
 Portes 5 de 11 aquesta setmana
@@ -78,7 +80,7 @@ Fet avui
 Cervesa, vi i refrescos    −   –   +
 En queden 3 aquesta setmana
 ----------------------------------------
-Cardio                    45 min  +15 +30
+Cardio                        [ 45 ] min
 1 de 4 dies
 
 Avui · Setmana · Menú · Evolució
@@ -87,6 +89,9 @@ Los textos en mayúsculas del esquema son solo para leerlo mejor; en la app van 
 
 - Las flechas cambian de semana. Van junto a la fecha porque con los siete días no caben a 360 px. Margen lateral en móvil: 12 px, para que cada día mida 48 px.
 - «–» significa sin apuntar. El 0 solo aparece si la persona lo indica.
+- El botón − se ve desactivado si no hay nada que restar.
+- Cardio es un solo campo de minutos, sin atajos; vacío si no hay nada apuntado.
+- Los botones de comida son acciones («M'ho he menjat»). El estado («Menjat», con marca) va aparte, junto al título, y siempre se puede deshacer.
 
 ### Semana
 - **Móvil:** 7 filas (días) por 2 columnas (comida y cena), para que quepa sin desplazar en horizontal. «Por colocar» queda fija encima de la barra inferior.
