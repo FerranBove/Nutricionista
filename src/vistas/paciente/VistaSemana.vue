@@ -276,7 +276,7 @@ function etiquetaHueco(h) {
       </div>
     </section>
 
-    <section v-if="datos.hayPlan(lunes)" class="resumen" aria-labelledby="titulo-resumen">
+    <section v-if="datos.hayPlan(lunes)" class="resumen">
       <h2 id="titulo-resumen">{{ t('semana.resumen') }}</h2>
       <div class="tabla" tabindex="0" role="region" aria-labelledby="titulo-resumen">
         <table>
@@ -350,7 +350,7 @@ function etiquetaHueco(h) {
   border-radius: var(--radio-tarjeta);
   background: none;
 }
-.hueco { container-type: inline-size; scroll-margin: 5rem 0 16rem; }
+.hueco { container-type: inline-size; scroll-margin: 5rem 0 12rem; }
 /* Con el texto ampliado, el dibujo pasa encima para no partir los nombres */
 @container (max-width: 7em) {
   .hueco :deep(.tarjeta), .libre { flex-direction: column; align-items: flex-start; }

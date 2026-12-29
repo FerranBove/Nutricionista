@@ -69,7 +69,7 @@ async function borrar() {
     <p v-else class="secundario">{{ t('comun.cargando') }}</p>
   </div>
   <form v-else class="alimento" @submit.prevent="guardar" @input="guardado = false">
-    <h2>{{ fila ? nombreDe(fila) : t('alimentos.titulo_nuevo') }}</h2>
+    <h1>{{ fila ? nombreDe(fila) : t('alimentos.titulo_nuevo') }}</h1>
     <label class="campo"><span>{{ t('alimentos.nombre_ca') }}</span><input v-model.trim="f.nombre_ca" required maxlength="100" autocomplete="off"></label>
     <label class="campo"><span>{{ t('alimentos.nombre_es') }}</span><input v-model.trim="f.nombre_es" maxlength="100" autocomplete="off"></label>
     <label class="campo"><span>{{ t('alimentos.categoria') }}</span>

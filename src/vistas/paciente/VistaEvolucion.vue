@@ -16,7 +16,8 @@ leer();
 
 <template>
   <h1>{{ t('nav.evolucion') }}</h1>
-  <p class="secundario ayuda">{{ t('medidas.quien') }}</p>
+  <p class="secundario">{{ t('medidas.quien') }}</p>
+  <RouterLink class="enlace notas" :to="{ name: 'notas' }">{{ t('notas.titulo') }}</RouterLink>
   <AvisoError :clave="error" />
   <button v-if="error" type="button" class="boton" @click="leer">{{ t('comun.reintentar') }}</button>
   <p v-else-if="!mediciones" class="secundario">{{ t('comun.cargando') }}</p>
@@ -24,5 +25,5 @@ leer();
 </template>
 
 <style scoped>
-.ayuda { margin-bottom: 16px; }
+.notas { display: inline-flex; align-items: center; min-height: var(--tactil); margin-bottom: 8px; }
 </style>

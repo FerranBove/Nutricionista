@@ -91,7 +91,7 @@ async function borrar() {
   <p v-else-if="id && !fila" class="secundario">{{ t('comun.cargando') }}</p>
   <form v-else class="plato" @submit.prevent="guardar" @input="guardado = false">
     <div>
-      <h2>{{ fila ? nombreDe(fila) : t('platos.titulo_nuevo') }}</h2>
+      <h1>{{ fila ? nombreDe(fila) : t('platos.titulo_nuevo') }}</h1>
       <p v-if="fila" class="secundario">{{ fila.archivado ? t('platos.archivado') : t('platos.en_menus') }}</p>
     </div>
     <div class="dos">

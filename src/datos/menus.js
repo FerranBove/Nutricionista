@@ -5,9 +5,9 @@ import { leerEntero } from './paginas.js';
 
 // Del más reciente al más antiguo. El paciente no recibe borradores (RLS).
 export const leerMenus = async (pacienteId) =>
-  comprobar(await supabase.from('menus')
-    .select('id, nombre, estado, vigente_desde, pauta_id, huecos:menu_huecos(dia, momento, proteina_id, plato_id, bloqueado)')
-    .eq('paciente_id', pacienteId).order('vigente_desde', { ascending: false }))
+  (await leerEntero(() => supabase.from('menus')
+    .select('id, nombre, estado, vigente_desde, publicado_at, pauta_id, huecos:menu_huecos(dia, momento, proteina_id, plato_id, bloqueado)')
+    .eq('paciente_id', pacienteId).order('vigente_desde', { ascending: false }).order('id')))
     .map((m) => ({ ...m, huecos: ordenarHuecos(m.huecos) }));
 
 // Devuelve el id

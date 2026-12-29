@@ -62,7 +62,7 @@ Los dos procesos son independientes y pueden acabar en cualquier orden. Los camb
 - Nunca poner en el repositorio ni en un `VITE_*` la contraseña de la base de datos, claves `sb_secret_...` ni `service_role`. Si hace falta una, avisar al usuario y no pedirle que la pegue en el chat.
 
 ## Cómo trabajar
-Las fases 2 a 7 se hacen seguidas, sin esperar el visto bueno entre ellas (decisión del 29/12/2026). `PROGRESO.md` dice por dónde va el trabajo: si se corta la sesión, continuar desde ahí.
+Las fases 2 a 7 se hacen seguidas, sin esperar el visto bueno entre ellas (decisión del 29/12/2026). Ya están publicadas; `PROGRESO.md` dice qué queda pendiente. Para lo que venga después, seguir los mismos pasos.
 
 En cada fase, por orden:
 1. Escribir un plan breve en `PROGRESO.md`.
@@ -133,7 +133,7 @@ create policy "Cada usuario gestiona lo suyo" on public.ejemplo
 - Infraestructura funcionando: probada la lectura de Supabase desde la web publicada (29/12/2026).
 - Fase 0 terminada y aprobada (29/12/2026).
 - Fase 1 terminada y aprobada (29/12/2026).
-- Fases 2 a 7: ver `PROGRESO.md`.
+- Fases 2 a 7 publicadas (29/12/2026). Falta que el usuario las pruebe y el repaso en móviles reales: ver `PROGRESO.md`.
 - Confirmación de email: debe estar desactivada en Supabase solo durante las pruebas.
 
 Mantener este archivo al día cuando cambie algo de lo anterior.

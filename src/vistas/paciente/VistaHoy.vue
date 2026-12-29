@@ -198,6 +198,8 @@ const etiqueta = (accion, h) =>
       <button v-if="errorLectura" type="button" class="boton completo" @click="leer">{{ t('comun.reintentar') }}</button>
     </section>
 
+    <RouterLink class="enlace notas" :to="{ name: 'notas' }">{{ t('notas.titulo') }}</RouterLink>
+
     <DetalleComida ref="detalle" :pauta="datosTablero.pauta(lunes)" @guardar="guardarDetalle" />
     <DialogoConfirmar ref="dialogoDeshacer" :titulo="t('detalle.deshacer_titulo')" :texto="t('detalle.deshacer_texto')"
       :accion="t('comida.deshacer')" />
@@ -240,9 +242,11 @@ li h2 { font-size: 1rem; }
 }
 .cabecera-contadores a { display: flex; align-items: center; min-height: var(--tactil); }
 .completo { margin-top: 16px; }
+.notas { display: inline-flex; align-items: center; min-height: var(--tactil); margin-top: 16px; }
 
 @media (min-width: 900px) {
   .hoy { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 64px; align-items: start; }
-  .contadores { margin-top: 16px; }
+  .contadores { grid-row: span 2; margin-top: 16px; }
+  .hoy { row-gap: 0; grid-template-rows: auto 1fr; }
 }
 </style>

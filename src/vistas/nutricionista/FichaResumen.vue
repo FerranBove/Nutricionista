@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AvisoError from '../../componentes/AvisoError.vue';
+import NotasConsulta from '../../componentes/NotasConsulta.vue';
 import { useEnvio } from '../../composables/useEnvio.js';
 import { useFormato } from '../../composables/useFormato.js';
 import { hoy } from '../../composables/useHoy.js';
@@ -66,6 +67,7 @@ const medidas = computed(() => MEDIDAS.filter((m) => datos.value.medicion?.valor
 </script>
 
 <template>
+  <NotasConsulta class="notas" :paciente-id="fila.id" />
   <AvisoError :clave="error" />
   <button v-if="error" type="button" class="boton" @click="leer">{{ t('comun.reintentar') }}</button>
   <p v-else-if="!datos" class="secundario">{{ t('comun.cargando') }}</p>
@@ -122,6 +124,7 @@ const medidas = computed(() => MEDIDAS.filter((m) => datos.value.medicion?.valor
 </template>
 
 <style scoped>
+.notas { max-width: 46rem; margin-bottom: 32px; }
 .resumen { display: grid; gap: 32px; max-width: 46rem; }
 table { width: 100%; margin-top: 8px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { padding: 10px 0 10px 8px; border-bottom: 1px solid var(--linea); text-align: right; vertical-align: baseline; }

@@ -28,6 +28,7 @@ import VistaEvolucion from './vistas/paciente/VistaEvolucion.vue';
 import VistaHistorial from './vistas/paciente/VistaHistorial.vue';
 import VistaHoy from './vistas/paciente/VistaHoy.vue';
 import VistaMenu from './vistas/paciente/VistaMenu.vue';
+import VistaNotas from './vistas/paciente/VistaNotas.vue';
 import VistaSemana from './vistas/paciente/VistaSemana.vue';
 
 // meta.para: quién puede verla (dominio/acceso.js). meta.titulo: clave de i18n.
@@ -53,6 +54,7 @@ export const rutas = createRouter({
     { path: '/semana', name: 'semana', component: VistaSemana, meta: paciente('nav.semana') },
     { path: '/historial', name: 'historial', component: VistaHistorial, meta: paciente('nav.historial') },
     { path: '/menu', name: 'menu', component: VistaMenu, meta: paciente('nav.menu') },
+    { path: '/notas', name: 'notas', component: VistaNotas, meta: paciente('notas.titulo') },
     { path: '/evolucion', name: 'evolucion', component: VistaEvolucion, meta: paciente('nav.evolucion') },
 
     {

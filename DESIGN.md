@@ -136,3 +136,5 @@ Más denso, orientado a teclado y tablas. Lista de pacientes a la izquierda y fi
 - El tablero se maneja entero con teclado y con lector de pantalla, sin arrastrar.
 - Los contadores anuncian nombre y valor.
 - Usable con el texto ampliado al 200 %.
+- Lo que recibe el foco nunca queda tapado por la barra inferior.
+- Si se quita o se mueve el elemento con el foco, el foco pasa al vecino o al título.

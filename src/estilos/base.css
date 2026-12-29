@@ -1,6 +1,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Lo que recibe el foco no queda debajo de la barra inferior */
+@media (max-width: 899px) { html { scroll-padding-bottom: calc(var(--alto-nav) + env(safe-area-inset-bottom) + 8px); } }
 
 body {
   margin: 0;

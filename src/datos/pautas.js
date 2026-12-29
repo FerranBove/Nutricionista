@@ -1,5 +1,6 @@
 import { supabase } from '../supabase.js';
 import { comprobar } from './errores.js';
+import { leerEntero } from './paginas.js';
 
 const CAMPOS = `id, vigente_desde, verdura_min_g, verdura_max_g, aceite_min_g, aceite_max_g,
   proteinas:pauta_proteinas(categoria_id, raciones),
@@ -10,7 +11,7 @@ const porOrden = (filas) => filas.toSorted((a, b) => a.orden - b.orden);
 
 // Todas las versiones, cada una entera
 export const leerPautas = async (pacienteId) =>
-  comprobar(await supabase.from('pautas').select(CAMPOS).eq('paciente_id', pacienteId))
+  (await leerEntero(() => supabase.from('pautas').select(CAMPOS).eq('paciente_id', pacienteId).order('vigente_desde')))
     .map((p) => ({ ...p, tomas: porOrden(p.tomas), consejos: porOrden(p.consejos) }));
 
 export const guardarPauta = async (pacienteId, desde, pauta) =>

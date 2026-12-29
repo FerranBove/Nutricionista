@@ -605,5 +605,35 @@
   "afectados": {
     "texto": "Aquests pacients tenen publicat un menú amb alguna cosa que no poden menjar o que no s'ha pogut comprovar:",
     "sin_comprobar": "S'ha desat, però no s'ha pogut comprovar si afecta algun menú publicat."
+  },
+  "exportar": {
+    "titulo": "Exporta les dades",
+    "texto": "Un fitxer JSON amb les dades d'aquest pacient. Conté dades de salut: guarda'l en un lloc segur.",
+    "privadas": "Inclou-hi les meves notes privades",
+    "accion": "Descarrega el fitxer",
+    "preparando": "S'està preparant…",
+    "hecho": "Fitxer descarregat",
+    "sin_guardar": "Desa primer els canvis de la fitxa: el fitxer porta el que està desat."
+  },
+  "notas": {
+    "titulo": "Notes per a la consulta",
+    "ayuda": "Apunta aquí el que vulguis preguntar a la propera visita. El teu nutricionista ho veurà.",
+    "nueva": "Nota nova",
+    "anadir": "Afegeix la nota",
+    "guardada": "Nota afegida.",
+    "ninguna": "Encara no hi ha cap nota.",
+    "ya_tratada": "Ja comentada",
+    "borrar": "Esborra",
+    "borrar_una": "Esborra la nota: {texto}",
+    "borrar_titulo": "Vols esborrar la nota?",
+    "borrar_texto": "No es pot desfer. El teu nutricionista tampoc la veurà.",
+    "del_paciente": "Notes del pacient",
+    "nada_pendiente": "No hi ha notes pendents.",
+    "tratadas": "1 nota ja comentada | {n} notes ja comentades",
+    "tratar": "Marca com a comentada",
+    "pendiente": "Torna a pendent",
+    "marcada": "Nota comentada.",
+    "vuelta_pendiente": "Nota pendent.",
+    "borrada": "Nota esborrada."
   }
 }

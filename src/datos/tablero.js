@@ -2,13 +2,14 @@ import { supabase } from '../supabase.js';
 import { huecosGuardados } from '../dominio/tablero.js';
 import { sumarDias } from '../dominio/fechas.js';
 import { comprobar } from './errores.js';
+import { leerEntero } from './paginas.js';
 
 const COMIDA = `fecha, momento, proteina_id, alimento_proteina_id, cantidad_proteina, unidad_proteina,
   alimento_hidrato_id, cantidad_hidrato, estado_hidrato, verdura_g, raciones_verdura, plato_id, nota`;
 
-export const leerComidas = async (pacienteId, desde, hasta) =>
-  comprobar(await supabase.from('comidas').select(COMIDA)
-    .eq('paciente_id', pacienteId).gte('fecha', desde).lte('fecha', hasta));
+export const leerComidas = (pacienteId, desde, hasta) =>
+  leerEntero(() => supabase.from('comidas').select(COMIDA)
+    .eq('paciente_id', pacienteId).gte('fecha', desde).lte('fecha', hasta).order('fecha').order('momento'));
 
 // { version, huecos }. Versión 0 y huecos null: la semana aún no se ha iniciado.
 export async function leerTablero(pacienteId, lunes) {

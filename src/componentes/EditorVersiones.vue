@@ -111,6 +111,6 @@ async function quitarFutura() {
 </template>
 
 <style scoped>
-.editor { display: grid; gap: 16px; max-width: 46rem; }
+.editor { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 46rem; }
 .aviso { padding: 12px; border-left: 4px solid var(--berenjena); background: var(--superficie); }
 </style>

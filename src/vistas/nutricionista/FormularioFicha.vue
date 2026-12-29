@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router';
 import AvisoError from '../../componentes/AvisoError.vue';
 import AvisoAfectados from '../../componentes/AvisoAfectados.vue';
 import BarraGuardar from '../../componentes/BarraGuardar.vue';
+import ExportarPaciente from '../../componentes/ExportarPaciente.vue';
 import DialogoConfirmar from '../../componentes/DialogoConfirmar.vue';
 import DialogoSinGuardar from '../../componentes/DialogoSinGuardar.vue';
 import SelectorAlimentos from '../../componentes/SelectorAlimentos.vue';
@@ -134,6 +135,7 @@ async function borrar() {
     <AvisoAfectados v-if="fila" ref="afectados" />
   </form>
 
+  <ExportarPaciente v-if="fila" :fila="fila" :sucio="sucio" />
   <section v-if="fila" class="gestion" aria-labelledby="titulo-gestion">
     <h2 id="titulo-gestion">{{ t('ficha.gestion') }}</h2>
     <p class="secundario">{{ t('ficha.archivar_ayuda') }}</p>

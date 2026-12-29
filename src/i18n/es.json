@@ -605,5 +605,35 @@
   "afectados": {
     "texto": "Estos pacientes tienen publicado un menú con algo que no pueden comer o que no se ha podido comprobar:",
     "sin_comprobar": "Se ha guardado, pero no se ha podido comprobar si afecta a algún menú publicado."
+  },
+  "exportar": {
+    "titulo": "Exportar los datos",
+    "texto": "Un archivo JSON con los datos de este paciente. Contiene datos de salud: guárdalo en un lugar seguro.",
+    "privadas": "Incluir mis notas privadas",
+    "accion": "Descargar el archivo",
+    "preparando": "Preparando…",
+    "hecho": "Archivo descargado",
+    "sin_guardar": "Guarda antes los cambios de la ficha: el archivo lleva lo que está guardado."
+  },
+  "notas": {
+    "titulo": "Notas para la consulta",
+    "ayuda": "Apunta aquí lo que quieras preguntar en la próxima visita. Tu nutricionista lo verá.",
+    "nueva": "Nota nueva",
+    "anadir": "Añadir la nota",
+    "guardada": "Nota añadida.",
+    "ninguna": "Todavía no hay ninguna nota.",
+    "ya_tratada": "Ya comentada",
+    "borrar": "Borrar",
+    "borrar_una": "Borrar la nota: {texto}",
+    "borrar_titulo": "¿Quieres borrar la nota?",
+    "borrar_texto": "No se puede deshacer. Tu nutricionista tampoco la verá.",
+    "del_paciente": "Notas del paciente",
+    "nada_pendiente": "No hay notas pendientes.",
+    "tratadas": "1 nota ya comentada | {n} notas ya comentadas",
+    "tratar": "Marcar como comentada",
+    "pendiente": "Volver a pendiente",
+    "marcada": "Nota comentada.",
+    "vuelta_pendiente": "Nota pendiente.",
+    "borrada": "Nota borrada."
   }
 }

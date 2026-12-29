@@ -229,7 +229,7 @@ Los cambios que tocan varias tablas o filas (iniciar semana, registrar comida y 
 | Menús | Leer los suyos `publicado` o `archivado` | Leer y escribir |
 | Platos | Leer los que estén en sus menús visibles | Leer y escribir los suyos |
 | Registros, comidas y tablero | Leer y escribir lo suyo | Solo leer |
-| Notas de consulta | Leer y escribir lo suyo | Leer y marcar como tratada |
+| Notas de consulta | Leer, añadir y borrar lo suyo | Leer y marcar como tratada |
 | Notas privadas e invitaciones | Sin acceso | Leer y escribir |
 | Diccionarios comunes | Leer | Leer; escribir solo alimentos propios |
 

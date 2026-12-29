@@ -1,6 +1,6 @@
 # Progreso de las fases 2 a 7
 
-Si se corta la sesión, continuar por la primera fase sin marcar como publicada.
+Fases 2 a 7 publicadas. Queda lo que debe probar el usuario: ver «Qué probar» de cada fase y el repaso en móviles de la fase 7.
 
 | Fase | Estado |
 |---|---|
@@ -9,7 +9,7 @@ Si se corta la sesión, continuar por la primera fase sin marcar como publicada.
 | 4. Pauta y tablero | publicada (29/12/2026) |
 | 5. Medidas | publicada (29/12/2026) |
 | 6. Platos y menús | publicada (29/12/2026) |
-| 7. Cierre | |
+| 7. Cierre | publicada (29/12/2026); falta el repaso en móviles reales |
 
 ## Fase 2. Objetivos y registro diario
 
@@ -154,3 +154,41 @@ Si se corta la sesión, continuar por la primera fase sin marcar como publicada.
 - Nutricionista: crear un alimento con un alérgeno y dos o tres platos; en una ficha con pauta, Menús, generar, bloquear un hueco, volver a generar, guardar y publicar.
 - Añadir a esa ficha una alergia que choque con un plato publicado: debe salir el nombre del paciente.
 - Paciente: Menú, Avui (con el aviso de la alergia) y Setmana, que empieza con las proteínas del menú.
+
+## Fase 7. Cierre
+
+**Plan**
+- Migración: `notas_consulta`. En un push anterior al de las pantallas.
+- Paciente: Notas para la consulta, desde Hoy y Evolución. Nutricionista: las ve y las marca como comentadas en el Resumen, que es la hoja para la visita.
+- Nutricionista: exportar los datos de un paciente en JSON, desde Datos.
+- Lecturas largas por páginas, para que el historial y la exportación no se corten en 1000 filas.
+- Accesibilidad: teclado, foco, nombres accesibles, contraste y texto al 200 % en todas las pantallas. El repaso en Android e iPhone reales queda para el usuario.
+
+**Decisiones**
+- Las notas no se editan: el paciente las añade y las borra, y el nutricionista solo cambia la marca. Así nadie altera lo que ha escrito el otro.
+- La exportación la hace el nutricionista. Sus notas privadas quedan fuera salvo que marque la casilla.
+- No se exporta con cambios de la ficha sin guardar: el archivo lleva lo guardado.
+- El archivo no lleva las invitaciones, el nombre y el idioma de la cuenta, el número de versión del tablero ni las fechas internas de creación, salvo la de las notas. Sí dice si incluye las notas privadas.
+
+**Hecho:** todo lo del plan salvo el repaso en móviles reales. 268 tests, recorridos en navegador de las fases 2 a 7 y un repaso automático de accesibilidad (axe) de 23 pantallas a 360 px.
+
+**Accesibilidad, corregido:** con el tabulador, el foco quedaba debajo de la barra inferior; Pauta, Medidas y Evolución se salían de la pantalla con el texto al 200 %; faltaba el título principal en los paneles de plato y alimento. axe no encuentra fallos de contraste, nombres ni etiquetas. Sus únicos avisos son controles que la barra inferior tapa en parte hasta que se desplaza la página.
+
+**Revisión independiente:** ningún fallo grave ni fuga de datos; 3 medios y 11 menores. Corregidos los medios (la exportación se cortaba en 1000 filas en algunas lecturas, y el foco y el nombre de los botones al marcar notas) y los menores, salvo el que sigue.
+
+**Pendiente**
+- Con muchas notas sin comentar, el cumplimiento queda muy abajo en el Resumen del móvil. Se deja así: las notas van primero a propósito.
+- Repaso en un Android y un iPhone reales.
+- Antes de usar datos de personas reales: el apartado 8 de `PLAN.md`. Supabase gratuito no hace copias de seguridad automáticas.
+
+**Qué probar**
+- Paciente: Notes per a la consulta, desde Avui o Evolució. Añadir dos y borrar una.
+- Nutricionista: Resum, marcar la nota como comentada. Dades, descargar el archivo con y sin notas privadas.
+- En un Android y un iPhone:
+  1. Instalar la app, abrirla desde el icono y comprobar que la sesión sigue iniciada al cerrarla y volver a abrirla.
+  2. Avui: los botones + y −, y el teclado numérico en Cardio. La barra inferior no debe tapar nada ni chocar con la franja del iPhone.
+  3. Setmana: mover una tarjeta tocando.
+  4. Evolució: las gráficas, y tocar un punto.
+  5. Sin conexión: apuntar algo, ver el aviso y reintentar al volver.
+  6. El enlace de invitación, abierto desde WhatsApp o el correo.
+  7. Con el texto del sistema al máximo, recorrer las cuatro secciones.

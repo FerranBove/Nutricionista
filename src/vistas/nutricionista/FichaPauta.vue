@@ -178,9 +178,9 @@ const TOMA_VACIA = { grupo_ca: '', grupo_es: '', texto_ca: '', texto_es: '' };
 </template>
 
 <style scoped>
-section { display: grid; gap: 8px; justify-items: stretch; padding-top: 16px; border-top: 1px solid var(--linea); }
+section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; justify-items: stretch; padding-top: 16px; border-top: 1px solid var(--linea); }
 section > .boton { justify-self: start; }
-input[type='number'] { width: 5.5rem; text-align: right; }
+input[type='number'] { width: 5.5rem; max-width: 100%; text-align: right; }
 .racion { display: flex; align-items: center; gap: 8px; }
 .racion .nombre { flex: 1; min-width: 0; }
 .muestra { flex: none; width: 12px; height: 12px; border-radius: 3px; }

@@ -1,22 +1,13 @@
 import { supabase } from '../supabase.js';
 import { comprobar } from './errores.js';
+import { leerEntero } from './paginas.js';
 
 const CLAVE = 'paciente_id,fecha,tipo_id';
 
-const PAGINA = 1000; // lo máximo que devuelve Supabase de una vez
-
 // { [fecha]: { [tipo]: valor } }
 export async function leerRegistros(pacienteId, desde, hasta) {
-  const filas = [];
-  for (let leidas = PAGINA; leidas === PAGINA;) {
-    const pagina = comprobar(
-      await supabase.from('registros_diarios').select('fecha, tipo_id, valor')
-        .eq('paciente_id', pacienteId).gte('fecha', desde).lte('fecha', hasta)
-        .order('fecha').order('tipo_id').range(filas.length, filas.length + PAGINA - 1)
-    );
-    filas.push(...pagina);
-    leidas = pagina.length;
-  }
+  const filas = await leerEntero(() => supabase.from('registros_diarios').select('fecha, tipo_id, valor')
+    .eq('paciente_id', pacienteId).gte('fecha', desde).lte('fecha', hasta).order('fecha').order('tipo_id'));
   const porFecha = {};
   for (const f of filas) (porFecha[f.fecha] ??= {})[f.tipo_id] = f.valor;
   return porFecha;

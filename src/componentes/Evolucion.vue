@@ -23,37 +23,42 @@ const conValor = (f) => MEDIDAS.filter((m) => f.valores[m.id].valor !== null);
     <div v-if="graficas.length" class="graficas">
       <GraficaMedida v-for="g in graficas" :key="g.id" :puntos="g.puntos" :unidad="g.unidad" :nombre="t(`medida.${g.id}`)" />
     </div>
-    <table>
-      <caption class="solo-lector">{{ t('medidas.tabla') }}</caption>
-      <thead>
-        <tr>
-          <th scope="col">{{ t('medidas.medida') }}</th>
-          <th scope="col">{{ t('medidas.valor') }}</th>
-          <th scope="col">{{ t('medidas.anterior') }}</th>
-          <th scope="col">{{ t('medidas.primera') }}</th>
-        </tr>
-      </thead>
-      <tbody v-for="f in filas" :key="f.id">
-        <tr class="dia">
-          <th colspan="4" scope="rowgroup">{{ fechaMedia(f.fecha, true) }}</th>
-        </tr>
-        <tr v-for="m in conValor(f)" :key="m.id">
-          <th scope="row">{{ t(`medida.${m.id}`) }}</th>
-          <td class="valor">{{ conUnidad(f.valores[m.id].valor, m.unidad) }}</td>
-          <td>{{ diferencia(f.valores[m.id].anterior) }}</td>
-          <td>{{ diferencia(f.valores[m.id].primero) }}</td>
-        </tr>
-        <tr v-if="$slots.acciones">
-          <td colspan="4" class="acciones"><slot name="acciones" :id="f.id" :fecha="delDia(f.fecha, true)" /></td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="tabla" tabindex="0" role="region" :aria-label="t('medidas.tabla')">
+      <table>
+        <caption class="solo-lector">{{ t('medidas.tabla') }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ t('medidas.medida') }}</th>
+            <th scope="col">{{ t('medidas.valor') }}</th>
+            <th scope="col">{{ t('medidas.anterior') }}</th>
+            <th scope="col">{{ t('medidas.primera') }}</th>
+          </tr>
+        </thead>
+        <tbody v-for="f in filas" :key="f.id">
+          <tr class="dia">
+            <th colspan="4" scope="rowgroup">{{ fechaMedia(f.fecha, true) }}</th>
+          </tr>
+          <tr v-for="m in conValor(f)" :key="m.id">
+            <th scope="row">{{ t(`medida.${m.id}`) }}</th>
+            <td class="valor">{{ conUnidad(f.valores[m.id].valor, m.unidad) }}</td>
+            <td>{{ diferencia(f.valores[m.id].anterior) }}</td>
+            <td>{{ diferencia(f.valores[m.id].primero) }}</td>
+          </tr>
+          <tr v-if="$slots.acciones">
+            <td colspan="4" class="acciones"><slot name="acciones" :id="f.id" :fecha="delDia(f.fecha, true)" /></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.evolucion { display: grid; gap: 24px; max-width: 46rem; }
+.evolucion { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; max-width: 46rem; }
 .graficas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 24px; }
+/* Con el texto muy ampliado, la tabla se desplaza dentro de su sitio */
+.tabla { position: relative; overflow-x: auto; }
+.tabla:focus-visible { outline-offset: -3px; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { padding: 8px 0 8px 8px; text-align: right; vertical-align: baseline; }
 th:first-child { padding-left: 0; font-weight: 400; text-align: left; line-height: 1.3; }

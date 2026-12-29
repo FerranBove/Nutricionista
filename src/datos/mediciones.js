@@ -1,10 +1,11 @@
 import { supabase } from '../supabase.js';
 import { comprobar, comprobarUna } from './errores.js';
+import { leerEntero } from './paginas.js';
 
 const CAMPOS = 'id, fecha, peso_kg, cintura_max_cm, cintura_min_cm, cadera_cm';
 
-export const leerMediciones = async (pacienteId) =>
-  comprobar(await supabase.from('mediciones').select(CAMPOS).eq('paciente_id', pacienteId).order('fecha'));
+export const leerMediciones = (pacienteId) =>
+  leerEntero(() => supabase.from('mediciones').select(CAMPOS).eq('paciente_id', pacienteId).order('fecha'));
 
 export async function guardarMedicion(pacienteId, id, datos) {
   const tabla = supabase.from('mediciones');
