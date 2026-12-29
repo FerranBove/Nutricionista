@@ -222,3 +222,10 @@ Fases 2 a 7 publicadas. Queda lo que debe probar el usuario: ver «Qué probar»
 - Menús de un paciente: rellenar uno nuevo automáticamente, y editar uno publicado.
 - Si sale el aviso de cantidades que faltan, añadirlas en Pauta y mirar el menú como paciente.
 - Paciente: Menú (día de hoy en otro color, cantidades y Menús anteriors) y Avui (cantidades debajo de cada comida).
+
+**El paciente no veía las cantidades: causa.** No tenía ninguna pauta guardada. La pestaña Pauta sale rellena con la plantilla y parecía ya guardada.
+- Pauta y Objetivos dicen «Todavía no se ha guardado: el paciente no ve nada de esto» hasta que se guardan, y avisan si lo guardado empieza la semana que viene.
+- En Menús se avisa si un menú publicado no tiene pauta, con enlace para guardarla.
+- El paciente ve arriba de Menú el botón «Ver la tabla de cantidades» y una tabla por alimento con comida y cena, que ahora incluye verdura y aceite. Si la pauta empieza más adelante, se le dice y la puede mirar ya.
+- Con el texto al 200 % la tabla se desplaza dentro de su recuadro, sin mover la página.
+- Comprobado con 277 tests y los recorridos de las pantallas. Sin revisión independiente.

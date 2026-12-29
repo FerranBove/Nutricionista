@@ -83,7 +83,8 @@ async function quitarFutura() {
     <p v-else class="secundario">{{ t('comun.cargando') }}</p>
   </div>
   <form v-else class="editor" @submit.prevent="alGuardar" @input="guardado = false">
-    <p v-if="!versiones.length" class="aviso">{{ avisoPlantilla }}</p>
+    <p v-if="!versiones.length" class="aviso falta"><strong>{{ t('versiones.sin_guardar') }}</strong> {{ avisoPlantilla }}</p>
+    <p v-else-if="!pautaVigente(versiones, esteLunes)" class="aviso falta">{{ t('versiones.empieza', { fecha: fechaMedia(fechas.at(-1), true) }) }}</p>
     <fieldset>
       <legend>{{ t('versiones.desde') }}</legend>
       <label class="marca"><input v-model="opcion" type="radio" value="esta">
@@ -95,7 +96,7 @@ async function quitarFutura() {
 
     <slot />
 
-    <BarraGuardar :error="envio.error.value" :enviando="envio.enviando.value" :sucio="sucio" :guardado="guardado">
+    <BarraGuardar :error="envio.error.value" :enviando="envio.enviando.value" :sucio="sucio || !versiones.length" :guardado="guardado">
       <button type="button" class="boton" @click="rellenar(null)">{{ t('versiones.usar_plantilla') }}</button>
       <button v-if="hayFutura" type="button" class="boton" :disabled="envio.enviando.value" @click="quitarFutura">
         {{ t('versiones.quitar', { fecha: delDia(siguiente) }) }}
@@ -113,4 +114,5 @@ async function quitarFutura() {
 <style scoped>
 .editor { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 46rem; }
 .aviso { padding: 12px; border-left: 4px solid var(--berenjena); background: var(--superficie); }
+.falta { border-color: var(--limite); }
 </style>

@@ -34,6 +34,10 @@ export function useFormato() {
       const texto = conUnidad(c.cantidad, c.unidad);
       return c.cantidad_cocido ? t('cantidad.con_cocido', { crudo: texto, cocido: conUnidad(c.cantidad_cocido, c.unidad) }) : texto;
     },
+    // Lo mismo, dentro de una comida
+    rango(min, max) {
+      return min && max ? t('cantidad.rango', { min: numero(min), max: numero(max) }) : this.intervalo(min, max);
+    },
     intervalo(min, max) {
       if (min && max) return t('cantidad.entre', { min: numero(min), max: numero(max) });
       if (min || max) return t(min ? 'cantidad.minimo' : 'cantidad.maximo', { n: numero(min || max) });

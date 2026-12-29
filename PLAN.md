@@ -158,7 +158,7 @@ Barra inferior: **Hoy · Semana · Menú · Evolución**. Perfil e idioma, arrib
    - Resumen por proteína: comidas, previstas y pendientes.
    - Mover: tocar tarjeta y tocar destino. Arrastrar solo como añadido en ordenador.
 3. **Historial** (desde Hoy y Semana): vista de día, semana y mes. La semana es una tabla de 9 tipos por 7 días, como la hoja original; el mes muestra el cumplimiento por semanas.
-4. **Menú**: menú publicado con cantidades, desayuno y merienda, consejos, tabla crudo/cocido y guía de alimentos por categoría. Desde aquí se abren los menús anteriores. El día de hoy va entero en otro color. Las cantidades salen también en Hoy, debajo de cada comida; las que falten en la pauta se avisan al nutricionista en Menús.
+4. **Menú**: menú publicado con cantidades, desayuno y merienda, consejos, tabla de cantidades por alimento, para comida y cena, en crudo y cocido, con un botón arriba para ir a ella y guía de alimentos por categoría. Desde aquí se abren los menús anteriores. El día de hoy va entero en otro color. Las cantidades salen también en Hoy, debajo de cada comida; las que falten en la pauta se avisan al nutricionista en Menús.
 5. **Evolución**: peso, cintura máxima, cintura mínima y cadera, en gráfica y en tabla, con la diferencia respecto a la medición anterior y a la primera.
 6. **Notas para la consulta**: lista sencilla para no olvidar preguntas.
 

@@ -226,7 +226,7 @@ async function cerrar() {
       </div>
     </fieldset>
 
-    <AvisoCantidades :huecos="f.huecos" :pauta="pauta" :paciente-id="fila.id" />
+    <AvisoCantidades v-if="pauta" :huecos="f.huecos" :pauta="pauta" :paciente-id="fila.id" />
     <p v-if="problemas.length" class="problema">{{ t(corrige ? 'menus.hay_problemas_corregir' : 'menus.hay_problemas') }}</p>
     <BarraGuardar :error="envio.error.value" :enviando="envio.enviando.value" :sucio="sucio" :guardado="guardado"
       :texto="corrige ? 'menus.corregir' : 'menus.guardar'" :bloqueado="corrige && problemas.length > 0">

@@ -383,10 +383,12 @@
     "guardadas": "Versiones guardadas: {fechas}",
     "quitar_titulo": "¿Quieres quitar los cambios {fecha}?",
     "quitar_texto": "Seguirá valiendo lo que hay ahora. Lo que no hayas guardado se perderá.",
-    "quitar_accion": "Quitarlos"
+    "quitar_accion": "Quitarlos",
+    "sin_guardar": "Todavía no se ha guardado: el paciente no ve nada de esto.",
+    "empieza": "Esta semana todavía no tiene: lo que has guardado empieza el {fecha}. Si tiene que valer ya, elige «Esta semana» y guarda."
   },
   "pauta": {
-    "plantilla_aviso": "Aún no tiene pauta. Esta es la plantilla: cambia lo necesario y guárdala.",
+    "plantilla_aviso": "Esta es la plantilla: cambia lo necesario y pulsa «Guardar».",
     "proteinas": "Raciones de proteína a la semana",
     "proteinas_ayuda": "Son 14 comidas: comida y cena de siete días.",
     "suma": "Suman {n} de {v}.",
@@ -433,7 +435,7 @@
     "merienda": "Merienda"
   },
   "menu": {
-    "sin_pauta": "Aún no tienes pauta. Mientras tanto, puedes apuntar qué comes.",
+    "sin_pauta": "Tu nutricionista todavía no ha guardado la pauta para esta semana. Cuando lo haga, en Menú verás cuánto te toca de cada alimento. Mientras tanto, puedes apuntar qué comes.",
     "en_crudo": "Pesado en crudo, si no se dice otra cosa.",
     "alimento": "Alimento",
     "guia": "Guía de alimentos",
@@ -449,7 +451,10 @@
     "del_al": "{desde} – {hasta}",
     "desde": "A partir {desde}",
     "retirado": "Retirado por tu nutricionista",
-    "no_existe": "No se ha encontrado este menú."
+    "no_existe": "No se ha encontrado este menú.",
+    "pauta_futura": "Ya tienes una a partir {fecha}: elige esa fecha en «Semana» para verla.",
+    "cantidades": "Cantidades por comida",
+    "ver_cantidades": "Ver la tabla de cantidades"
   },
   "detalle": {
     "titulo": "Detalle de la comida",
@@ -621,7 +626,9 @@
     "corregido": "Menú corregido.",
     "hay_problemas_corregir": "No se puede guardar: hay platos que no puede comer.",
     "faltan_cantidades": "El paciente verá «sin definir» porque la pauta no dice cuánto toca de: {lista}.",
-    "ir_a_pauta": "Añadirlas en Pauta"
+    "ir_a_pauta": "Añadirlas en Pauta",
+    "falta_pauta": "Este paciente no tiene ninguna pauta guardada para este menú: no verá ninguna cantidad.",
+    "crear_pauta": "Ir a Pauta y guardarla"
   },
   "afectados": {
     "texto": "Estos pacientes tienen publicado un menú con algo que no pueden comer o que no se ha podido comprobar:",

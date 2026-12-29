@@ -14,7 +14,8 @@ import { PROTEINAS, filasDeCantidades } from '../../dominio/pauta.js';
 import { MOMENTOS } from '../../dominio/tablero.js';
 
 const { t } = useI18n();
-const { nombreDe, nombreProteina, cantidad, enIdioma, intervalo, delDia } = useFormato();
+const formato = useFormato();
+const { nombreDe, nombreProteina, cantidad, enIdioma, delDia } = formato;
 const { alimentos, categorias, nombreAlimento } = useDetalle();
 const datos = useTablero();
 const { errorLectura } = datos;
@@ -22,9 +23,13 @@ const { errorLectura } = datos;
 const esteLunes = computed(() => lunesDe(hoy.value));
 const leer = () => datos.leerSemana(esteLunes.value);
 watch(esteLunes, leer, { immediate: true });
-// Se puede mirar ya el menú publicado para más adelante
-const futuros = computed(() => datos.menus.value.filter((m) => m.estado === 'publicado' && m.vigente_desde > esteLunes.value)
-  .map((m) => m.vigente_desde).sort());
+// Se puede mirar ya lo que hay para más adelante: menús y pautas
+const futuros = computed(() => {
+  const menus = datos.menus.value.filter((m) => m.estado === 'publicado');
+  const fechas = [...menus, ...(datos.pautas.value ?? [])].map((x) => x.vigente_desde).filter((d) => d > esteLunes.value);
+  return [...new Set(fechas)].sort();
+});
+const pautaFutura = computed(() => (datos.pautas.value ?? []).map((p) => p.vigente_desde).filter((d) => d > lunes.value).sort()[0]);
 const elegido = ref(null);
 const lunes = computed(() => (futuros.value.includes(elegido.value) ? elegido.value : esteLunes.value));
 const publicado = computed(() => menuVigente(datos.menus.value, lunes.value));
@@ -40,11 +45,18 @@ const vigente = computed(() => datos.pauta(lunes.value));
 const filas = computed(() =>
   filasDeCantidades(vigente.value.cantidades).map((f) => ({
     clave: `${f.categoria_id} ${f.alimento_id}`,
+    color: f.categoria_id,
     nombre: f.categoria_id ? nombreProteina(f.categoria_id) : nombreAlimento(f.alimento_id),
     ...Object.fromEntries(MOMENTOS.map((m) => [m, f[m].cantidad === null ? null
       : { cantidad: f[m].cantidad, cantidad_cocido: f[m].cocido, unidad: f.unidad }]))
   }))
 );
+const porComida = (cosa) => formato.rango(vigente.value[`${cosa}_min_g`], vigente.value[`${cosa}_max_g`]);
+const tituloCantidades = ref(null);
+function irACantidades() {
+  tituloCantidades.value.scrollIntoView();
+  tituloCantidades.value.focus({ preventScroll: true });
+}
 const TOMAS = ['desayuno', 'merienda'];
 const deToma = (toma) => vigente.value.tomas.filter((x) => x.toma === toma);
 const guia = computed(() =>
@@ -62,6 +74,11 @@ const guia = computed(() =>
     <button v-if="errorLectura" type="button" class="boton" @click="leer">{{ t('comun.reintentar') }}</button>
     <p v-else-if="!listo" class="secundario">{{ t('comun.cargando') }}</p>
     <template v-else>
+      <button v-if="vigente" type="button" class="boton ir" @click="irACantidades">{{ t('menu.ver_cantidades') }}</button>
+      <div v-else class="aviso">
+        <p>{{ t('menu.sin_pauta') }}</p>
+        <p v-if="pautaFutura">{{ t('menu.pauta_futura', { fecha: delDia(pautaFutura) }) }}</p>
+      </div>
       <label v-if="futuros.length" class="campo semanas"><span>{{ t('menu.semana') }}</span>
         <select v-model="elegido">
           <option :value="null">{{ t('menu.esta_semana') }}</option>
@@ -75,12 +92,12 @@ const guia = computed(() =>
           :aviso="t('menu.aviso_alergia')" />
         <RouterLink class="enlace anteriores" :to="{ name: 'menus_anteriores' }">{{ t('menu.anteriores') }}</RouterLink>
       </section>
-      <p v-if="!vigente">{{ t('menu.sin_pauta') }}</p>
     </template>
     <template v-if="listo && vigente">
       <section>
-        <h2 id="titulo-cantidades">{{ t('pauta.cantidades') }}</h2>
+        <h2 id="titulo-cantidades" ref="tituloCantidades" tabindex="-1">{{ t('menu.cantidades') }}</h2>
         <p class="secundario">{{ t('menu.en_crudo') }}</p>
+        <div class="tabla" role="region" tabindex="0" aria-labelledby="titulo-cantidades">
         <table aria-labelledby="titulo-cantidades">
           <thead>
             <tr>
@@ -90,16 +107,16 @@ const guia = computed(() =>
           </thead>
           <tbody>
             <tr v-for="f in filas" :key="f.clave">
-              <th scope="row">{{ f.nombre }}</th>
+              <th scope="row"><span v-if="f.color" class="muestra" :style="{ background: `var(--p-${f.color})` }" />{{ f.nombre }}</th>
               <td v-for="m in MOMENTOS" :key="m" :class="{ secundario: !f[m] }">{{ cantidad(f[m]) }}</td>
+            </tr>
+            <tr v-for="cosa in ['verdura', 'aceite']" :key="cosa">
+              <th scope="row">{{ t(`pauta.${cosa}`) }}</th>
+              <td v-for="m in MOMENTOS" :key="m">{{ porComida(cosa) }}</td>
             </tr>
           </tbody>
         </table>
-        <ul class="puntos">
-          <li v-for="cosa in ['verdura', 'aceite']" :key="cosa">
-            {{ t(`pauta.${cosa}`) }}: {{ intervalo(vigente[`${cosa}_min_g`], vigente[`${cosa}_max_g`]) }}
-          </li>
-        </ul>
+        </div>
       </section>
 
       <template v-for="toma in TOMAS" :key="toma">
@@ -135,14 +152,19 @@ const guia = computed(() =>
 </template>
 
 <style scoped>
-.menu { display: grid; gap: 24px; max-width: 46rem; }
+.menu { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; max-width: 46rem; }
 .semanas { max-width: 20rem; }
+.ir { justify-self: start; }
+.aviso { padding: 12px; border-left: 4px solid var(--berenjena); background: var(--superficie); }
+th .muestra { display: inline-block; margin-right: 8px; }
 .anteriores { display: inline-flex; align-items: center; min-height: var(--tactil); }
+/* Con el texto muy ampliado se desplaza la tabla, no la página */
+.tabla { overflow-x: auto; }
 table { width: 100%; margin-top: 8px; border-collapse: collapse; }
 th, td { padding: 10px 0 10px 8px; border-bottom: 1px solid var(--linea); text-align: right; vertical-align: top; font-variant-numeric: tabular-nums; }
 th:first-child { width: 34%; padding-left: 0; text-align: left; }
 thead th { font-size: 0.875rem; font-weight: 400; color: var(--tinta-suave); }
-tbody th { line-height: 1.3; }
+tbody th { line-height: 1.3; hyphens: auto; }
 .puntos { margin-top: 12px; padding-left: 20px; list-style: disc; }
 .puntos li { margin-top: 8px; }
 dl, dd { margin: 0; }

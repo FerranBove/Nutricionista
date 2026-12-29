@@ -21,9 +21,9 @@ const faltan = computed(() => (pauta && platos.value ? cantidadesQueFaltan(hueco
 </script>
 
 <template>
-  <div v-if="faltan.length" class="faltan">
-    <p>{{ t('menus.faltan_cantidades', { lista: faltan.join(', ') }) }}</p>
-    <RouterLink class="enlace" :to="{ name: 'ficha_pauta', params: { id: pacienteId } }">{{ t('menus.ir_a_pauta') }}</RouterLink>
+  <div v-if="!pauta || faltan.length" class="faltan">
+    <p>{{ pauta ? t('menus.faltan_cantidades', { lista: faltan.join(', ') }) : t('menus.falta_pauta') }}</p>
+    <RouterLink class="enlace" :to="{ name: 'ficha_pauta', params: { id: pacienteId } }">{{ t(pauta ? 'menus.ir_a_pauta' : 'menus.crear_pauta') }}</RouterLink>
   </div>
 </template>
 

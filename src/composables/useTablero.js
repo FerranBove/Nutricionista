@@ -142,7 +142,7 @@ window.addEventListener('beforeunload', (e) => { if (pendientes.value) e.prevent
 export function useTablero() {
   return {
     tablero, leerSemana, errorLectura, errorGuardado, usado,
-    menus, platoPrevisto,
+    menus, pautas, platoPrevisto,
     // Si hay de dónde sacar qué toca: pauta o menú
     hayPlan: (lunes) => Boolean(pautaVigente(pautas.value ?? [], lunes) || menuVigente(menus.value, lunes)),
     pauta: (lunes) => pautaVigente(pautas.value ?? [], lunes),

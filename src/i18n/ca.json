@@ -383,10 +383,12 @@
     "guardadas": "Versions desades: {fechas}",
     "quitar_titulo": "Vols treure els canvis {fecha}?",
     "quitar_texto": "Seguirà valent el que hi ha ara. El que no hagis desat es perdrà.",
-    "quitar_accion": "Treu-los"
+    "quitar_accion": "Treu-los",
+    "sin_guardar": "Encara no s'ha desat: el pacient no veu res d'això.",
+    "empieza": "Aquesta setmana encara no en té: el que has desat comença el {fecha}. Si ha de valer ja, tria «Aquesta setmana» i desa."
   },
   "pauta": {
-    "plantilla_aviso": "Encara no té pauta. Aquesta és la plantilla: canvia el que calgui i desa-la.",
+    "plantilla_aviso": "Aquesta és la plantilla: canvia el que calgui i prem «Desa».",
     "proteinas": "Racions de proteïna a la setmana",
     "proteinas_ayuda": "Són 14 àpats: dinar i sopar de set dies.",
     "suma": "Sumen {n} de {v}.",
@@ -433,7 +435,7 @@
     "merienda": "Berenar"
   },
   "menu": {
-    "sin_pauta": "Encara no tens pauta. Mentrestant, pots apuntar què menges.",
+    "sin_pauta": "El teu nutricionista encara no ha desat la pauta per a aquesta setmana. Quan ho faci, a Menú veuràs quant et toca de cada aliment. Mentrestant, pots apuntar què menges.",
     "en_crudo": "Pesat en cru, si no es diu una altra cosa.",
     "alimento": "Aliment",
     "guia": "Guia d'aliments",
@@ -449,7 +451,10 @@
     "del_al": "{desde} – {hasta}",
     "desde": "Des {desde}",
     "retirado": "Retirat pel teu nutricionista",
-    "no_existe": "No s'ha trobat aquest menú."
+    "no_existe": "No s'ha trobat aquest menú.",
+    "pauta_futura": "Ja en tens una a partir {fecha}: tria aquesta data a «Setmana» per veure-la.",
+    "cantidades": "Quantitats per àpat",
+    "ver_cantidades": "Mostra la taula de quantitats"
   },
   "detalle": {
     "titulo": "Detall de l'àpat",
@@ -621,7 +626,9 @@
     "corregido": "Menú corregit.",
     "hay_problemas_corregir": "No es pot desar: hi ha plats que no pot menjar.",
     "faltan_cantidades": "El pacient veurà «sense definir» perquè la pauta no diu quant toca de: {lista}.",
-    "ir_a_pauta": "Afegeix-les a Pauta"
+    "ir_a_pauta": "Afegeix-les a Pauta",
+    "falta_pauta": "Aquest pacient no té cap pauta desada per a aquest menú: no veurà cap quantitat.",
+    "crear_pauta": "Ves a Pauta i desa-la"
   },
   "afectados": {
     "texto": "Aquests pacients tenen publicat un menú amb alguna cosa que no poden menjar o que no s'ha pogut comprovar:",
