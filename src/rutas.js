@@ -12,6 +12,7 @@ import VistaRegistro from './vistas/acceso/VistaRegistro.vue';
 import VistaSinInvitacion from './vistas/acceso/VistaSinInvitacion.vue';
 import FormularioFicha from './vistas/nutricionista/FormularioFicha.vue';
 import FichaAcceso from './vistas/nutricionista/FichaAcceso.vue';
+import FichaObjetivos from './vistas/nutricionista/FichaObjetivos.vue';
 import VistaPaciente from './vistas/nutricionista/VistaPaciente.vue';
 import VistaPacientes from './vistas/nutricionista/VistaPacientes.vue';
 import VistaHoy from './vistas/paciente/VistaHoy.vue';
@@ -38,7 +39,7 @@ export const rutas = createRouter({
     { path: '/sin-invitacion', name: 'sin_invitacion', component: VistaSinInvitacion, meta: { para: 'sin_ficha', titulo: 'sin_invitacion.titulo' } },
     { path: '/perfil', name: 'perfil', component: VistaPerfil, meta: { para: 'con_cuenta', titulo: 'nav.perfil' } },
 
-    { path: '/hoy', name: 'hoy', component: VistaHoy, meta: paciente('nav.hoy', true) },
+    { path: '/hoy', name: 'hoy', component: VistaHoy, meta: paciente('nav.hoy') },
     { path: '/semana', name: 'semana', component: VistaSemana, meta: paciente('nav.semana', true) },
     { path: '/menu', name: 'menu', component: VistaProximamente, props: { seccion: 'menu' }, meta: paciente('nav.menu') },
     { path: '/evolucion', name: 'evolucion', component: VistaProximamente, props: { seccion: 'evolucion' }, meta: paciente('nav.evolucion') },
@@ -51,6 +52,7 @@ export const rutas = createRouter({
           path: ':id', component: VistaPaciente, props: true,
           children: [
             { path: '', name: 'ficha', component: FormularioFicha },
+            { path: 'objetivos', name: 'ficha_objetivos', component: FichaObjetivos },
             { path: 'acceso', name: 'ficha_acceso', component: FichaAcceso }
           ]
         }

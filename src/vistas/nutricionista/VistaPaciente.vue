@@ -10,6 +10,11 @@ import { aTexto } from '../../dominio/fechas.js';
 import { edad, nombreCompleto } from '../../dominio/pacientes.js';
 
 const { id } = defineProps({ id: { type: String, required: true } });
+const PESTANAS = [
+  ['ficha', 'ficha.datos'],
+  ['ficha_objetivos', 'ficha.objetivos'],
+  ['ficha_acceso', 'ficha.acceso']
+];
 const { t } = useI18n();
 const lista = usePacientes();
 const { enviando, error, enviar } = useEnvio();
@@ -35,8 +40,7 @@ cargar();
     </p>
     <AvisoError :clave="error" />
     <nav :aria-label="t('ficha.pestanas')">
-      <RouterLink :to="{ name: 'ficha', params: { id } }">{{ t('ficha.datos') }}</RouterLink>
-      <RouterLink :to="{ name: 'ficha_acceso', params: { id } }">{{ t('ficha.acceso') }}</RouterLink>
+      <RouterLink v-for="[nombre, clave] in PESTANAS" :key="nombre" :to="{ name: nombre, params: { id } }">{{ t(clave) }}</RouterLink>
     </nav>
     <RouterView v-slot="{ Component }">
       <component :is="Component" :fila="fila" @cambio="refrescar" />
@@ -63,15 +67,17 @@ cargar();
   overflow-wrap: anywhere;
 }
 .alerta svg { flex: none; color: var(--limite); }
-nav { display: flex; gap: 8px; margin: 16px 0 24px; border-bottom: 1px solid var(--linea); }
+nav { display: flex; gap: 8px; overflow-x: auto; margin: 16px 0 24px; border-bottom: 1px solid var(--linea); }
 nav a {
   display: flex;
+  flex: none;
   align-items: center;
   min-height: var(--tactil);
   padding: 0 12px;
   color: var(--tinta-suave);
   text-decoration: none;
 }
+nav a:focus-visible { outline-offset: -3px; }
 nav a[aria-current='page'] { box-shadow: inset 0 -3px var(--berenjena); color: var(--berenjena); font-weight: 700; }
 @media (min-width: 900px) { .volver { display: none; } }
 </style>

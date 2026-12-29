@@ -9,7 +9,7 @@ const props = defineProps({
   tipo: { type: String, required: true },
   unidad: { type: String, required: true },
   progreso: { type: String, required: true },
-  estado: { type: String, required: true }
+  estado: { type: String, default: '' }
 });
 // null = sin apuntar
 const valor = defineModel({ type: Number, default: null });
@@ -38,6 +38,13 @@ function poner(nuevo) {
 // Con aria-disabled y no disabled, para no perder el foco al llegar a cero
 const restar = () => { if (valor.value) poner(valor.value - 1); };
 const sumar = () => poner((valor.value ?? 0) + 1);
+// En iPhone, tocar un botón no siempre quita el foco del campo: se guarda al
+// escribir y al salir solo se corrige lo que no valga.
+function alEscribir(e) {
+  const texto = e.target.value.trim();
+  if (texto === '') valor.value = null;
+  else if (/^\d+$/.test(texto) && Number(texto) <= MAX_MINUTOS) valor.value = Number(texto);
+}
 function escribirMinutos(e) {
   const texto = e.target.value.trim();
   let nuevo = valor.value;
@@ -45,7 +52,7 @@ function escribirMinutos(e) {
   else if (/^\d+$/.test(texto)) nuevo = Math.min(MAX_MINUTOS, Number(texto));
   // Si no era válido, el campo vuelve al valor guardado
   e.target.value = nuevo ?? '';
-  if (nuevo !== valor.value) poner(nuevo);
+  poner(nuevo);
 }
 </script>
 
@@ -71,7 +78,7 @@ function escribirMinutos(e) {
       <label class="minutos">
         <span class="solo-lector">{{ nombre }}, {{ t('contador.minutos') }}</span>
         <input type="text" inputmode="numeric" maxlength="4" autocomplete="off" pattern="[0-9]*"
-          :value="valor ?? ''" @change="escribirMinutos" @keydown.enter="$event.target.blur()">
+          :value="valor ?? ''" @input="alEscribir" @change="escribirMinutos" @keydown.enter="$event.target.blur()">
         <span aria-hidden="true">{{ t('contador.min') }}</span>
       </label>
     </div>

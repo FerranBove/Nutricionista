@@ -32,15 +32,19 @@ const POR_MENSAJE = {
   invitacion_no_valida: 'invitacion',
   paciente_no_invitable: 'no_invitable',
   paciente_no_encontrado: 'no_encontrado',
-  sin_cambios: 'no_encontrado'
+  sin_cambios: 'no_encontrado',
+  sin_guardar: 'sin_guardar',
+  semana_pasada: 'semana_pasada'
 };
+
+export const esDeRed = (e) =>
+  e?.name === 'AuthRetryableFetchError' ||
+  /failed to fetch|networkerror|load failed|fetch failed/i.test(e?.message ?? '');
 
 // Clave de i18n con una explicación comprensible
 export function claveError(e) {
   const mensaje = e?.message ?? '';
-  if (e?.name === 'AuthRetryableFetchError' || /failed to fetch|networkerror|load failed|fetch failed/i.test(mensaje)) {
-    return 'error.conexion';
-  }
+  if (esDeRed(e)) return 'error.conexion';
   if (e?.name === 'AuthSessionMissingError') return 'error.sesion';
   return `error.${POR_MENSAJE[mensaje] ?? POR_CODIGO[e?.code] ?? 'generico'}`;
 }

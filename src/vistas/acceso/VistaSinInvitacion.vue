@@ -15,6 +15,6 @@ const { enviando, error, enviar } = useEnvio();
     <p class="cuenta">{{ t('acceso.cuenta', { correo: usuario.email }) }}</p>
     <p>{{ t('sin_invitacion.texto') }}</p>
     <AvisoError :clave="error" />
-    <button type="button" class="boton" :disabled="enviando" @click="enviar(salir)">{{ t('perfil.salir') }}</button>
+    <button type="button" class="boton" :disabled="enviando" @click="enviar(() => salir())">{{ t('perfil.salir') }}</button>
   </div>
 </template>

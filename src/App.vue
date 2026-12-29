@@ -3,6 +3,7 @@ import { computed, watch, watchEffect } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import AvisoError from './componentes/AvisoError.vue';
+import AvisoGuardado from './componentes/AvisoGuardado.vue';
 import AvisoVersion from './componentes/AvisoVersion.vue';
 import BarraNavegacion from './componentes/BarraNavegacion.vue';
 import Icono from './componentes/Icono.vue';
@@ -45,6 +46,7 @@ watchEffect(() => {
       </div>
       <p v-else-if="!ruta.name" class="secundario">{{ t('comun.cargando') }}</p>
       <RouterView v-else />
+      <AvisoGuardado v-if="estado === 'paciente'" />
     </main>
     <BarraNavegacion v-if="secciones.length" :secciones="secciones" />
   </div>

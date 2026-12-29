@@ -7,7 +7,8 @@ import Icono from './Icono.vue';
 
 const props = defineProps({
   hoy: { type: String, required: true },
-  primera: { type: String, required: true }
+  // El mismo límite que en la base de datos
+  primera: { type: String, default: '2020-01-06' }
 });
 const dia = defineModel({ type: String, required: true });
 

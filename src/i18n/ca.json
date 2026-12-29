@@ -1,7 +1,24 @@
 {
-  "app": { "nombre": "NutricionistaApp", "muestra": "Dades de mostra", "idioma": "Idioma", "saltar": "Ves al contingut" },
-  "nav": { "etiqueta": "Principal", "hoy": "Avui", "semana": "Setmana", "menu": "Menú", "evolucion": "Evolució", "pacientes": "Pacients", "perfil": "Perfil" },
-  "version": { "texto": "Hi ha una versió nova.", "actualizar": "Actualitza", "despues": "Més tard" },
+  "app": {
+    "nombre": "NutricionistaApp",
+    "muestra": "Dades de mostra",
+    "idioma": "Idioma",
+    "saltar": "Ves al contingut"
+  },
+  "nav": {
+    "etiqueta": "Principal",
+    "hoy": "Avui",
+    "semana": "Setmana",
+    "menu": "Menú",
+    "evolucion": "Evolució",
+    "pacientes": "Pacients",
+    "perfil": "Perfil"
+  },
+  "version": {
+    "texto": "Hi ha una versió nova.",
+    "actualizar": "Actualitza",
+    "despues": "Més tard"
+  },
   "comun": {
     "cargando": "Carregant…",
     "enviando": "Un moment…",
@@ -30,7 +47,9 @@
     "sesion": "S'ha acabat la sessió. Torna a entrar.",
     "invitacion": "Aquesta invitació no és vàlida: pot haver caducat o haver-se fet servir. Demana'n una altra al teu nutricionista.",
     "no_invitable": "Aquest pacient ja té accés. Torna a obrir la fitxa.",
-    "no_encontrado": "No s'ha trobat. Pot ser que s'hagi esborrat."
+    "no_encontrado": "No s'ha trobat. Pot ser que s'hagi esborrat.",
+    "sin_guardar": "Hi ha canvis que encara no s'han desat. Comprova la connexió i torna-ho a provar.",
+    "semana_pasada": "No es poden canviar setmanes que ja han passat."
   },
   "acceso": {
     "entrar": "Entra",
@@ -136,8 +155,9 @@
     "borrar_titulo": "Vols esborrar {nombre}?",
     "borrar_texto": "S'esborraran la fitxa i totes les seves dades. No es pot desfer.",
     "salir_titulo": "Vols sortir sense desar?",
-    "salir_texto": "Es perdran els canvis que has fet a la fitxa.",
-    "salir": "Surt sense desar"
+    "salir_texto": "Es perdran els canvis que has fet.",
+    "salir": "Surt sense desar",
+    "objetivos": "Objectius"
   },
   "alimentos": {
     "buscar": "Escriu per buscar i afegir",
@@ -148,7 +168,10 @@
     "en_otra": "ja és a l'altra llista",
     "nada": "No és al diccionari."
   },
-  "momento": { "comida": "Dinar", "cena": "Sopar" },
+  "momento": {
+    "comida": "Dinar",
+    "cena": "Sopar"
+  },
   "proteina": {
     "huevo": "Ou",
     "carne_blanca": "Carn blanca",
@@ -201,7 +224,9 @@
     "contadores": "Què has fet",
     "resto_cero": "La resta, zero",
     "resto_hecho": "La resta s'ha apuntat a zero.",
-    "todo_apuntado": "Ho tens tot apuntat."
+    "todo_apuntado": "Ho tens tot apuntat.",
+    "guardando": "Desant…",
+    "sin_guardar": "L'última cosa que has apuntat encara no s'ha desat."
   },
   "contador": {
     "sumar": "Afegeix-ne un: {nombre}",
@@ -237,7 +262,9 @@
       "superado": "Has passat el màxim del dia ({n} de {v})"
     },
     "faltan_dias": "Falta 1 dia per apuntar | Falten {n} dies per apuntar",
-    "incompleto": "Dades incompletes"
+    "incompleto": "Dades incompletes",
+    "ninguno": "Sense objectiu",
+    "cero": "L'objectiu és no passar de zero"
   },
   "semana": {
     "titulo": "Setmana",
@@ -275,5 +302,27 @@
     "evolucion": "Aquí veuràs el pes i les mides de cada visita.",
     "estado": "Encara no està disponible.",
     "ir": "Ves a la setmana"
+  },
+  "objetivos": {
+    "plantilla_aviso": "Encara no té objectius. Aquesta és la plantilla: canvia el que calgui i desa-la.",
+    "desde": "Valen a partir de",
+    "esta_semana": "Aquesta setmana (dilluns {fecha})",
+    "semana_que_viene": "La setmana que ve (dilluns {fecha})",
+    "desde_ayuda": "Les setmanes anteriors no canvien.",
+    "sentido": "Mínim o màxim",
+    "min": "Mínim",
+    "max": "Màxim",
+    "valor": "Quantitat",
+    "periodo": "Cada quant",
+    "dia": "al dia",
+    "semana": "a la setmana",
+    "dias_semana": "dies a la setmana",
+    "umbral": "amb",
+    "usar_plantilla": "Torna a la plantilla",
+    "quitar_futura": "Treu els del {fecha}",
+    "versiones": "Versions desades: {fechas}",
+    "quitar_titulo": "Vols treure els objectius del {fecha}?",
+    "quitar_texto": "Continuaran valent els que hi ha ara. El que no hagis desat es perdrà.",
+    "quitar_accion": "Treu-los"
   }
 }

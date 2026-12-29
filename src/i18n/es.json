@@ -1,7 +1,24 @@
 {
-  "app": { "nombre": "NutricionistaApp", "muestra": "Datos de muestra", "idioma": "Idioma", "saltar": "Ir al contenido" },
-  "nav": { "etiqueta": "Principal", "hoy": "Hoy", "semana": "Semana", "menu": "Menú", "evolucion": "Evolución", "pacientes": "Pacientes", "perfil": "Perfil" },
-  "version": { "texto": "Hay una versión nueva.", "actualizar": "Actualizar", "despues": "Más tarde" },
+  "app": {
+    "nombre": "NutricionistaApp",
+    "muestra": "Datos de muestra",
+    "idioma": "Idioma",
+    "saltar": "Ir al contenido"
+  },
+  "nav": {
+    "etiqueta": "Principal",
+    "hoy": "Hoy",
+    "semana": "Semana",
+    "menu": "Menú",
+    "evolucion": "Evolución",
+    "pacientes": "Pacientes",
+    "perfil": "Perfil"
+  },
+  "version": {
+    "texto": "Hay una versión nueva.",
+    "actualizar": "Actualizar",
+    "despues": "Más tarde"
+  },
   "comun": {
     "cargando": "Cargando…",
     "enviando": "Un momento…",
@@ -30,7 +47,9 @@
     "sesion": "La sesión ha terminado. Vuelve a entrar.",
     "invitacion": "Esta invitación no es válida: puede haber caducado o haberse usado. Pide otra a tu nutricionista.",
     "no_invitable": "Este paciente ya tiene acceso. Vuelve a abrir la ficha.",
-    "no_encontrado": "No se ha encontrado. Puede que se haya borrado."
+    "no_encontrado": "No se ha encontrado. Puede que se haya borrado.",
+    "sin_guardar": "Hay cambios que aún no se han guardado. Comprueba la conexión y vuelve a intentarlo.",
+    "semana_pasada": "No se pueden cambiar semanas que ya han pasado."
   },
   "acceso": {
     "entrar": "Entrar",
@@ -136,8 +155,9 @@
     "borrar_titulo": "¿Quieres borrar a {nombre}?",
     "borrar_texto": "Se borrarán la ficha y todos sus datos. No se puede deshacer.",
     "salir_titulo": "¿Quieres salir sin guardar?",
-    "salir_texto": "Se perderán los cambios que has hecho en la ficha.",
-    "salir": "Salir sin guardar"
+    "salir_texto": "Se perderán los cambios que has hecho.",
+    "salir": "Salir sin guardar",
+    "objetivos": "Objetivos"
   },
   "alimentos": {
     "buscar": "Escribe para buscar y añadir",
@@ -148,7 +168,10 @@
     "en_otra": "ya está en la otra lista",
     "nada": "No está en el diccionario."
   },
-  "momento": { "comida": "Comida", "cena": "Cena" },
+  "momento": {
+    "comida": "Comida",
+    "cena": "Cena"
+  },
   "proteina": {
     "huevo": "Huevo",
     "carne_blanca": "Carne blanca",
@@ -201,7 +224,9 @@
     "contadores": "Qué has hecho",
     "resto_cero": "El resto, cero",
     "resto_hecho": "El resto se ha apuntado a cero.",
-    "todo_apuntado": "Lo tienes todo apuntado."
+    "todo_apuntado": "Lo tienes todo apuntado.",
+    "guardando": "Guardando…",
+    "sin_guardar": "Lo último que has apuntado aún no se ha guardado."
   },
   "contador": {
     "sumar": "Añadir uno: {nombre}",
@@ -237,7 +262,9 @@
       "superado": "Has pasado el máximo del día ({n} de {v})"
     },
     "faltan_dias": "Falta 1 día por apuntar | Faltan {n} días por apuntar",
-    "incompleto": "Datos incompletos"
+    "incompleto": "Datos incompletos",
+    "ninguno": "Sin objetivo",
+    "cero": "El objetivo es no pasar de cero"
   },
   "semana": {
     "titulo": "Semana",
@@ -275,5 +302,27 @@
     "evolucion": "Aquí verás el peso y las medidas de cada visita.",
     "estado": "Todavía no está disponible.",
     "ir": "Ir a la semana"
+  },
+  "objetivos": {
+    "plantilla_aviso": "Aún no tiene objetivos. Esta es la plantilla: cambia lo necesario y guárdala.",
+    "desde": "Valen a partir de",
+    "esta_semana": "Esta semana (lunes {fecha})",
+    "semana_que_viene": "La semana que viene (lunes {fecha})",
+    "desde_ayuda": "Las semanas anteriores no cambian.",
+    "sentido": "Mínimo o máximo",
+    "min": "Mínimo",
+    "max": "Máximo",
+    "valor": "Cantidad",
+    "periodo": "Cada cuánto",
+    "dia": "al día",
+    "semana": "a la semana",
+    "dias_semana": "días a la semana",
+    "umbral": "con",
+    "usar_plantilla": "Volver a la plantilla",
+    "quitar_futura": "Quitar los del {fecha}",
+    "versiones": "Versiones guardadas: {fechas}",
+    "quitar_titulo": "¿Quieres quitar los objetivos del {fecha}?",
+    "quitar_texto": "Seguirán valiendo los que hay ahora. Lo que no hayas guardado se perderá.",
+    "quitar_accion": "Quitarlos"
   }
 }

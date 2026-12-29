@@ -7,16 +7,20 @@ import { invitacion, olvidarInvitacion } from './useEnlace.js';
 
 const usuario = ref(null);
 const perfil = ref(null);
-const tieneFicha = ref(false);
+// La ficha del paciente que ha iniciado sesión
+export const fichaId = ref(null);
 const recuperando = ref(false);
 const errorCarga = ref(false);
 const errorIdioma = ref(false);
 const estado = computed(() =>
-  estadoSesion({ usuario: usuario.value, perfil: perfil.value, tieneFicha: tieneFicha.value })
+  estadoSesion({ usuario: usuario.value, perfil: perfil.value, tieneFicha: Boolean(fichaId.value) })
 );
 
 let carga = null;
 let destinoSalida = '/entrar';
+// Quien tenga algo a medio guardar lo termina antes de cerrar la sesión
+const antesDeSalir = [];
+export const alSalir = (accion) => antesDeSalir.push(accion);
 
 function recibir(sesion) {
   const nuevo = sesion?.user ?? null;
@@ -43,7 +47,7 @@ const inicial = supabase.auth.getSession().then(({ data, error }) => {
 async function cargar() {
   try {
     const leido = await datos.leerPerfil(usuario.value.id);
-    tieneFicha.value = leido?.rol === 'paciente' && (await datos.tengoFicha(usuario.value.id));
+    fichaId.value = leido?.rol === 'paciente' ? await datos.leerFichaId(usuario.value.id) : null;
     perfil.value = leido;
     if (leido) i18n.global.locale.value = leido.idioma;
     errorCarga.value = false;
@@ -88,7 +92,8 @@ export function useSesion() {
       recibir(sesion);
       return Boolean(sesion);
     },
-    async salir({ conservarInvitacion = false } = {}) {
+    async salir({ conservarInvitacion = false, sinGuardar = false } = {}) {
+      for (const accion of antesDeSalir) await accion(sinGuardar);
       destinoSalida = conservarInvitacion ? '/invitacion' : '/entrar';
       await datos.salir();
       if (!conservarInvitacion) olvidarInvitacion();

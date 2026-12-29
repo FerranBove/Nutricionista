@@ -1,14 +1,17 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+import { reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { onBeforeRouteLeave, onBeforeRouteUpdate, useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
 import AvisoError from '../../componentes/AvisoError.vue';
+import BarraGuardar from '../../componentes/BarraGuardar.vue';
 import DialogoConfirmar from '../../componentes/DialogoConfirmar.vue';
+import DialogoSinGuardar from '../../componentes/DialogoSinGuardar.vue';
 import SelectorAlimentos from '../../componentes/SelectorAlimentos.vue';
 import { anunciar } from '../../composables/useAnuncio.js';
 import { useEnvio } from '../../composables/useEnvio.js';
 import { useFormato } from '../../composables/useFormato.js';
 import { usePacientes } from '../../composables/usePacientes.js';
+import { useSinGuardar } from '../../composables/useSinGuardar.js';
 import { leerDiccionarios } from '../../datos/diccionarios.js';
 import { archivarPaciente, borrarPaciente, guardarFicha } from '../../datos/pacientes.js';
 import { aTexto, diasDeSemana, lunesDe } from '../../dominio/fechas.js';
@@ -25,8 +28,8 @@ const lista = usePacientes();
 const hoy = aTexto(new Date());
 const semana = diasDeSemana(lunesDe(hoy));
 const f = reactive(fila ? aFormulario(fila) : formularioVacio());
-const original = ref(JSON.stringify(f));
-const sucio = computed(() => JSON.stringify(f) !== original.value);
+const dialogoSalir = ref(null);
+const { sucio, copiar, marcar } = useSinGuardar(f, dialogoSalir);
 const guardado = ref(false);
 
 const diccionarios = ref(null);
@@ -37,11 +40,10 @@ leer();
 const guardar = useEnvio();
 async function alGuardar() {
   let id;
-  // Lo que se escriba mientras se guarda sigue contando como pendiente
-  const enviado = JSON.stringify(f);
+  const enviado = copiar();
   guardado.value = false;
   if (!(await guardar.enviar(async () => { id = await guardarFicha(fila?.id ?? null, JSON.parse(enviado)); }))) return;
-  original.value = enviado;
+  marcar(enviado);
   guardado.value = true;
   if (fila) {
     emit('cambio');
@@ -63,20 +65,10 @@ const dialogoBorrar = ref(null);
 async function borrar() {
   if (!(await dialogoBorrar.value.preguntar())) return;
   if (!(await gestion.enviar(() => borrarPaciente(fila.id)))) return;
-  original.value = JSON.stringify(f);
+  marcar();
   lista.cargar();
   router.replace({ name: 'pacientes' });
 }
-
-const dialogoSalir = ref(null);
-const puedeSalir = () => !sucio.value || dialogoSalir.value.preguntar();
-onBeforeRouteLeave(puedeSalir);
-onBeforeRouteUpdate(puedeSalir);
-function alCerrar(evento) {
-  if (sucio.value) evento.preventDefault();
-}
-onMounted(() => window.addEventListener('beforeunload', alCerrar));
-onBeforeUnmount(() => window.removeEventListener('beforeunload', alCerrar));
 </script>
 
 <template>
@@ -135,16 +127,7 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', alCerrar));
       <textarea v-model="f.notas_privadas" rows="4" maxlength="10000" aria-describedby="ayuda-notas" />
       <span id="ayuda-notas" class="secundario">{{ t('ficha.notas_ayuda') }}</span></label>
 
-    <AvisoError :clave="guardar.error.value" />
-    <div class="botones">
-      <button class="boton boton-principal" :disabled="guardar.enviando.value">
-        {{ t(guardar.enviando.value ? 'comun.enviando' : 'comun.guardar') }}
-      </button>
-      <p role="status">
-        <span v-if="guardado && !sucio" class="bien">{{ t('comun.guardado') }}</span>
-        <span v-else-if="sucio" class="secundario">{{ t('ficha.sin_guardar') }}</span>
-      </p>
-    </div>
+    <BarraGuardar :error="guardar.error.value" :enviando="guardar.enviando.value" :sucio="sucio" :guardado="guardado" />
   </form>
 
   <section v-if="fila" class="gestion" aria-labelledby="titulo-gestion">
@@ -162,8 +145,7 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', alCerrar));
     <DialogoConfirmar ref="dialogoBorrar" :titulo="t('ficha.borrar_titulo', { nombre: nombreCompleto(fila) })"
       :texto="t('ficha.borrar_texto')" :accion="t('ficha.borrar')" />
   </section>
-  <DialogoConfirmar ref="dialogoSalir" :titulo="t('ficha.salir_titulo')" :texto="t('ficha.salir_texto')"
-    :accion="t('ficha.salir')" />
+  <DialogoSinGuardar ref="dialogoSalir" />
 </template>
 
 <style scoped>

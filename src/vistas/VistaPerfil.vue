@@ -40,8 +40,10 @@ async function alGuardar() {
     </section>
     <RouterLink class="boton" :to="{ name: 'contrasena' }">{{ t('acceso.cambiar') }}</RouterLink>
     <AvisoError :clave="salida.error.value" />
-    <button type="button" class="boton" :disabled="salida.enviando.value" @click="salida.enviar(salir)">
+    <button type="button" class="boton" :disabled="salida.enviando.value" @click="salida.enviar(() => salir())">
       {{ t('perfil.salir') }}
     </button>
+    <button v-if="salida.error.value === 'error.sin_guardar'" type="button" class="boton boton-peligro"
+      @click="salida.enviar(() => salir({ sinGuardar: true }))">{{ t('ficha.salir') }}</button>
   </div>
 </template>

@@ -24,8 +24,9 @@ export const leerPerfil = async (id) =>
 export const cambiarPerfil = async (id, cambios) =>
   comprobarUna(await supabase.from('perfiles').update(cambios).eq('id', id).select('id, rol, nombre, idioma'));
 
-export const tengoFicha = async (id) =>
-  comprobar(await supabase.from('pacientes').select('id').eq('usuario_id', id)).length > 0;
+// Identificador de la ficha enlazada con esta cuenta, o null
+export const leerFichaId = async (id) =>
+  comprobar(await supabase.from('pacientes').select('id').eq('usuario_id', id).maybeSingle())?.id ?? null;
 
 export const aceptarInvitacion = async (token) =>
   comprobar(await supabase.rpc('aceptar_invitacion', { p_token: token }));

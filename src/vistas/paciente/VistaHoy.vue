@@ -1,6 +1,7 @@
 <script setup>
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import AvisoError from '../../componentes/AvisoError.vue';
 import Contador from '../../componentes/Contador.vue';
 import Icono from '../../componentes/Icono.vue';
 import SelectorDia from '../../componentes/SelectorDia.vue';
@@ -9,60 +10,49 @@ import TarjetaProteina from '../../componentes/TarjetaProteina.vue';
 import { anunciar } from '../../composables/useAnuncio.js';
 import { useComidas } from '../../composables/useComidas.js';
 import { useFormato } from '../../composables/useFormato.js';
-import { OBJETIVOS, useMuestra } from '../../composables/useMuestra.js';
-import { diasDeSemana, lunesDe, sumarDias } from '../../dominio/fechas.js';
-import { evaluar, sinDato } from '../../dominio/objetivos.js';
+import { hoy } from '../../composables/useHoy.js';
+import { useMuestra } from '../../composables/useMuestra.js';
+import { useProgreso } from '../../composables/useProgreso.js';
+import { useRegistros } from '../../composables/useRegistros.js';
+import { lunesDe } from '../../dominio/fechas.js';
+import { TIPOS, evaluarPeriodo, sinDato, vigentes } from '../../dominio/objetivos.js';
 
 const { t } = useI18n();
 const { nombreProteina, nombreHueco } = useFormato();
-const { hoy, tablero, valor, apuntar } = useMuestra();
+const { tablero } = useMuestra();
+const registros = useRegistros();
+const { valor, apuntar, errorLectura } = registros;
+const progreso = useProgreso();
 const { aviso, comer, deshacer } = useComidas();
 
 const dia = ref(hoy.value);
-const primera = lunesDe(sumarDias(hoy.value, -7));
 const lunes = computed(() => lunesDe(dia.value));
-const comidas = computed(() => tablero(lunes.value).huecos.filter((h) => h.fecha === dia.value));
+// Datos de muestra, solo de esta semana y la anterior, hasta la fase 4
+const comidas = computed(() => (tablero(lunes.value)?.huecos ?? []).filter((h) => h.fecha === dia.value));
+
+const leer = () => registros.leerSemana(lunes.value);
+watch(lunes, leer, { immediate: true });
+const alVolver = () => { if (document.visibilityState === 'visible') registros.refrescar(dia.value); };
+document.addEventListener('visibilitychange', alVolver);
+onBeforeUnmount(() => document.removeEventListener('visibilitychange', alVolver));
 
 watch(dia, () => { aviso.value = ''; });
 // Si cambia el día con la app abierta y se estaba en «hoy», se sigue en «hoy»
 watch(hoy, (nuevo, viejo) => { if (dia.value === viejo) dia.value = nuevo; });
 
+const objetivos = computed(() => vigentes(registros.versiones.value ?? [], lunes.value));
 const contadores = computed(() =>
-  OBJETIVOS.map((o) => {
-    const terminado = o.periodo === 'dia' ? dia.value < hoy.value : sumarDias(lunes.value, 6) < hoy.value;
-    const dias = diasDeSemana(lunes.value).filter((d) => d <= hoy.value);
-    const valores = (o.periodo === 'dia' ? [dia.value] : dias).map((d) => valor(d, o.tipo));
-    const r = evaluar(o, valores, terminado);
-    return { ...o, estado: r.estado, progreso: textoProgreso(o, r, terminado, dias) };
+  TIPOS.map((tipo) => {
+    const o = objetivos.value[tipo.id];
+    const r = o && evaluarPeriodo(o, dia.value, hoy.value, (d) => valor(d, tipo.id));
+    return { ...tipo, estado: r?.estado ?? '', progreso: progreso(o, r) };
   })
 );
 
-function textoProgreso(o, r, terminado, dias) {
-  const datos = { n: r.total, v: o.valor };
-  if (o.periodo === 'dia') return t(`objetivo.dia.${r.estado}`, datos);
-
-  const partes = [];
-  if (r.estado === 'dentro') {
-    const quedan = o.valor - r.total;
-    partes.push(
-      terminado
-        ? t('objetivo.semana.dentro_terminado', datos)
-        : t('objetivo.semana.dentro', { n: quedan }, quedan)
-    );
-  } else {
-    partes.push(t(`objetivo.${o.metrica === 'dias' ? 'dias' : 'semana'}.${r.estado}`, datos));
-  }
-  // Hoy todavía se puede apuntar: no cuenta como día que falta
-  const faltan = dias.filter((d) => d < hoy.value && sinDato(valor(d, o.tipo))).length;
-  if (faltan) partes.push(t('objetivo.faltan_dias', { n: faltan }, faltan));
-  if (r.incompleto) partes.push(t('objetivo.incompleto'));
-  return partes.join('. ');
-}
-
-const pendientes = computed(() => OBJETIVOS.filter((o) => sinDato(valor(dia.value, o.tipo))));
+const pendientes = computed(() => TIPOS.filter(({ id }) => sinDato(valor(dia.value, id))));
 function restoCero() {
   if (!pendientes.value.length) return;
-  for (const o of pendientes.value) apuntar(dia.value, o.tipo, 0);
+  for (const { id } of pendientes.value) apuntar(dia.value, id, 0, true);
   anunciar(t('hoy.resto_hecho'));
 }
 
@@ -99,9 +89,10 @@ const etiqueta = (accion, h) =>
 <template>
   <div class="hoy">
     <div class="principal">
-      <SelectorDia v-model="dia" :hoy="hoy" :primera="primera" />
+      <SelectorDia v-model="dia" :hoy="hoy" />
 
-      <section class="comidas" :aria-label="t('hoy.comidas')">
+      <section v-if="comidas.length" class="comidas" :aria-label="t('hoy.comidas')">
+        <p class="secundario">{{ t('app.muestra') }}</p>
         <ul ref="lista">
           <li v-for="h in comidas" :key="h.clave" :data-hueco="h.clave">
             <div class="titulo">
@@ -140,11 +131,15 @@ const etiqueta = (accion, h) =>
 
     <section class="contadores" aria-labelledby="titulo-contadores">
       <h2 id="titulo-contadores">{{ t('hoy.contadores') }}</h2>
-      <Contador v-for="c in contadores" :key="c.tipo" :tipo="c.tipo" :unidad="c.unidad" :estado="c.estado"
-        :progreso="c.progreso" :model-value="valor(dia, c.tipo)"
-        @update:model-value="apuntar(dia, c.tipo, $event)" />
-      <p v-if="!pendientes.length" class="completo secundario">{{ t('hoy.todo_apuntado') }}</p>
-      <button v-else type="button" class="boton completo" @click="restoCero">{{ t('hoy.resto_cero') }}</button>
+      <template v-if="registros.leida(lunes)">
+        <Contador v-for="c in contadores" :key="c.id" :tipo="c.id" :unidad="c.unidad" :estado="c.estado"
+          :progreso="c.progreso" :model-value="valor(dia, c.id)" @update:model-value="apuntar(dia, c.id, $event)" />
+        <p v-if="!pendientes.length" class="completo secundario">{{ t('hoy.todo_apuntado') }}</p>
+        <button v-else type="button" class="boton completo" @click="restoCero">{{ t('hoy.resto_cero') }}</button>
+      </template>
+      <p v-else-if="!errorLectura" class="secundario">{{ t('comun.cargando') }}</p>
+      <AvisoError :clave="errorLectura" />
+      <button v-if="errorLectura" type="button" class="boton completo" @click="leer">{{ t('comun.reintentar') }}</button>
     </section>
 
     <SelectorProteina ref="selector" @elegir="registrar(huecoElegido, $event)" />
