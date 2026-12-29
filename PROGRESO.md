@@ -63,3 +63,13 @@ Si se corta la sesión, continuar por la primera fase sin marcar como publicada.
 **Qué probar**
 - Paciente: Historial desde Hoy, pasar de mes a semana y a día, cambiar un día y volver atrás.
 - Nutricionista: pestaña Registros de un paciente con datos.
+
+## Fase 4. Pauta y tablero
+
+**Plan**
+- Migración: pauta (raciones, cantidades, desayuno, merienda y consejos), tablero semanal y comidas, con RLS, `guardar_pauta` y `guardar_tablero`. Va en un push anterior al de las pantallas.
+- El tablero se calcula con la pauta hasta el primer cambio; entonces se guardan sus 14 huecos. Un número de versión evita que dos dispositivos se pisen.
+- Nutricionista: pestaña Pauta, con plantilla y versión desde un lunes, como Objetivos.
+- Paciente: Hoy y Semana con datos reales, detalle opcional de cada comida, verdura de las comidas en el contador, y Menú con cantidades, desayuno, merienda, consejos y guía de alimentos.
+- Historial: comidas y total de verdura.
+- Quitar los datos de muestra.

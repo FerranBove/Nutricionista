@@ -123,3 +123,62 @@ export function borrarRegistro(tablero, clave) {
   const libre = conCambios(tablero, { [clave]: { comida: null, prevista: null, sugerida: null } });
   return comida.prevista ? colocar(libre, comida.prevista, clave) : libre;
 }
+
+// ------------------------------------------------ Guardado (guardar_tablero)
+
+export const DETALLE_VACIO = {
+  alimento_proteina_id: null, cantidad_proteina: null, unidad_proteina: null,
+  alimento_hidrato_id: null, cantidad_hidrato: null, estado_hidrato: null,
+  verdura_g: null, raciones_verdura: null, nota: ''
+};
+const DE_PROTEINA = { alimento_proteina_id: null, cantidad_proteina: null, unidad_proteina: null };
+
+// Añade el detalle a una comida ya registrada
+export const detallar = (tablero, clave, detalle) => {
+  const comida = buscarHueco(tablero, clave)?.comida;
+  return comida ? conCambios(tablero, { [clave]: { comida: { ...comida, detalle } } }) : tablero;
+};
+
+// Al corregir una comida se conserva su detalle, menos el de la proteína si ha cambiado
+export const detalleTrasCorregir = (anterior, proteina) => {
+  if (!anterior?.detalle) return { ...DETALLE_VACIO };
+  return anterior.proteina === proteina ? anterior.detalle : { ...anterior.detalle, ...DE_PROTEINA };
+};
+
+export const tieneDetalle = (comida) =>
+  Boolean(comida?.detalle) && Object.keys(DETALLE_VACIO).some((k) => comida.detalle[k] !== DETALLE_VACIO[k]);
+
+// Lo guardado: en un hueco con comida, proteina_id es la que tocaba
+export const huecosParaGuardar = (tablero) =>
+  tablero.huecos.map((h) => ({
+    fecha: h.fecha,
+    momento: h.momento,
+    proteina_id: h.comida ? h.comida.prevista : h.prevista,
+    sugerida_id: h.sugerida
+  }));
+
+export function comidaParaGuardar(tablero, clave) {
+  const { fecha, momento, comida } = buscarHueco(tablero, clave);
+  if (!comida) return { fecha, momento, borrar: true };
+  return { ...DETALLE_VACIO, ...comida.detalle, fecha, momento, proteina_id: comida.proteina };
+}
+
+// Los 14 huecos a partir de lo leído de la base de datos
+export function huecosGuardados(lunes, huecos, comidas) {
+  const buscar = (filas, h) => filas.find((f) => f.fecha === h.fecha && f.momento === h.momento);
+  return crearTablero(lunes, {}).huecos.map((h) => {
+    const hueco = buscar(huecos, h);
+    const comida = buscar(comidas, h);
+    const tocaba = hueco?.proteina_id ?? null;
+    if (!comida) return { ...h, prevista: tocaba, sugerida: hueco?.sugerida_id ?? null };
+    const detalle = Object.fromEntries(Object.keys(DETALLE_VACIO).map((k) => [k, comida[k]]));
+    return { ...h, comida: { proteina: comida.proteina_id, prevista: tocaba, detalle } };
+  });
+}
+
+// Raciones de verdura de las comidas de un día. Sin detalle no suman nada.
+export const racionesDeVerdura = (huecos) =>
+  huecos.reduce((s, h) => s + (h.comida?.detalle?.raciones_verdura ?? 0), 0);
+
+// Total del contador de verdura (PLAN.md, 2.2). null = sin apuntar.
+export const totalVerdura = (manual, deComidas) => (deComidas > 0 ? (manual ?? 0) + deComidas : manual);
