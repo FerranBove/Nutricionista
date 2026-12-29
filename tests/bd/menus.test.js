@@ -23,7 +23,17 @@ const huecos = (plato_id = null) => Array.from({ length: 14 }, (_, i) => ({
 }));
 const menu = async (usuario = NUTRI, { id = null, ficha = FICHA_A, desde = f.lunes, lista = huecos(), pauta = null } = {}) =>
   (await filas(usuario, 'select guardar_menu($1, $2, $3, $4, $5, $6::jsonb) as id', [id, ficha, pauta, ' Menú ', desde, JSON.stringify(lista)]))[0].id;
-const publicar = (usuario, id, revisado = true) => api(usuario, 'select publicar_menu($1, $2)', [id, revisado]);
+// Lo que tendría delante quien revisa: lo que hay ahora mismo en la base de datos
+async function revision(id) {
+  const [r] = await real(`select f.otras_alergias,
+      (select coalesce(jsonb_agg(alergeno_id), '[]') from paciente_alergenos where paciente_id = f.id) as alergenos,
+      (select coalesce(jsonb_agg(alimento_id), '[]') from paciente_alimentos where paciente_id = f.id and motivo = 'alergia') as alergias,
+      (select jsonb_agg(to_jsonb(h)) from menu_huecos h where h.menu_id = m.id) as huecos
+    from menus m join pacientes f on f.id = m.paciente_id where m.id = '${id}'`);
+  return r;
+}
+const publicar = async (usuario, id, revisado) =>
+  api(usuario, 'select publicar_menu($1, $2::jsonb)', [id, JSON.stringify(revisado === undefined ? await revision(id) : revisado)]);
 const estados = async () => (await real('select estado from menus order by created_at, estado')).map((m) => m.estado).sort();
 
 describe('alimentos propios', () => {
@@ -124,12 +134,34 @@ describe('menús', () => {
   });
   it('publicar exige la revisión, los 14 huecos y una semana que no haya pasado', async () => {
     const id = await menu();
-    await expect(publicar(NUTRI, id, false)).rejects.toThrow('falta_revision');
-    await expect(publicar(NUTRI, id, null)).rejects.toThrow('falta_revision');
+    for (const nada of [false, null, {}, { ...await revision(id), huecos: null }]) await expect(publicar(NUTRI, id, nada)).rejects.toThrow('falta_revision');
     await expect(menu(NUTRI, { lista: huecos().slice(1) })).rejects.toThrow('faltan_datos');
     await expect(publicar(NUTRI, await menu(NUTRI, { desde: f.anterior }))).rejects.toThrow('semana_pasada');
     await real(`delete from menu_huecos where menu_id = '${id}' and dia = 1`);
     await expect(publicar(NUTRI, id)).rejects.toThrow('menu_incompleto');
+  });
+  it('no se publica si las alergias o el menú ya no son los que se revisaron', async () => {
+    const id = await menu();
+    const antes = await revision(id);
+    const cambia = async (sql) => {
+      await real('savepoint s');
+      await real(sql);
+      await expect(publicar(NUTRI, id, antes)).rejects.toThrow('revision_anticuada');
+      await real('rollback to savepoint s');
+    };
+    await cambia(`update pacientes set otras_alergias = 'Làtex' where id = '${FICHA_A}'`);
+    await cambia(`insert into paciente_alergenos values ('${FICHA_A}', 'soja')`);
+    await cambia(`insert into paciente_alimentos values ('${FICHA_A}', 'ajo', 'alergia')`);
+    await cambia(`update menu_huecos set proteina_id = 'huevo' where menu_id = '${id}' and dia = 3 and momento = 'cena'`);
+    await real(`insert into paciente_alimentos values ('${FICHA_A}', 'ajo', 'no_gusta')`); // no es una alergia
+    await publicar(NUTRI, id, antes);
+    expect(await estados()).toEqual(['publicado']);
+  });
+  it('no se puede publicar cambiando el estado a mano, ni en semanas pasadas', async () => {
+    await menu();
+    await expect(api(NUTRI, "update menus set estado = 'publicado', publicado_at = now()")).rejects.toThrow('falta_revision');
+    await expect(api(NUTRI, `update menus set estado = 'publicado', publicado_at = now(), vigente_desde = '${f.anterior}'`)).rejects.toThrow('semana_pasada');
+    expect(await estados()).toEqual(['borrador']);
   });
   it('otro menú para el mismo lunes archiva el anterior; para otro lunes, no', async () => {
     await publicar(NUTRI, await menu());
