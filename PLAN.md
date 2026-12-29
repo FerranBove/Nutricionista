@@ -138,7 +138,9 @@ Preferencias, por puntuación:
 
 Si ningún plato sirve para un hueco, se deja solo la proteína y se explica el motivo. Nunca se relaja una regla de alergias. Antes de publicar, el nutricionista debe confirmar que ha revisado el menú y las alergias; si algo de eso cambia mientras lo revisa, tiene que volver a hacerlo. Un paciente nunca ve borradores.
 
-Un menú publicado se puede corregir (nombre, proteínas y platos) con la misma revisión de alergias; el paciente ve los cambios en Menú al momento y la versión anterior no se guarda. Si ya había iniciado la semana, sus tarjetas de Hoy y Semana no se tocan. La fecha no se cambia: para eso se duplica. Los archivados no se corrigen.
+Un menú publicado se puede corregir (nombre, proteínas y platos) con la misma revisión de alergias; el paciente ve los cambios en Menú al momento y la versión anterior no se guarda. Si ya había iniciado la semana, sus tarjetas de Hoy y Semana no se tocan. La fecha no se cambia: para eso se despublica antes.
+
+Un menú está publicado o sin publicar. Se puede editar, despublicar, volver a publicar (siempre con la revisión de alergias) y eliminar. Al despublicarlo o eliminarlo, el paciente deja de verlo, también en Menús anteriores, y sigue el anterior publicado, si lo hay; las comidas que ya apuntó se conservan. Solo hay uno publicado por lunes: al publicar otro, el que había queda sin publicar. Uno que ya se publicó para una semana pasada se puede volver a publicar con esa misma fecha.
 
 Si una alergia, un plato o un alimento cambia después de publicar, se avisa al nutricionista de los pacientes afectados, y al paciente en Hoy y en Menú.
 
@@ -212,7 +214,7 @@ Nombres en español, sin tildes. Salvo que se indique, `id uuid` y `created_at`.
 **Platos y menús**
 - `platos`: `nutricionista_id`, `nombre_ca`, `nombre_es`, `preparacion_ca`, `preparacion_es`, `proteina_id`, `apto_comida`, `apto_cena`, `apto_taper`, `ingredientes_completos`, `archivado`
 - `plato_alimentos`: `plato_id`, `alimento_id`, `papel` (`proteina`, `hidrato`, `verdura`, `otro`), `opcional`
-- `menus`: `paciente_id`, `pauta_id`, `nombre`, `estado` (`borrador`, `publicado`, `archivado`), `vigente_desde`
+- `menus`: `paciente_id`, `pauta_id`, `nombre`, `estado` (`publicado`; `borrador` o el antiguo `archivado` = sin publicar), `vigente_desde`, `publicado_at`
 - `menu_huecos`: `menu_id`, `dia` (1-7), `momento`, `proteina_id`, `plato_id` (opcional), `bloqueado`. Único por menú, día y momento.
 
 **Registros**
@@ -230,7 +232,7 @@ Los cambios que tocan varias tablas o filas (iniciar semana, registrar comida y 
 | Datos | Paciente | Nutricionista |
 |---|---|---|
 | Su ficha, alergias, objetivos, pauta, mediciones | Leer lo suyo | Leer y escribir los de sus pacientes |
-| Menús | Leer los suyos `publicado` o `archivado` | Leer y escribir |
+| Menús | Leer los suyos `publicado` | Leer y escribir |
 | Platos | Leer los que estén en sus menús visibles | Leer y escribir los suyos |
 | Registros, comidas y tablero | Leer y escribir lo suyo | Solo leer |
 | Notas de consulta | Leer, añadir y borrar lo suyo | Leer y marcar como tratada |

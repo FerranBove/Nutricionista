@@ -3,7 +3,7 @@ import { supabase } from '../supabase.js';
 import { comprobar, comprobarUna } from './errores.js';
 import { leerEntero } from './paginas.js';
 
-// Del más reciente al más antiguo. El paciente no recibe borradores (RLS).
+// Del más reciente al más antiguo. El paciente solo recibe los publicados (RLS).
 export const leerMenus = async (pacienteId) =>
   (await leerEntero(() => supabase.from('menus')
     .select('id, nombre, estado, vigente_desde, publicado_at, pauta_id, huecos:menu_huecos(dia, momento, proteina_id, plato_id, bloqueado)')
@@ -34,8 +34,10 @@ export const leerPublicados = () =>
       paciente:pacientes(id, nombre, apellidos, otras_alergias, dias_taper, paciente_alergenos(alergeno_id), paciente_alimentos(alimento_id, motivo))`)
     .eq('estado', 'publicado').order('id'));
 
-export const archivarMenu = async (id) =>
-  comprobarUna(await supabase.from('menus').update({ estado: 'archivado' }).eq('id', id).select('id'));
+// El paciente deja de verlo. Se puede cambiar y volver a publicar.
+export const despublicarMenu = async (id) =>
+  comprobarUna(await supabase.from('menus').update({ estado: 'borrador' }).eq('id', id).eq('estado', 'publicado').select('id'));
 
-export const borrarMenu = async (id) =>
-  comprobarUna(await supabase.from('menus').delete().eq('id', id).select('id'));
+// estado: el que se veía. Si ha cambiado en otro dispositivo, no se borra.
+export const borrarMenu = async (id, estado) =>
+  comprobarUna(await supabase.from('menus').delete().eq('id', id).eq('estado', estado).select('id'));

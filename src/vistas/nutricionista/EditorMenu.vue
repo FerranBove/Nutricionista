@@ -1,5 +1,5 @@
 <script setup>
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AvisoCantidades from '../../componentes/AvisoCantidades.vue';
 import AvisoError from '../../componentes/AvisoError.vue';
@@ -23,11 +23,12 @@ import { aptoPara, conflictos, conflictosHueco, generar, impedimentos, menuVigen
 import { PROTEINAS, pautaVigente, raciones } from '../../dominio/pauta.js';
 
 // Un borrador, a mano, rellenado solo o mezclando los dos; o uno publicado que hay que corregir.
-const { fila, menu, menus, pautas } = defineProps({
+const { fila, menu, menus, pautas, paraPublicar } = defineProps({
   fila: { type: Object, required: true },
   menu: { type: Object, required: true }, // id nulo = nuevo
   menus: { type: Array, required: true },
-  pautas: { type: Array, required: true }
+  pautas: { type: Array, required: true },
+  paraPublicar: Boolean // pregunta enseguida si se publica
 });
 const emit = defineEmits(['cambio', 'cerrar', 'publicado']);
 const { t } = useI18n();
@@ -52,7 +53,7 @@ const otrasAlergias = computed(() => perfil.value.otras.trim());
 const lunes = computed(() => {
   const este = lunesDe(hoy.value);
   const lista = Array.from({ length: 6 }, (_, i) => sumarDias(este, i * 7));
-  return lista.includes(f.vigente_desde) ? lista : [f.vigente_desde, ...lista];
+  return lista.includes(menu.vigente_desde) ? lista : [menu.vigente_desde, ...lista];
 });
 const pauta = computed(() => pautaVigente(pautas, f.vigente_desde));
 const cuentas = computed(() => recuento(f.huecos, raciones(pauta.value)));
@@ -149,20 +150,29 @@ async function publicar() {
     otras_alergias: perfil.value.otras, alergenos: perfil.value.alergenos, alergias: perfil.value.alergia,
     ...(corrige ? { antes: abierto } : { huecos: f.huecos })
   };
-  if (!(await dialogoPublicar.value.preguntar())) return;
-  // Se guarda siempre: lo que se publica es lo que se está viendo
+  if (!(await dialogoPublicar.value?.preguntar())) return;
+  // Lo que se publica es lo que se está viendo. Si no se ha tocado no se reescribe: la base de
+  // datos comprueba que siga igual.
   const bien = await envio.enviar(async () => {
     if (corrige) {
       const copia = copiar();
       await corregirMenu({ id: id.value, ...JSON.parse(copia) }, revisado);
       marcar(copia);
     } else {
-      await escribir();
+      if (sucio.value || !id.value) await escribir();
       await publicarMenu(id.value, revisado);
     }
   });
   if (bien) emit('publicado', corrige);
 }
+// Desde la lista, si no se puede publicar el motivo sale arriba: el botón queda lejos
+const motivo = ref(null);
+onMounted(async () => {
+  if (!paraPublicar) return;
+  await publicar();
+  await nextTick();
+  motivo.value?.focus();
+});
 async function cerrar() {
   if (!sucio.value || (await dialogo.value.preguntar())) emit('cerrar');
 }
@@ -173,6 +183,7 @@ async function cerrar() {
     <button type="button" class="boton boton-texto volver" @click="cerrar"><Icono nombre="anterior" />{{ t('menus.volver') }}</button>
     <h2 tabindex="-1">{{ t(corrige ? 'menus.corregir_titulo' : menu.id ? 'menus.borrador' : 'menus.nuevo_titulo') }}</h2>
     <p v-if="corrige" class="aviso">{{ t('menus.corregir_ayuda') }}</p>
+    <p v-if="paraPublicar && (envio.error.value || problemas.length)" ref="motivo" class="aviso problema" tabindex="-1">{{ t(envio.error.value || 'menus.hay_problemas') }}</p>
 
     <fieldset class="datos" :disabled="envio.enviando.value">
       <label class="campo"><span>{{ t('menus.nombre') }}</span><input v-model.trim="f.nombre" maxlength="100" autocomplete="off"></label>

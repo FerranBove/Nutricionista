@@ -89,6 +89,22 @@ async function recuperar(lunes, error) {
   errorGuardado.value = claveError(error);
 }
 
+// Si el menú se ha despublicado con la app abierta, su plato ya no se admite:
+// la comida se guarda igual, sin el nombre del plato
+async function guardar(lunes, huecos, comida, clave) {
+  const { version } = confirmadas[lunes];
+  try {
+    return await guardarTablero(lunes, version, huecos, comida);
+  } catch (e) {
+    if (e?.code !== '42501' || !comida?.plato_id) throw e;
+    const nueva = await guardarTablero(lunes, version, huecos, { ...comida, plato_id: null });
+    const vista = buscarHueco({ huecos: semanas[lunes] }, clave)?.comida;
+    if (vista?.detalle?.plato_id === comida.plato_id) vista.detalle.plato_id = null;
+    leerMenus(fichaId.value).then((leidos) => { menus.value = leidos; }, console.error);
+    return nueva;
+  }
+}
+
 function aplicar(lunes, nuevo, clave = null) {
   semanas[lunes] = nuevo.huecos;
   errorGuardado.value = '';
@@ -101,7 +117,7 @@ function aplicar(lunes, nuevo, clave = null) {
   cadena = cadena.then(async () => {
     if (mia === tanda) {
       try {
-        const version = await guardarTablero(lunes, confirmadas[lunes].version, huecos, comida);
+        const version = await guardar(lunes, huecos, comida, clave);
         confirmadas[lunes] = { version, huecos: nuevo.huecos };
         if (clave && borradores[clave] === buscarHueco(nuevo, clave).comida?.detalle) delete borradores[clave];
       } catch (e) {

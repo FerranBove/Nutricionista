@@ -21,17 +21,11 @@ export const ordenarHuecos = (huecos) =>
 // El que vale en una semana: el último publicado que ya ha empezado
 export const menuVigente = (menus, lunes) => pautaVigente(menus.filter((m) => m.estado === 'publicado'), lunes);
 
-// Los que ya no valen, del más reciente al más antiguo. `hasta` es el último día que valió;
-// nulo si se retiró, porque no se sabe cuándo.
+// Los publicados que ya no valen, del más reciente al más antiguo. `hasta` es el último día que valió.
 export function menusAnteriores(menus, lunes) {
-  const actual = menuVigente(menus, lunes);
-  const inicios = menus.filter((m) => m.estado === 'publicado').map((m) => m.vigente_desde).sort();
-  return menus.filter((m) => m !== actual && m.estado !== 'borrador' && m.vigente_desde <= lunes)
-    .map((m) => {
-      const siguiente = m.estado === 'publicado' && inicios.find((d) => d > m.vigente_desde);
-      return { ...m, hasta: siguiente ? sumarDias(siguiente, -1) : null };
-    })
-    .toSorted((a, b) => b.vigente_desde.localeCompare(a.vigente_desde) || (b.publicado_at ?? '').localeCompare(a.publicado_at ?? ''));
+  const empezados = menus.filter((m) => m.estado === 'publicado' && m.vigente_desde <= lunes)
+    .toSorted((a, b) => b.vigente_desde.localeCompare(a.vigente_desde));
+  return empezados.slice(1).map((m, i) => ({ ...m, hasta: sumarDias(empezados[i].vigente_desde, -1) }));
 }
 
 // ----------------------------------------------------------------- Alergias

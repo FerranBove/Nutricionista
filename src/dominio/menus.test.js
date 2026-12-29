@@ -220,14 +220,12 @@ it('no deja un hueco sin plato por una preferencia', () => {
   const r = crear(1, { raciones: { legumbre: 14 }, platos: [unico], anterior: ['x'], perfil: { ...NADIE, noGusta: ['garbanzo'], taper: [1, 2, 3, 4, 5, 6, 7] } });
   expect(r.avisos).toEqual([]);
 });
-it('menús anteriores: ni el que vale, ni los futuros, ni los borradores', () => {
-  const m = (id, vigente_desde, estado = 'publicado', publicado_at = '') => ({ id, vigente_desde, estado, publicado_at });
+it('menús anteriores: ni el que vale, ni los futuros, ni los que no están publicados', () => {
+  const m = (id, vigente_desde, estado = 'publicado') => ({ id, vigente_desde, estado });
   const lista = [m('futuro', '2027-01-04'), m('actual', '2026-12-21'), m('b', '2026-12-07'), m('a', '2026-11-23'),
-    m('retirado', '2026-12-07', 'archivado', '2026-12-05'), m('retirado2', '2026-12-07', 'archivado', '2026-12-06'),
-    m('nunca', '2027-01-04', 'archivado'), m('borrador', '2026-12-14', 'borrador')];
-  expect(menusAnteriores(lista, '2026-12-28').map((x) => [x.id, x.hasta])).toEqual([
-    ['retirado2', null], ['retirado', null], ['b', '2026-12-20'], ['a', '2026-12-06']]);
-  expect(menusAnteriores([m('r', '2026-12-07', 'archivado')], '2026-12-28').map((x) => x.id)).toEqual(['r']);
+    m('archivado', '2026-12-07', 'archivado'), m('borrador', '2026-12-14', 'borrador')];
+  expect(menusAnteriores(lista, '2026-12-28').map((x) => [x.id, x.hasta])).toEqual([['b', '2026-12-20'], ['a', '2026-12-06']]);
+  expect(menusAnteriores([m('r', '2026-12-07', 'archivado')], '2026-12-28')).toEqual([]);
   expect(menusAnteriores([], '2026-12-28')).toEqual([]);
 });
 it('dice qué cantidades del menú faltan en la pauta, sin repetir ni mezclar comida y cena', () => {

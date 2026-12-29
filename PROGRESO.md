@@ -229,3 +229,13 @@ Fases 2 a 7 publicadas. Queda lo que debe probar el usuario: ver «Qué probar»
 - El paciente ve arriba de Menú el botón «Ver la tabla de cantidades» y una tabla por alimento con comida y cena, que ahora incluye verdura y aceite. Si la pauta empieza más adelante, se le dice y la puede mirar ya.
 - Con el texto al 200 % la tabla se desplaza dentro de su recuadro, sin mover la página.
 - Comprobado con 277 tests y los recorridos de las pantallas. Sin revisión independiente.
+
+## Menús: sin archivar (29/12/2026)
+Pedido: quitar archivar; que se puedan editar, eliminar, despublicar y publicar.
+- Migración `20261230030000`. Un menú está publicado o sin publicar. No transforma datos: los que estaban archivados salen como «Sin publicar» y el paciente deja de verlos en «Menús anteriores».
+- «Publicar» desde la lista abre el menú con la revisión de alergias delante. A mano, por la API, sigue sin poderse.
+- «Eliminar» pide confirmación y no se puede deshacer. Las comidas del paciente no se tocan.
+- Se mantienen «Ver» y «Duplicar».
+- Si el paciente tiene la app abierta y apunta un plato de un menú recién despublicado, la comida se guarda sin el nombre del plato.
+- Si un menú ha cambiado en otro dispositivo, no se publica ni se elimina sin haber visto cómo está ahora.
+- Comprobado: 283 tests, recorridos y revisión independiente (0 graves, 3 medios y 5 menores, corregidos).

@@ -14,7 +14,7 @@ import { menusAnteriores } from '../../dominio/menus.js';
 // Los menús que ya no valen: la lista o, con `id`, uno entero
 const { id } = defineProps({ id: { type: String, default: null } });
 const { t } = useI18n();
-const { fechaMedia, delDia } = useFormato();
+const { fechaMedia } = useFormato();
 const datos = useTablero();
 const { errorLectura } = datos;
 const { perfil, error: errorAlimentos, cargar: leerAlimentos } = useMisAlergias();
@@ -27,9 +27,9 @@ const anteriores = computed(() => menusAnteriores(datos.menus.value, esteLunes.v
 const visto = computed(() => anteriores.value.find((m) => m.id === id));
 const error = computed(() => errorLectura.value || errorAlimentos.value);
 
-const fechas = (m) => (m.hasta
-  ? t('menu.del_al', { desde: fechaMedia(m.vigente_desde, m.vigente_desde.slice(0, 4) !== m.hasta.slice(0, 4)), hasta: fechaMedia(m.hasta, true) })
-  : t('menu.desde', { desde: delDia(m.vigente_desde, true) }));
+const fechas = (m) => t('menu.del_al', {
+  desde: fechaMedia(m.vigente_desde, m.vigente_desde.slice(0, 4) !== m.hasta.slice(0, 4)), hasta: fechaMedia(m.hasta, true)
+});
 
 // Entre la lista y un menú no cambia el componente: el foco pasa al título
 const titulo = ref(null);
@@ -52,7 +52,7 @@ watch(() => id, async () => {
     <template v-if="listo && id">
       <p v-if="!visto">{{ t('menu.no_existe') }}</p>
       <template v-else-if="perfil">
-        <p v-if="visto.nombre || !visto.hasta" class="secundario">{{ [visto.nombre, !visto.hasta && t('menu.retirado')].filter(Boolean).join(' · ') }}</p>
+        <p v-if="visto.nombre" class="secundario">{{ visto.nombre }}</p>
         <MenuSemana :huecos="visto.huecos" :pauta="datos.pauta(visto.vigente_desde)" :perfil="perfil" :aviso="t('menu.aviso_alergia')" />
       </template>
     </template>
@@ -61,7 +61,7 @@ watch(() => id, async () => {
       <ul v-else>
         <li v-for="m in anteriores" :key="m.id">
           <RouterLink class="enlace" :to="{ name: 'menu_anterior', params: { id: m.id } }">{{ fechas(m) }}</RouterLink>
-          <p v-if="m.nombre || !m.hasta" class="secundario">{{ [m.nombre, !m.hasta && t('menu.retirado')].filter(Boolean).join(' · ') }}</p>
+          <p v-if="m.nombre" class="secundario">{{ m.nombre }}</p>
         </li>
       </ul>
     </template>
