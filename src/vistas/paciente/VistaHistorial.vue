@@ -4,12 +4,14 @@ import { useI18n } from 'vue-i18n';
 import Historial from '../../componentes/Historial.vue';
 import { useRegistros } from '../../composables/useRegistros.js';
 import { fichaId } from '../../composables/useSesion.js';
+import { useTablero } from '../../composables/useTablero.js';
 
 const { t } = useI18n();
 const { guardado, reintentar } = useRegistros();
+const { guardando } = useTablero();
 const historial = ref(null);
 // Lo que se guarda con el historial abierto también debe verse
-watch(() => guardado.pendientes, (n) => { if (!n) historial.value?.leer(); });
+watch(() => guardado.pendientes || guardando.value, (hay) => { if (!hay) historial.value?.leer(); });
 </script>
 
 <template>

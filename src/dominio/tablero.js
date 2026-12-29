@@ -61,6 +61,20 @@ function conCambios(tablero, cambios) {
   };
 }
 
+// Si la pauta baja con la semana ya iniciada, sobran tarjetas: se quitan las que
+// estén más tarde. Así comidas + colocadas + por colocar vuelve a sumar la pauta.
+export function ajustar(tablero) {
+  const cambios = {};
+  for (const proteina of new Set(tablero.huecos.filter((h) => !h.comida && h.prevista).map((h) => h.prevista))) {
+    const { pauta, comidas, colocadas } = resumen(tablero, proteina);
+    const caben = Math.max(0, pauta - comidas);
+    if (colocadas <= caben) continue;
+    const suyas = tablero.huecos.filter((h) => !h.comida && h.prevista === proteina);
+    for (const h of suyas.slice(caben)) cambios[h.clave] = { prevista: null, sugerida: null };
+  }
+  return Object.keys(cambios).length ? conCambios(tablero, cambios) : tablero;
+}
+
 // Mueve una tarjeta a un hueco libre, o la intercambia con la que haya.
 export function mover(tablero, origen, destino) {
   const de = buscarHueco(tablero, origen);

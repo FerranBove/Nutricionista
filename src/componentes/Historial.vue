@@ -6,15 +6,20 @@ import { useEnvio } from '../composables/useEnvio.js';
 import { useFormato } from '../composables/useFormato.js';
 import { hoy } from '../composables/useHoy.js';
 import { useProgreso } from '../composables/useProgreso.js';
+import { cargarAlimentos, useDetalle } from '../composables/useDetalle.js';
 import { leerObjetivos } from '../datos/objetivos.js';
 import { leerRegistros } from '../datos/registros.js';
+import { leerComidas } from '../datos/tablero.js';
 import { aDate, diasDeSemana, lunesDe, sumarDias } from '../dominio/fechas.js';
 import {
   PRIMER_DIA, cumplimiento, fechaValida, hayAnterior, haySiguiente, mover, rango, semanasDelMes
 } from '../dominio/historial.js';
 import { TIPOS, evaluarPeriodo, evaluarSemana, sinDato, vigentes } from '../dominio/objetivos.js';
+import { MOMENTOS, totalVerdura } from '../dominio/tablero.js';
 import AvisoError from './AvisoError.vue';
 import Icono from './Icono.vue';
+import IconoProteina from './IconoProteina.vue';
+import TarjetaProteina from './TarjetaProteina.vue';
 
 const { pacienteId, antes } = defineProps({
   pacienteId: { type: String, required: true },
@@ -22,7 +27,9 @@ const { pacienteId, antes } = defineProps({
   antes: { type: Function, default: null }
 });
 const { t } = useI18n();
-const { fechaLarga, fechaMedia, fechaCorta, mesLargo, diaCorto, diaLargo } = useFormato();
+const { fechaLarga, fechaMedia, fechaCorta, mesLargo, diaCorto, diaLargo, nombreProteina } = useFormato();
+const { describir } = useDetalle();
+cargarAlimentos().catch((e) => console.error(e)); // solo para los nombres del detalle
 const progreso = useProgreso();
 const ruta = useRoute();
 const router = useRouter();
@@ -60,7 +67,7 @@ const titulo = computed(() => {
 });
 
 const lectura = useEnvio();
-const datos = ref(null); // { desde, hasta, registros, versiones }
+const datos = ref(null); // { desde, hasta, registros, versiones, comidas }
 let peticion = 0;
 async function leer() {
   const [desde, hasta] = rango(vista.value, fecha.value);
@@ -68,9 +75,11 @@ async function leer() {
   lectura.error.value = '';
   try {
     await antes?.();
-    const [registros, versiones] = await Promise.all([leerRegistros(pacienteId, desde, hasta), leerObjetivos(pacienteId)]);
+    const [registros, versiones, comidas] = await Promise.all([
+      leerRegistros(pacienteId, desde, hasta), leerObjetivos(pacienteId), leerComidas(pacienteId, desde, hasta)
+    ]);
     // Si se ha cambiado de fecha mientras tanto, esta respuesta ya no sirve
-    if (esta === peticion) datos.value = { desde, hasta, registros, versiones };
+    if (esta === peticion) datos.value = { desde, hasta, registros, versiones, comidas };
   } catch (e) {
     if (esta === peticion) await lectura.enviar(() => { throw e; });
   }
@@ -82,7 +91,12 @@ const listo = computed(() => {
   return datos.value && datos.value.desde <= desde && datos.value.hasta >= hasta;
 });
 
-const valor = (dia, tipo) => datos.value.registros[dia]?.[tipo] ?? null;
+const comidaDe = (dia, momento) => datos.value.comidas.find((c) => c.fecha === dia && c.momento === momento);
+function valor(dia, tipo) {
+  const manual = datos.value.registros[dia]?.[tipo] ?? null;
+  if (tipo !== 'verdura') return manual;
+  return totalVerdura(manual, MOMENTOS.reduce((s, m) => s + (comidaDe(dia, m)?.raciones_verdura ?? 0), 0));
+}
 const objetivosDe = (l) => vigentes(datos.value.versiones, l);
 
 function enTexto(v, unidad) {
@@ -138,6 +152,16 @@ const ICONOS = { cumplido: 'hecho', no_cumplido: 'aviso', incompleto: 'duda', en
     <p v-else-if="!listo" class="secundario">{{ t('comun.cargando') }}</p>
 
     <template v-else-if="vista === 'dia'">
+      <ul class="comidas">
+        <li v-for="m in MOMENTOS" :key="m">
+          <h3>{{ t(`momento.${m}`) }}</h3>
+          <template v-if="comidaDe(fecha, m)">
+            <TarjetaProteina :proteina="comidaDe(fecha, m).proteina_id" comida />
+            <p v-for="(frase, i) in describir(comidaDe(fecha, m))" :key="i" class="secundario">{{ frase }}</p>
+          </template>
+          <p v-else class="secundario">{{ t('comida.sin_apuntar') }}</p>
+        </li>
+      </ul>
       <dl>
         <div v-for="f in filasDia" :key="f.id" class="linea">
           <dt>{{ t(`tipo.${f.id}`) }}<span class="secundario" :class="f.estado">{{ f.texto }}</span></dt>
@@ -173,6 +197,21 @@ const ICONOS = { cumplido: 'hecho', no_cumplido: 'aviso', incompleto: 'duda', en
           </td>
         </tr>
         <tr class="resultado"><td colspan="8" :class="f.estado">{{ f.texto }}</td></tr>
+      </tbody>
+      <tbody>
+        <tr v-for="m in MOMENTOS" :key="m" class="proteinas">
+          <th scope="row">{{ t(`momento.${m}`) }}</th>
+          <td v-for="d in dias" :key="d">
+            <template v-if="comidaDe(d, m)">
+              <IconoProteina v-if="comidaDe(d, m).proteina_id" :proteina="comidaDe(d, m).proteina_id" />
+              <Icono v-else nombre="hecho" />
+              <span class="solo-lector">{{ nombreProteina(comidaDe(d, m).proteina_id) }}</span>
+            </template>
+            <template v-else-if="d <= hoy">
+              <span aria-hidden="true">–</span><span class="solo-lector">{{ t('comida.sin_apuntar') }}</span>
+            </template>
+          </td>
+        </tr>
       </tbody>
     </table>
 
@@ -237,6 +276,11 @@ thead button { color: var(--berenjena); text-decoration: underline; text-underli
 thead strong { display: block; }
 .futuro { padding-top: 4px; color: var(--tinta-suave); }
 .resultado td { padding: 0 0 8px; border-bottom: 1px solid var(--linea); font-size: 0.875rem; line-height: 1.35; text-align: left; color: var(--tinta-suave); }
+
+.comidas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+.comidas h3 { margin-bottom: 4px; font-size: 1rem; }
+.comidas p { margin-top: 4px; overflow-wrap: anywhere; }
+.proteinas td svg { width: 28px; height: 28px; margin: 0 auto; }
 
 .mes tbody tr { border-bottom: 1px solid var(--linea); }
 .mes caption { padding-bottom: 8px; text-align: left; }

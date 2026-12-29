@@ -6,7 +6,7 @@ Si se corta la sesión, continuar por la primera fase sin marcar como publicada.
 |---|---|
 | 2. Objetivos y registro diario | publicada (29/12/2026) |
 | 3. Historial | publicada (29/12/2026) |
-| 4. Pauta y tablero | |
+| 4. Pauta y tablero | publicada (29/12/2026) |
 | 5. Medidas | |
 | 6. Platos y menús | |
 | 7. Cierre | |
@@ -73,3 +73,22 @@ Si se corta la sesión, continuar por la primera fase sin marcar como publicada.
 - Paciente: Hoy y Semana con datos reales, detalle opcional de cada comida, verdura de las comidas en el contador, y Menú con cantidades, desayuno, merienda, consejos y guía de alimentos.
 - Historial: comidas y total de verdura.
 - Quitar los datos de muestra.
+
+**Decisiones**
+- «Me lo he comido» sin detalle no suma verdura. Al abrir el detalle se propone 1 ración (decidido lo que `PLAN.md` 2.2 dejaba pendiente).
+- Si un cambio del tablero no se puede guardar, el tablero vuelve a lo guardado y se avisa: no queda en espera, porque los cambios siguientes dependen de él.
+- Sin pauta se puede registrar qué se come, pero no hay tarjetas ni resumen.
+- Semana enseña solo la semana actual. Las comidas de semanas pasadas se corrigen desde Hoy.
+- Al corregir la proteína se conserva el resto del detalle. Deshacer una comida con detalle pide confirmación.
+- El detalle no rellena la cantidad: enseña la de la pauta al lado, o «sin definir».
+- Objetivos y Pauta comparten `EditorVersiones.vue`.
+- El límite de 14 raciones lo comprueba `guardar_pauta`; saltándose la web, un nutricionista solo podría pasarlo en sus propios pacientes.
+
+**Hecho:** todo lo del plan. Funciona el ejemplo del lunes: tocaba pescado azul, se come huevo, se retira el último huevo previsto y se sugiere el pescado en su hueco.
+
+**Revisión independiente:** sin fallos de RLS. Encontró que una lectura pedida durante un guardado podía dejar en pantalla un tablero antiguo y guardarlo encima. Corregido y con tests, igual que: cerrar sesión perdiendo un cambio fallido, tarjetas de más al bajar la pauta, detalle perdido si fallaba el guardado y valor anterior anunciado por el lector de pantalla.
+
+**Qué probar**
+- Nutricionista: Pauta, guardar la plantilla, cambiar raciones y cantidades, y otra versión para la semana que viene.
+- Paciente: en Semana, colocar tarjetas y hacer el ejemplo del lunes; deshacerlo. En Hoy, apuntar una comida con detalle y ver el contador de verdura. Menú, en los dos idiomas.
+- La misma cuenta en el móvil y en el ordenador a la vez.

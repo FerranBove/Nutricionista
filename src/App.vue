@@ -34,7 +34,6 @@ watchEffect(() => {
   <a class="saltar" href="#contenido">{{ t('app.saltar') }}</a>
   <div class="app">
     <header class="cabecera">
-      <p v-if="ruta.meta.muestra" class="secundario muestra">{{ t('app.muestra') }}</p>
       <SelectorIdioma />
       <RouterLink v-if="usuario" class="perfil" :to="{ name: 'perfil' }"><Icono nombre="perfil" />{{ t('nav.perfil') }}</RouterLink>
     </header>
@@ -69,7 +68,6 @@ watchEffect(() => {
   padding: env(safe-area-inset-top) max(var(--margen), env(safe-area-inset-right)) 0
     max(var(--margen), env(safe-area-inset-left));
 }
-.muestra { margin-right: auto; }
 .perfil {
   display: flex;
   align-items: center;
@@ -102,7 +100,6 @@ main:focus { outline: none; }
 /* En ordenador la navegación sube a la cabecera */
 @media (min-width: 900px) {
   .app { display: grid; grid-template: auto 1fr / auto 1fr; }
-  .muestra { margin-right: 0; }
   .cabecera { grid-area: 1 / 2; justify-content: flex-end; gap: 24px; padding-right: calc(var(--lateral) - 8px); }
   main { grid-area: 2 / 1 / 3 / 3; padding-top: 24px; }
 }

@@ -9,6 +9,10 @@ export function useFormato() {
   const formato = (fecha, opciones) =>
     new Intl.DateTimeFormat(`${locale.value}-ES`, opciones).format(aDate(fecha));
 
+  const enIdioma = (fila, campo) => (locale.value === 'es' && fila[`${campo}_es`]) || fila[`${campo}_ca`];
+  const numero = (n) => new Intl.NumberFormat(`${locale.value}-ES`).format(n);
+  const conUnidad = (n, unidad) =>
+    unidad === 'unidad' ? t('cantidad.unidades', { n: numero(n) }, n) : `${numero(n)}\u00a0${unidad}`;
   const nombreProteina = (id) => t(`proteina.${id ?? 'ninguna'}`);
   const diaLargo = (fecha) => formato(fecha, { weekday: 'long' });
   const cortos = { ca: ['dl', 'dt', 'dc', 'dj', 'dv', 'ds', 'dg'], es: ['lu', 'ma', 'mi', 'ju', 'vi', 'sá', 'do'] };
@@ -16,7 +20,20 @@ export function useFormato() {
   return {
     nombreProteina,
     // Datos bilingües: si falta el castellano, se enseña el catalán
-    nombreDe: (fila) => (locale.value === 'es' && fila.nombre_es) || fila.nombre_ca,
+    nombreDe: (fila) => enIdioma(fila, 'nombre'),
+    enIdioma,
+    conUnidad,
+    // Una cantidad de la pauta. Sin ella, «sin definir»: nunca se inventa.
+    cantidad(c) {
+      if (!c) return t('cantidad.sin_definir');
+      const texto = conUnidad(c.cantidad, c.unidad);
+      return c.cantidad_cocido ? t('cantidad.con_cocido', { crudo: texto, cocido: conUnidad(c.cantidad_cocido, c.unidad) }) : texto;
+    },
+    intervalo(min, max) {
+      if (min && max) return t('cantidad.entre', { min: numero(min), max: numero(max) });
+      if (min || max) return t(min ? 'cantidad.minimo' : 'cantidad.maximo', { n: numero(min || max) });
+      return t('cantidad.sin_definir');
+    },
     diaLargo,
     diaCorto: (fecha) => cortos[locale.value][diaSemana(fecha) - 1],
     fechaLarga: (fecha, conAno = false) =>

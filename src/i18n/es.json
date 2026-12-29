@@ -1,7 +1,6 @@
 {
   "app": {
     "nombre": "NutricionistaApp",
-    "muestra": "Datos de muestra",
     "idioma": "Idioma",
     "saltar": "Ir al contenido"
   },
@@ -50,7 +49,11 @@
     "no_invitable": "Este paciente ya tiene acceso. Vuelve a abrir la ficha.",
     "no_encontrado": "No se ha encontrado. Puede que se haya borrado.",
     "sin_guardar": "Hay cambios que aún no se han guardado. Comprueba la conexión y vuelve a intentarlo.",
-    "semana_pasada": "No se pueden cambiar semanas que ya han pasado."
+    "semana_pasada": "No se pueden cambiar semanas que ya han pasado.",
+    "tablero_cambiado": "El tablero había cambiado en otro dispositivo. Ya lo ves al día: vuelve a hacer el cambio.",
+    "demasiadas_raciones": "Las raciones suman más de 14. Quita alguna.",
+    "faltan_datos": "Faltan datos. Vuelve a abrir la ficha.",
+    "tablero_sin_guardar": "El último cambio del tablero no se ha guardado: vuelve a hacerlo."
   },
   "acceso": {
     "entrar": "Entrar",
@@ -159,7 +162,8 @@
     "salir_texto": "Se perderán los cambios que has hecho.",
     "salir": "Salir sin guardar",
     "objetivos": "Objetivos",
-    "registros": "Registros"
+    "registros": "Registros",
+    "pauta": "Pauta"
   },
   "alimentos": {
     "buscar": "Escribe para buscar y añadir",
@@ -216,7 +220,9 @@
     "registrada": "{momento}: {proteina}, apuntado.",
     "deshecha": "Deshecho: ya no consta como comido.",
     "retirada": "Se ha quitado {proteina} de {hueco}.",
-    "retirada_sugerida": "Se ha quitado {proteina} de {hueco}. Puedes poner {sugerida}."
+    "retirada_sugerida": "Se ha quitado {proteina} de {hueco}. Puedes poner {sugerida}.",
+    "anadir_detalle": "Añadir detalle",
+    "cambiar_detalle": "Cambiar el detalle"
   },
   "hoy": {
     "semana_anterior": "Semana anterior",
@@ -238,7 +244,9 @@
     "si": "Sí",
     "no": "No",
     "sin_apuntar": "sin apuntar",
-    "valor": "{nombre}: {valor}"
+    "valor": "{nombre}: {valor}",
+    "de_comidas": "1 es de una comida detallada | {n} son de las comidas detalladas",
+    "ver_comida": "{nombre}: cambiar el detalle de la comida"
   },
   "objetivo": {
     "semana": {
@@ -301,17 +309,12 @@
     "exceso": "{n} de más"
   },
   "proximamente": {
-    "menu": "Aquí verás el menú que te publique tu nutricionista, con las cantidades.",
     "evolucion": "Aquí verás el peso y las medidas de cada visita.",
     "estado": "Todavía no está disponible.",
     "ir": "Ir a la semana"
   },
   "objetivos": {
     "plantilla_aviso": "Aún no tiene objetivos. Esta es la plantilla: cambia lo necesario y guárdala.",
-    "desde": "Valen a partir de",
-    "esta_semana": "Esta semana (lunes {fecha})",
-    "semana_que_viene": "La semana que viene (lunes {fecha})",
-    "desde_ayuda": "Las semanas anteriores no cambian.",
     "sentido": "Mínimo o máximo",
     "min": "Mínimo",
     "max": "Máximo",
@@ -320,13 +323,7 @@
     "dia": "al día",
     "semana": "a la semana",
     "dias_semana": "días a la semana",
-    "umbral": "con",
-    "usar_plantilla": "Volver a la plantilla",
-    "quitar_futura": "Quitar los del {fecha}",
-    "versiones": "Versiones guardadas: {fechas}",
-    "quitar_titulo": "¿Quieres quitar los objetivos del {fecha}?",
-    "quitar_texto": "Seguirán valiendo los que hay ahora. Lo que no hayas guardado se perderá.",
-    "quitar_accion": "Quitarlos"
+    "umbral": "con"
   },
   "historial": {
     "vista": "Qué quieres ver",
@@ -346,5 +343,88 @@
     "sin_objetivo": "Sin objetivo",
     "sin_nada": "Sin datos o sin objetivo",
     "cambiar": "Cambiar este día"
+  },
+  "versiones": {
+    "desde": "Vale a partir de",
+    "esta_semana": "Esta semana (lunes {fecha})",
+    "semana_que_viene": "La semana que viene (lunes {fecha})",
+    "desde_ayuda": "Las semanas anteriores no cambian.",
+    "usar_plantilla": "Volver a la plantilla",
+    "quitar": "Quitar los cambios del {fecha}",
+    "guardadas": "Versiones guardadas: {fechas}",
+    "quitar_titulo": "¿Quieres quitar los cambios del {fecha}?",
+    "quitar_texto": "Seguirá valiendo lo que hay ahora. Lo que no hayas guardado se perderá.",
+    "quitar_accion": "Quitarlos"
+  },
+  "pauta": {
+    "plantilla_aviso": "Aún no tiene pauta. Esta es la plantilla: cambia lo necesario y guárdala.",
+    "proteinas": "Raciones de proteína a la semana",
+    "proteinas_ayuda": "Son 14 comidas: comida y cena de siete días.",
+    "suma": "Suman {n} de {v}.",
+    "de_menos": "Quedará 1 comida libre. | Quedarán {n} comidas libres.",
+    "de_mas": "Sobra 1: así no se puede guardar. | Sobran {n}: así no se puede guardar.",
+    "por_comida": "En cada comida",
+    "verdura": "Verdura",
+    "aceite": "Aceite de oliva",
+    "entre": "Entre",
+    "y": "y",
+    "cantidades": "Cantidades",
+    "cantidades_ayuda": "Lo que dejes vacío saldrá como «sin definir».",
+    "cantidad": "cantidad",
+    "unidad": "Unidad",
+    "otro_alimento": "Otro alimento",
+    "anadir": "Añadir",
+    "grupo": "Grupo",
+    "texto": "Texto",
+    "anadir_grupo": "Añadir un grupo",
+    "consejos": "Consejos",
+    "consejo": "Consejo {n}",
+    "anadir_consejo": "Añadir un consejo",
+    "en_ca": "{campo} (catalán)",
+    "en_es": "{campo} (castellano)"
+  },
+  "unidad": {
+    "g": "gramos",
+    "ml": "mililitros",
+    "unidad": "unidades"
+  },
+  "cantidad": {
+    "sin_definir": "sin definir",
+    "crudo": "crudo",
+    "cocido": "cocido",
+    "con_cocido": "{crudo} crudo, {cocido} cocido",
+    "unidades": "1 unidad | {n} unidades",
+    "entre": "de {min} a {max} g por comida",
+    "minimo": "como mínimo {n} g por comida",
+    "maximo": "como máximo {n} g por comida"
+  },
+  "toma": {
+    "desayuno": "Desayuno",
+    "merienda": "Merienda"
+  },
+  "menu": {
+    "sin_pauta": "Aún no tienes pauta. Mientras tanto, puedes apuntar qué comes.",
+    "en_crudo": "Pesado en crudo, si no se dice otra cosa.",
+    "alimento": "Alimento",
+    "guia": "Guía de alimentos"
+  },
+  "detalle": {
+    "titulo": "Detalle de la comida",
+    "alimento": "Alimento",
+    "cantidad": "Cantidad",
+    "gramos": "Gramos",
+    "sin_concretar": "Sin concretar",
+    "ninguno": "Ninguno",
+    "segun_pauta": "Según la pauta: {cantidad}.",
+    "hidrato": "Hidrato",
+    "legumbre": "La legumbre ya cuenta como hidrato: no hace falta añadir otro.",
+    "pesado": "Pesado en",
+    "raciones": "raciones",
+    "raciones_n": "1 ración | {n} raciones",
+    "verdura_ayuda": "Estas raciones se suman al contador de verdura.",
+    "nota": "Nota",
+    "hecho": "Detalle apuntado.",
+    "deshacer_titulo": "¿Quieres deshacer esta comida?",
+    "deshacer_texto": "También se borrará el detalle que has apuntado."
   }
 }

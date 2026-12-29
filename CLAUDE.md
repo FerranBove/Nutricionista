@@ -135,6 +135,5 @@ create policy "Cada usuario gestiona lo suyo" on public.ejemplo
 - Fase 1 terminada y aprobada (29/12/2026).
 - Fases 2 a 7: ver `PROGRESO.md`.
 - Confirmación de email: debe estar desactivada en Supabase solo durante las pruebas.
-- Hoy y Semana siguen con datos ficticios de `src/composables/useMuestra.js`, avisados en pantalla con «Dades de mostra», hasta las fases 2 y 4.
 
 Mantener este archivo al día cuando cambie algo de lo anterior.

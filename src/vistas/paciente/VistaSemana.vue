@@ -1,37 +1,49 @@
 <script setup>
-import { computed, nextTick, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import AvisoError from '../../componentes/AvisoError.vue';
+import DialogoConfirmar from '../../componentes/DialogoConfirmar.vue';
 import Icono from '../../componentes/Icono.vue';
 import SelectorProteina from '../../componentes/SelectorProteina.vue';
 import TarjetaProteina from '../../componentes/TarjetaProteina.vue';
 import { anunciar } from '../../composables/useAnuncio.js';
 import { useComidas } from '../../composables/useComidas.js';
 import { useFormato } from '../../composables/useFormato.js';
-import { PROTEINAS, useMuestra } from '../../composables/useMuestra.js';
+import { hoy } from '../../composables/useHoy.js';
+import { useTablero } from '../../composables/useTablero.js';
 import { aDate, diasDeSemana, lunesDe } from '../../dominio/fechas.js';
+import { PROTEINAS } from '../../dominio/pauta.js';
 import { MOMENTOS, buscarHueco, resumen, sugerenciaDe } from '../../dominio/tablero.js';
 
 const { t } = useI18n();
 const { nombreProteina, nombreHueco, diaCorto, diaLargo, fechaMedia } = useFormato();
-const muestra = useMuestra();
-const { hoy } = muestra;
-const { aviso, comer, deshacer } = useComidas();
+const datos = useTablero();
+const { errorLectura } = datos;
+const dialogoDeshacer = ref(null);
+const { aviso, comer, deshacer } = useComidas(dialogoDeshacer);
 
 const lunes = computed(() => lunesDe(hoy.value));
-const tablero = computed(() => muestra.tablero(lunes.value));
+const leer = () => datos.leerSemana(lunes.value);
+watch(lunes, () => { seleccion.value = null; aviso.value = ''; leer(); });
+leer();
+const alVolver = () => { if (document.visibilityState === 'visible') leer(); };
+document.addEventListener('visibilitychange', alVolver);
+onBeforeUnmount(() => document.removeEventListener('visibilitychange', alVolver));
+
+const tablero = computed(() => datos.tablero(lunes.value));
 const dias = computed(() =>
   diasDeSemana(lunes.value).map((fecha) => ({
     fecha,
-    huecos: tablero.value.huecos.filter((h) => h.fecha === fecha)
+    huecos: (tablero.value?.huecos ?? []).filter((h) => h.fecha === fecha)
   }))
 );
-const filas = computed(() => PROTEINAS.map((id) => ({ id, ...resumen(tablero.value, id) })));
+const filas = computed(() => (tablero.value ? PROTEINAS.map((id) => ({ id, ...resumen(tablero.value, id) })) : []));
 const bandeja = computed(() => filas.value.filter((f) => f.porColocar > 0));
 
 // Selección: { clave } de un hueco o { proteina } de la bandeja
 const seleccion = ref(null);
 const huecoSel = computed(() =>
-  seleccion.value?.clave ? buscarHueco(tablero.value, seleccion.value.clave) : null
+  tablero.value && seleccion.value?.clave ? buscarHueco(tablero.value, seleccion.value.clave) : null
 );
 const enMano = computed(() => {
   if (seleccion.value?.proteina) return seleccion.value.proteina;
@@ -42,7 +54,7 @@ const esDestino = (h) => Boolean(enMano.value) && !h.comida && h.clave !== selec
 
 const ayuda = computed(() => {
   const h = huecoSel.value;
-  if (!seleccion.value) return bandeja.value.length ? '' : t('semana.todo_colocado');
+  if (!seleccion.value) return bandeja.value.length || !datos.pauta(lunes.value) ? '' : t('semana.todo_colocado');
   if (!h) return t('semana.ayuda_bandeja', { proteina: nombreProteina(enMano.value) });
   if (h.comida) return t('semana.ayuda_comida', { hueco: nombreHueco(h) });
   if (h.prevista) return t('semana.ayuda_mover', { proteina: nombreProteina(h.prevista) });
@@ -101,14 +113,14 @@ function llevar(destino) {
     const viajes = [[botonHueco(clave), destino.clave]];
     if (otra) viajes.push([botonHueco(destino.clave), clave]);
     movimiento = deslizar(viajes);
-    muestra.mover(clave, destino.clave);
+    datos.mover(clave, destino.clave);
   } else {
     movimiento = deslizar([[botonBandeja(proteina), destino.clave]]);
-    muestra.colocar(proteina, destino.clave);
+    datos.colocar(proteina, destino.clave);
   }
   seleccion.value = null;
-  const datos = { proteina: nombreProteina(llevada), hueco: nombreHueco(destino), otra: nombreProteina(otra) };
-  let texto = t(clave && otra ? 'semana.intercambiada' : 'semana.colocada', datos);
+  const nombres = { proteina: nombreProteina(llevada), hueco: nombreHueco(destino), otra: nombreProteina(otra) };
+  let texto = t(clave && otra ? 'semana.intercambiada' : 'semana.colocada', nombres);
   if (!clave && otra) texto += ` ${t('semana.devuelta', { proteina: nombreProteina(otra) })}`;
   anunciar(texto);
   movimiento.then(() => botonHueco(destino.clave)?.focus({ preventScroll: true }));
@@ -144,16 +156,30 @@ function sobreHueco(accion) {
   nextTick(() => botonHueco(h.clave)?.focus());
 }
 const comerPrevista = () => sobreHueco((h) => comer(h, h.prevista));
-const deshacerComida = () => sobreHueco(deshacer);
+async function deshacerComida() {
+  const h = huecoSel.value;
+  if (!(await deshacer(h))) return;
+  seleccion.value = null;
+  nextTick(() => botonHueco(h.clave)?.focus());
+}
 const dejarPendiente = () =>
   sobreHueco((h) => {
     aviso.value = '';
-    muestra.retirar(h.clave);
+    datos.retirar(h.clave);
     anunciar(t('semana.devuelta', { proteina: nombreProteina(h.prevista) }));
   });
 
 const selector = ref(null);
-const abrirSelector = () => selector.value.abrir(nombreHueco(huecoSel.value));
+let huecoElegido = null;
+function abrirSelector() {
+  huecoElegido = huecoSel.value;
+  selector.value.abrir(nombreHueco(huecoElegido));
+}
+function comerElegida(proteina) {
+  seleccion.value = null;
+  comer(huecoElegido, proteina);
+  nextTick(() => botonHueco(huecoElegido.clave)?.focus());
+}
 
 function etiquetaHueco(h) {
   const partes = [];
@@ -177,8 +203,13 @@ function etiquetaHueco(h) {
       {{ t('semana.rango', { desde: fechaMedia(dias[0].fecha), hasta: fechaMedia(dias[6].fecha) }) }}
     </p>
     <RouterLink class="enlace historial" :to="{ name: 'historial' }">{{ t('nav.historial') }}</RouterLink>
+    <AvisoError :clave="errorLectura" />
+    <button v-if="errorLectura" type="button" class="boton" @click="leer">{{ t('comun.reintentar') }}</button>
+    <p v-else-if="!tablero" class="secundario">{{ t('comun.cargando') }}</p>
+    <p v-else-if="!datos.pauta(lunes)" class="aviso">{{ t('menu.sin_pauta') }}</p>
     <p v-if="aviso" class="aviso">{{ aviso }}</p>
 
+    <template v-if="tablero">
     <section class="tablero" :aria-label="t('semana.tablero')">
       <div class="momentos" aria-hidden="true">
         <span v-for="m in MOMENTOS" :key="m">{{ t(`momento.${m}`) }}</span>
@@ -209,7 +240,7 @@ function etiquetaHueco(h) {
       </ol>
     </section>
 
-    <section class="bandeja" aria-labelledby="titulo-bandeja">
+    <section v-if="datos.pauta(lunes) || seleccion" class="bandeja" aria-labelledby="titulo-bandeja">
       <h2 id="titulo-bandeja" :class="{ 'solo-lector': seleccion }">{{ t('semana.por_colocar') }}</h2>
       <p v-if="ayuda">{{ ayuda }}</p>
       <ul v-if="verBandeja && bandeja.length" class="tarjetas">
@@ -245,7 +276,7 @@ function etiquetaHueco(h) {
       </div>
     </section>
 
-    <section class="resumen" aria-labelledby="titulo-resumen">
+    <section v-if="datos.pauta(lunes)" class="resumen" aria-labelledby="titulo-resumen">
       <h2 id="titulo-resumen">{{ t('semana.resumen') }}</h2>
       <div class="tabla" tabindex="0" role="region" aria-labelledby="titulo-resumen">
         <table>
@@ -276,8 +307,11 @@ function etiquetaHueco(h) {
         </table>
       </div>
     </section>
+    </template>
 
-    <SelectorProteina ref="selector" @elegir="(p) => sobreHueco((h) => comer(h, p))" />
+    <DialogoConfirmar ref="dialogoDeshacer" :titulo="t('detalle.deshacer_titulo')" :texto="t('detalle.deshacer_texto')"
+      :accion="t('comida.deshacer')" />
+    <SelectorProteina ref="selector" @elegir="comerElegida" />
   </div>
 </template>
 

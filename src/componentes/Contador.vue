@@ -9,9 +9,12 @@ const props = defineProps({
   tipo: { type: String, required: true },
   unidad: { type: String, required: true },
   progreso: { type: String, required: true },
-  estado: { type: String, default: '' }
+  estado: { type: String, default: '' },
+  // Lo que suman las comidas detalladas: no se resta desde aquí
+  anadido: { type: Number, default: 0 }
 });
-// null = sin apuntar
+const emit = defineEmits(['ver-comida']);
+// null = sin apuntar. Solo la parte apuntada a mano.
 const valor = defineModel({ type: Number, default: null });
 
 const { t, te } = useI18n();
@@ -20,23 +23,28 @@ const nombre = computed(() => t(`tipo.${props.tipo}`));
 const descripcion = computed(() =>
   te(`descripcion.${props.tipo}`) ? t(`descripcion.${props.tipo}`) : ''
 );
+const conComidas = (manual) => (props.anadido ? (manual ?? 0) + props.anadido : manual);
+const total = computed(() => conComidas(valor.value));
 function textoDe(v) {
   if (sinDato(v)) return t('contador.sin_apuntar');
   if (props.unidad === 'si_no') return t(v ? 'contador.si' : 'contador.no');
   return props.unidad === 'minutos' ? `${v} ${t('contador.min')}` : String(v);
 }
-const enPalabras = computed(() => textoDe(valor.value));
+const enPalabras = computed(() => textoDe(total.value));
 const icono = computed(
   () => ({ conseguido: 'hecho', al_limite: 'aviso', superado: 'aviso' })[props.estado]
 );
 
 function poner(nuevo) {
   valor.value = nuevo;
-  anunciar(t('contador.valor', { nombre: nombre.value, valor: textoDe(nuevo) }));
+  anunciar(t('contador.valor', { nombre: nombre.value, valor: textoDe(conComidas(nuevo)) }));
 }
 
 // Con aria-disabled y no disabled, para no perder el foco al llegar a cero
-const restar = () => { if (valor.value) poner(valor.value - 1); };
+function restar() {
+  if (valor.value) poner(valor.value - 1);
+  else if (props.anadido) emit('ver-comida');
+}
 const sumar = () => poner((valor.value ?? 0) + 1);
 // En iPhone, tocar un botón no siempre quita el foco del campo: se guarda al
 // escribir y al salir solo se corrige lo que no valga.
@@ -61,15 +69,16 @@ function escribirMinutos(e) {
     <div class="texto">
       <h3>{{ nombre }}</h3>
       <p v-if="descripcion" class="secundario">{{ descripcion }}</p>
+      <p v-if="anadido" class="secundario">{{ t('contador.de_comidas', { n: anadido }, anadido) }}</p>
       <p class="secundario progreso" :class="estado">
         <Icono v-if="icono" :nombre="icono" />{{ progreso }}
       </p>
     </div>
 
     <div v-if="unidad === 'veces'" class="mandos">
-      <button type="button" class="boton-icono" :aria-label="t('contador.restar', { nombre })"
-        :aria-disabled="!valor" @click="restar"><Icono nombre="menos" /></button>
-      <span class="cifra" aria-hidden="true">{{ valor ?? '–' }}</span>
+      <button type="button" class="boton-icono"
+        :aria-label="t(!valor && anadido ? 'contador.ver_comida' : 'contador.restar', { nombre })" :aria-disabled="!total || (!valor && !anadido)" @click="restar"><Icono nombre="menos" /></button>
+      <span class="cifra" aria-hidden="true">{{ total ?? '–' }}</span>
       <button type="button" class="boton-icono sumar" :aria-label="t('contador.sumar', { nombre })"
         @click="sumar"><Icono nombre="mas" /></button>
     </div>

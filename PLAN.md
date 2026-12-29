@@ -58,8 +58,7 @@ Plantilla inicial, editable para cada paciente:
 - Total = contador manual + raciones de las comidas detalladas. En pantalla se ve el total y de dónde sale («3, 1 de ellas de la comida»), para no apuntar dos veces.
 - El botón − solo resta de la parte manual. Si ya es 0, enlaza a la comida.
 - El resto de tipos solo usa el contador.
-
-- **Por decidir antes de la fase 4:** si «Lo he comido» sin más detalle suma 1 ración de verdura o ninguna.
+- «Lo he comido» sin más detalle no suma ninguna ración: sin dato no es cero, y sumarla sola haría apuntarla dos veces. Al abrir el detalle se propone 1.
 
 ### 2.3 Tablero semanal de proteínas
 14 huecos: comida y cena de 7 días. La pauta fija cuántas raciones de cada proteína tocan por semana.
@@ -80,6 +79,8 @@ Comportamiento:
 7. Se puede registrar una comida sin proteína. La prevista vuelve a por colocar.
 8. Huecos pasados sin registrar: se muestran como «sin apuntar» y permiten registrar. Su tarjeta cuenta como colocada y se puede mover.
 9. En huecos futuros se pueden mover tarjetas, pero no registrar comidas.
+
+Si la pauta de la semana en curso baja con el tablero ya iniciado, se retiran las tarjetas que sobran, empezando por el final de la semana.
 
 Invariante a comprobar en tests: si no hay exceso, `comidas + colocadas + por_colocar = pauta` para cada proteína.
 
@@ -144,7 +145,7 @@ Barra inferior: **Hoy · Semana · Menú · Evolución**. Perfil e idioma, arrib
    - Selector de día con acceso a días anteriores.
    - Comida y cena de hoy, con proteína prevista y «Lo he comido» / «Otra cosa».
    - Contadores − / + de los 9 tipos, con su objetivo y cómo va la semana. Cardio es solo un campo de minutos, con teclado numérico en el móvil y vacío si no hay nada apuntado. Fuerza es un interruptor.
-   - Guardado automático, con estado visible y opción de reintentar.
+   - Guardado automático, con estado visible y opción de reintentar. Los contadores se reintentan solos; un cambio del tablero que falla se deshace y se avisa para repetirlo, porque los siguientes dependen de él.
    - Detalle opcional de cada comida: proteína y cantidad, hidrato y cantidad, verdura en gramos y raciones, plato y nota.
 2. **Semana**
    - Tablero de 14 huecos y zona «Por colocar».
@@ -211,8 +212,8 @@ Nombres en español, sin tildes. Salvo que se indique, `id uuid` y `created_at`.
 **Registros**
 - `registros_diarios`: clave `paciente_id`, `fecha`, `tipo_id`; `valor` >= 0
 - `comidas`: `paciente_id`, `fecha`, `momento`, `proteina_id` (opcional), `alimento_proteina_id`, `cantidad_proteina`, `unidad_proteina`, `alimento_hidrato_id`, `cantidad_hidrato`, `estado_hidrato` (`crudo`, `cocido`), `verdura_g`, `raciones_verdura`, `plato_id`, `nota`. Único por paciente, fecha y momento.
-- `tablero_semanas`: clave `paciente_id`, `semana`; indica que la semana ya se ha iniciado, para no volver a copiar el menú encima
-- `tablero_huecos`: clave `paciente_id`, `fecha`, `momento`; `proteina_id`
+- `tablero_semanas`: clave `paciente_id`, `semana`; `version`, para que dos dispositivos no se pisen; indica que la semana ya se ha iniciado, para no volver a copiar el menú encima
+- `tablero_huecos`: clave `paciente_id`, `fecha`, `momento`; `proteina_id` (la que tocaba, aunque ya se haya comido otra), `sugerida_id`
 - `mediciones`: `paciente_id`, `fecha`, `peso_kg`, `cintura_max_cm`, `cintura_min_cm`, `cadera_cm`. Único por paciente y fecha. Al menos un valor.
 - `notas_consulta`: `paciente_id`, `texto`, `tratada`
 

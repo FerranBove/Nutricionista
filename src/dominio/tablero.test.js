@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  borrarRegistro, buscarHueco, claveHueco, colocar, crearTablero,
+  ajustar, borrarRegistro, buscarHueco, claveHueco, colocar, crearTablero,
   mover, registrar, resumen, retirar, sugerenciaDe
 } from './tablero.js';
 
@@ -27,6 +27,25 @@ describe('inicio de la semana', () => {
     const vacio = crearTablero(LUNES, PAUTA);
     expect(vacio.huecos).toHaveLength(14);
     expect(resumen(vacio, 'huevo').porColocar).toBe(4);
+  });
+});
+
+describe('cambio de pauta con la semana iniciada', () => {
+  it('quita las últimas tarjetas que sobran y la suma vuelve a cuadrar', () => {
+    const t = comer(nuevo(), claveHueco('2026-12-29', 'cena'), 'huevo');
+    const pauta = { ...PAUTA, huevo: 2, legumbre: 4 };
+    const r = ajustar({ ...t, pauta });
+    expect(r.huecos.filter((h) => h.prevista === 'huevo').map((h) => h.clave)).toEqual([claveHueco('2026-12-31', 'cena')]);
+    for (const [p, n] of Object.entries(pauta)) {
+      const { comidas, colocadas, porColocar } = resumen(r, p);
+      expect(comidas + colocadas + porColocar, p).toBe(n);
+    }
+  });
+  it('lo ya comido no se toca, y si no sobra nada es el mismo tablero', () => {
+    const t = comer(nuevo(), lunesComida, 'huevo');
+    const r = ajustar({ ...t, pauta: { ...PAUTA, huevo: 0 } });
+    expect(resumen(r, 'huevo')).toMatchObject({ comidas: 1, colocadas: 0, exceso: 1 });
+    expect(ajustar(t)).toBe(t);
   });
 });
 

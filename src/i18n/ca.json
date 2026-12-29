@@ -1,7 +1,6 @@
 {
   "app": {
     "nombre": "NutricionistaApp",
-    "muestra": "Dades de mostra",
     "idioma": "Idioma",
     "saltar": "Ves al contingut"
   },
@@ -50,7 +49,11 @@
     "no_invitable": "Aquest pacient ja té accés. Torna a obrir la fitxa.",
     "no_encontrado": "No s'ha trobat. Pot ser que s'hagi esborrat.",
     "sin_guardar": "Hi ha canvis que encara no s'han desat. Comprova la connexió i torna-ho a provar.",
-    "semana_pasada": "No es poden canviar setmanes que ja han passat."
+    "semana_pasada": "No es poden canviar setmanes que ja han passat.",
+    "tablero_cambiado": "El tauler havia canviat en un altre dispositiu. Ja el veus al dia: torna a fer el canvi.",
+    "demasiadas_raciones": "Les racions sumen més de 14. Treu-ne alguna.",
+    "faltan_datos": "Falten dades. Torna a obrir la fitxa.",
+    "tablero_sin_guardar": "L'últim canvi del tauler no s'ha desat: torna'l a fer."
   },
   "acceso": {
     "entrar": "Entra",
@@ -159,7 +162,8 @@
     "salir_texto": "Es perdran els canvis que has fet.",
     "salir": "Surt sense desar",
     "objetivos": "Objectius",
-    "registros": "Registres"
+    "registros": "Registres",
+    "pauta": "Pauta"
   },
   "alimentos": {
     "buscar": "Escriu per buscar i afegir",
@@ -216,7 +220,9 @@
     "registrada": "{momento}: {proteina}, apuntat.",
     "deshecha": "Desfet: ja no consta com a menjat.",
     "retirada": "S'ha tret {proteina} de {hueco}.",
-    "retirada_sugerida": "S'ha tret {proteina} de {hueco}. Hi pots posar {sugerida}."
+    "retirada_sugerida": "S'ha tret {proteina} de {hueco}. Hi pots posar {sugerida}.",
+    "anadir_detalle": "Afegeix-hi detall",
+    "cambiar_detalle": "Canvia el detall"
   },
   "hoy": {
     "semana_anterior": "Setmana anterior",
@@ -238,7 +244,9 @@
     "si": "Sí",
     "no": "No",
     "sin_apuntar": "sense apuntar",
-    "valor": "{nombre}: {valor}"
+    "valor": "{nombre}: {valor}",
+    "de_comidas": "1 és d'un àpat detallat | {n} són dels àpats detallats",
+    "ver_comida": "{nombre}: canvia el detall de l'àpat"
   },
   "objetivo": {
     "semana": {
@@ -301,17 +309,12 @@
     "exceso": "{n} de més"
   },
   "proximamente": {
-    "menu": "Aquí veuràs el menú que et publiqui el teu nutricionista, amb les quantitats.",
     "evolucion": "Aquí veuràs el pes i les mides de cada visita.",
     "estado": "Encara no està disponible.",
     "ir": "Ves a la setmana"
   },
   "objetivos": {
     "plantilla_aviso": "Encara no té objectius. Aquesta és la plantilla: canvia el que calgui i desa-la.",
-    "desde": "Valen a partir de",
-    "esta_semana": "Aquesta setmana (dilluns {fecha})",
-    "semana_que_viene": "La setmana que ve (dilluns {fecha})",
-    "desde_ayuda": "Les setmanes anteriors no canvien.",
     "sentido": "Mínim o màxim",
     "min": "Mínim",
     "max": "Màxim",
@@ -320,13 +323,7 @@
     "dia": "al dia",
     "semana": "a la setmana",
     "dias_semana": "dies a la setmana",
-    "umbral": "amb",
-    "usar_plantilla": "Torna a la plantilla",
-    "quitar_futura": "Treu els del {fecha}",
-    "versiones": "Versions desades: {fechas}",
-    "quitar_titulo": "Vols treure els objectius del {fecha}?",
-    "quitar_texto": "Continuaran valent els que hi ha ara. El que no hagis desat es perdrà.",
-    "quitar_accion": "Treu-los"
+    "umbral": "amb"
   },
   "historial": {
     "vista": "Què vols veure",
@@ -346,5 +343,88 @@
     "sin_objetivo": "Sense objectiu",
     "sin_nada": "Sense dades o sense objectiu",
     "cambiar": "Canvia aquest dia"
+  },
+  "versiones": {
+    "desde": "Val a partir de",
+    "esta_semana": "Aquesta setmana (dilluns {fecha})",
+    "semana_que_viene": "La setmana que ve (dilluns {fecha})",
+    "desde_ayuda": "Les setmanes anteriors no canvien.",
+    "usar_plantilla": "Torna a la plantilla",
+    "quitar": "Treu els canvis del {fecha}",
+    "guardadas": "Versions desades: {fechas}",
+    "quitar_titulo": "Vols treure els canvis del {fecha}?",
+    "quitar_texto": "Seguirà valent el que hi ha ara. El que no hagis desat es perdrà.",
+    "quitar_accion": "Treu-los"
+  },
+  "pauta": {
+    "plantilla_aviso": "Encara no té pauta. Aquesta és la plantilla: canvia el que calgui i desa-la.",
+    "proteinas": "Racions de proteïna a la setmana",
+    "proteinas_ayuda": "Són 14 àpats: dinar i sopar de set dies.",
+    "suma": "Sumen {n} de {v}.",
+    "de_menos": "Quedarà 1 àpat lliure. | Quedaran {n} àpats lliures.",
+    "de_mas": "En sobra 1: així no es pot desar. | En sobren {n}: així no es pot desar.",
+    "por_comida": "A cada àpat",
+    "verdura": "Verdura",
+    "aceite": "Oli d'oliva",
+    "entre": "Entre",
+    "y": "i",
+    "cantidades": "Quantitats",
+    "cantidades_ayuda": "El que deixis buit sortirà com a «sense definir».",
+    "cantidad": "quantitat",
+    "unidad": "Unitat",
+    "otro_alimento": "Un altre aliment",
+    "anadir": "Afegeix",
+    "grupo": "Grup",
+    "texto": "Text",
+    "anadir_grupo": "Afegeix un grup",
+    "consejos": "Consells",
+    "consejo": "Consell {n}",
+    "anadir_consejo": "Afegeix un consell",
+    "en_ca": "{campo} (català)",
+    "en_es": "{campo} (castellà)"
+  },
+  "unidad": {
+    "g": "grams",
+    "ml": "mil·lilitres",
+    "unidad": "unitats"
+  },
+  "cantidad": {
+    "sin_definir": "sense definir",
+    "crudo": "cru",
+    "cocido": "cuit",
+    "con_cocido": "{crudo} cru, {cocido} cuit",
+    "unidades": "1 unitat | {n} unitats",
+    "entre": "de {min} a {max} g per àpat",
+    "minimo": "com a mínim {n} g per àpat",
+    "maximo": "com a màxim {n} g per àpat"
+  },
+  "toma": {
+    "desayuno": "Esmorzar",
+    "merienda": "Berenar"
+  },
+  "menu": {
+    "sin_pauta": "Encara no tens pauta. Mentrestant, pots apuntar què menges.",
+    "en_crudo": "Pesat en cru, si no es diu una altra cosa.",
+    "alimento": "Aliment",
+    "guia": "Guia d'aliments"
+  },
+  "detalle": {
+    "titulo": "Detall de l'àpat",
+    "alimento": "Aliment",
+    "cantidad": "Quantitat",
+    "gramos": "Grams",
+    "sin_concretar": "Sense concretar",
+    "ninguno": "Cap",
+    "segun_pauta": "Segons la pauta: {cantidad}.",
+    "hidrato": "Hidrat",
+    "legumbre": "El llegum ja compta com a hidrat: no cal afegir-ne cap més.",
+    "pesado": "Pesat en",
+    "raciones": "racions",
+    "raciones_n": "1 ració | {n} racions",
+    "verdura_ayuda": "Aquestes racions se sumen al comptador de verdura.",
+    "nota": "Nota",
+    "hecho": "Detall apuntat.",
+    "deshacer_titulo": "Vols desfer aquest àpat?",
+    "deshacer_texto": "També s'esborrarà el detall que hi has apuntat."
   }
 }

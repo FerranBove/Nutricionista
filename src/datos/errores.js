@@ -34,7 +34,12 @@ const POR_MENSAJE = {
   paciente_no_encontrado: 'no_encontrado',
   sin_cambios: 'no_encontrado',
   sin_guardar: 'sin_guardar',
-  semana_pasada: 'semana_pasada'
+  semana_pasada: 'semana_pasada',
+  tablero_cambiado: 'tablero_cambiado',
+  tablero_sin_guardar: 'tablero_sin_guardar',
+  tablero_no_valido: 'generico',
+  demasiadas_raciones: 'demasiadas_raciones',
+  faltan_datos: 'faltan_datos'
 };
 
 export const esDeRed = (e) =>

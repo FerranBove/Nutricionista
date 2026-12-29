@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { PROTEINAS } from '../composables/useMuestra.js';
+import { PROTEINAS } from '../dominio/pauta.js';
 import TarjetaProteina from './TarjetaProteina.vue';
 
 const emit = defineEmits(['elegir']);
