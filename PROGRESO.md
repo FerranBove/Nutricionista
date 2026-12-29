@@ -92,3 +92,11 @@ Si se corta la sesión, continuar por la primera fase sin marcar como publicada.
 - Nutricionista: Pauta, guardar la plantilla, cambiar raciones y cantidades, y otra versión para la semana que viene.
 - Paciente: en Semana, colocar tarjetas y hacer el ejemplo del lunes; deshacerlo. En Hoy, apuntar una comida con detalle y ver el contador de verdura. Menú, en los dos idiomas.
 - La misma cuenta en el móvil y en el ordenador a la vez.
+
+## Fase 5. Medidas
+
+**Plan**
+- Migración: `mediciones`, que escribe solo el nutricionista y lee el paciente. En un push anterior al de las pantallas.
+- Nutricionista: pestaña Medidas (alta, corrección y borrado) y pestaña Resumen (cumplimiento desde la última medición y última evolución).
+- Paciente: Evolución, con una gráfica por medida y una tabla con la diferencia respecto a la anterior y a la primera, en color neutro.
+- `chart.js`, previsto en `PLAN.md`, se descarga solo al abrir una gráfica.
