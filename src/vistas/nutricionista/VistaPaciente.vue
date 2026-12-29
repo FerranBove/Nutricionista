@@ -1,6 +1,7 @@
 <script setup>
-import { ref } from 'vue';
+import { nextTick, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRoute } from 'vue-router';
 import AvisoError from '../../componentes/AvisoError.vue';
 import Icono from '../../componentes/Icono.vue';
 import { useEnvio } from '../../composables/useEnvio.js';
@@ -12,8 +13,10 @@ import { edad, nombreCompleto } from '../../dominio/pacientes.js';
 const { id } = defineProps({ id: { type: String, required: true } });
 const PESTANAS = [
   ['ficha', 'ficha.datos'],
+  ['ficha_resumen', 'ficha.resumen'],
   ['ficha_objetivos', 'ficha.objetivos'],
   ['ficha_pauta', 'ficha.pauta'],
+  ['ficha_medidas', 'ficha.medidas'],
   ['ficha_registros', 'ficha.registros'],
   ['ficha_acceso', 'ficha.acceso']
 ];
@@ -26,6 +29,14 @@ const cargar = () => enviar(async () => { fila.value = await leerFicha(id); });
 // Tras guardar: se refrescan la ficha y la lista de la izquierda
 const refrescar = () => Promise.all([cargar(), lista.cargar()]);
 cargar();
+
+// En el móvil no caben todas las pestañas: la abierta, siempre a la vista
+const ruta = useRoute();
+const pestanas = ref(null);
+watch([() => ruta.name, pestanas], async () => {
+  await nextTick();
+  pestanas.value?.querySelector('[aria-current="page"]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+});
 </script>
 
 <template>
@@ -41,7 +52,7 @@ cargar();
       <span><strong>{{ t('ficha.otras_alergias') }}:</strong> {{ fila.otras_alergias }}</span>
     </p>
     <AvisoError :clave="error" />
-    <nav :aria-label="t('ficha.pestanas')">
+    <nav ref="pestanas" :aria-label="t('ficha.pestanas')">
       <RouterLink v-for="[nombre, clave] in PESTANAS" :key="nombre" :to="{ name: nombre, params: { id } }">{{ t(clave) }}</RouterLink>
     </nav>
     <RouterView v-slot="{ Component }">

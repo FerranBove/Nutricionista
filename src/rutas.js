@@ -12,15 +12,17 @@ import VistaRegistro from './vistas/acceso/VistaRegistro.vue';
 import VistaSinInvitacion from './vistas/acceso/VistaSinInvitacion.vue';
 import FormularioFicha from './vistas/nutricionista/FormularioFicha.vue';
 import FichaAcceso from './vistas/nutricionista/FichaAcceso.vue';
+import FichaMedidas from './vistas/nutricionista/FichaMedidas.vue';
 import FichaObjetivos from './vistas/nutricionista/FichaObjetivos.vue';
 import FichaPauta from './vistas/nutricionista/FichaPauta.vue';
 import FichaRegistros from './vistas/nutricionista/FichaRegistros.vue';
+import FichaResumen from './vistas/nutricionista/FichaResumen.vue';
 import VistaPaciente from './vistas/nutricionista/VistaPaciente.vue';
 import VistaPacientes from './vistas/nutricionista/VistaPacientes.vue';
+import VistaEvolucion from './vistas/paciente/VistaEvolucion.vue';
 import VistaHistorial from './vistas/paciente/VistaHistorial.vue';
 import VistaHoy from './vistas/paciente/VistaHoy.vue';
 import VistaMenu from './vistas/paciente/VistaMenu.vue';
-import VistaProximamente from './vistas/paciente/VistaProximamente.vue';
 import VistaSemana from './vistas/paciente/VistaSemana.vue';
 
 // meta.para: quién puede verla (dominio/acceso.js). meta.titulo: clave de i18n.
@@ -46,7 +48,7 @@ export const rutas = createRouter({
     { path: '/semana', name: 'semana', component: VistaSemana, meta: paciente('nav.semana') },
     { path: '/historial', name: 'historial', component: VistaHistorial, meta: paciente('nav.historial') },
     { path: '/menu', name: 'menu', component: VistaMenu, meta: paciente('nav.menu') },
-    { path: '/evolucion', name: 'evolucion', component: VistaProximamente, props: { seccion: 'evolucion' }, meta: paciente('nav.evolucion') },
+    { path: '/evolucion', name: 'evolucion', component: VistaEvolucion, meta: paciente('nav.evolucion') },
 
     {
       path: '/pacientes', name: 'pacientes', component: VistaPacientes, meta: nutricionista,
@@ -56,8 +58,10 @@ export const rutas = createRouter({
           path: ':id', component: VistaPaciente, props: true,
           children: [
             { path: '', name: 'ficha', component: FormularioFicha },
+            { path: 'resumen', name: 'ficha_resumen', component: FichaResumen },
             { path: 'objetivos', name: 'ficha_objetivos', component: FichaObjetivos },
             { path: 'pauta', name: 'ficha_pauta', component: FichaPauta },
+            { path: 'medidas', name: 'ficha_medidas', component: FichaMedidas },
             { path: 'registros', name: 'ficha_registros', component: FichaRegistros },
             { path: 'acceso', name: 'ficha_acceso', component: FichaAcceso }
           ]

@@ -41,6 +41,25 @@ export const puntos = (mediciones, medida) =>
     .map((m) => ({ fecha: m.fecha, valor: m[medida] }))
     .toSorted((a, b) => a.fecha.localeCompare(b.fecha));
 
+// Qué fechas se escriben bajo una gráfica de `ancho` píxeles: la primera, la última y las
+// que queden al menos a `minimo` píxeles de sus vecinas. `dias`: números, en orden.
+export function etiquetasEje(dias, ancho, minimo) {
+  const ultimo = dias.at(-1);
+  const escala = ancho / (ultimo - dias[0]);
+  const elegidos = [dias[0]];
+  for (const d of dias.slice(1, -1)) {
+    if ((d - elegidos.at(-1)) * escala >= minimo && (ultimo - d) * escala >= minimo) elegidos.push(d);
+  }
+  return [...elegidos, ultimo];
+}
+
+// La medición desde la que se resume: la última con alguna semana entera ya terminada.
+// Así, en plena visita, la que se acaba de apuntar no deja el resumen vacío.
+export const medicionDeResumen = (fechas, hoy) => {
+  const orden = fechas.toSorted();
+  return orden.findLast((f) => semanasDesde(f, hoy, 1).length) ?? orden.at(-1) ?? null;
+};
+
 // Las semanas enteras ya terminadas desde un día: la que lo contiene no cuenta,
 // salvo que sea lunes. Como mucho, las últimas `maximo`.
 export function semanasDesde(fecha, hoy, maximo = 26) {

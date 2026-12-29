@@ -7,7 +7,7 @@ Si se corta la sesión, continuar por la primera fase sin marcar como publicada.
 | 2. Objetivos y registro diario | publicada (29/12/2026) |
 | 3. Historial | publicada (29/12/2026) |
 | 4. Pauta y tablero | publicada (29/12/2026) |
-| 5. Medidas | |
+| 5. Medidas | publicada (29/12/2026) |
 | 6. Platos y menús | |
 | 7. Cierre | |
 
@@ -100,3 +100,20 @@ Si se corta la sesión, continuar por la primera fase sin marcar como publicada.
 - Nutricionista: pestaña Medidas (alta, corrección y borrado) y pestaña Resumen (cumplimiento desde la última medición y última evolución).
 - Paciente: Evolución, con una gráfica por medida y una tabla con la diferencia respecto a la anterior y a la primera, en color neutro.
 - `chart.js`, previsto en `PLAN.md`, se descarga solo al abrir una gráfica.
+
+**Decisiones**
+- Cuatro gráficas pequeñas, una por medida, en lugar de una con dos escalas. Solo salen si hay dos valores o más.
+- Una medición por día. Si falta una medida, se compara con la última vez que sí se tomó.
+- El Resumen cuenta semanas enteras y terminadas desde la última medición, como mucho 26. Si desde esa medición aún no ha terminado ninguna, parte de la anterior: así no queda vacío al apuntar la de hoy en plena visita. Sin mediciones, las 4 últimas.
+- En el Resumen, una semana sin nada apuntado cuenta como «Falten dades»; en el mes sale «–». La regla es la misma.
+- `chart.js` va en un archivo aparte (160 kB) que se descarga al abrir una gráfica. Si falla, queda la tabla.
+
+**Hecho:** todo lo del plan. Las notas del paciente se añaden al Resumen en la fase 7.
+
+**Revisión independiente:** sin fallos graves ni de RLS. Corregido: lo escrito durante un guardado se perdía, la lista podía quedar sin la medición recién guardada, el error al borrar no se veía en el móvil, las fechas de la gráfica se pisaban y otros detalles de foco, lector de pantalla y apóstrofos en catalán («de l'1», «de l'11»).
+
+**Pendiente:** probar la gráfica en un iPhone y en un Android reales (fase 7).
+
+**Qué probar**
+- Nutricionista: Mesures, apuntar tres mediciones con fechas distintas, corregir una y borrar otra. Después, Resum.
+- Paciente: Evolució, en móvil y ordenador, y en los dos idiomas.

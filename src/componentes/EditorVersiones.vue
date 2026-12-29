@@ -22,7 +22,7 @@ const { formulario, leer, guardar, quitar, rellenar } = defineProps({
   avisoPlantilla: { type: String, required: true }
 });
 const { t } = useI18n();
-const { fechaMedia } = useFormato();
+const { fechaMedia, delDia } = useFormato();
 
 const esteLunes = computed(() => lunesDe(hoy.value));
 const siguiente = computed(() => sumarDias(esteLunes.value, 7));
@@ -98,13 +98,13 @@ async function quitarFutura() {
     <BarraGuardar :error="envio.error.value" :enviando="envio.enviando.value" :sucio="sucio" :guardado="guardado">
       <button type="button" class="boton" @click="rellenar(null)">{{ t('versiones.usar_plantilla') }}</button>
       <button v-if="hayFutura" type="button" class="boton" :disabled="envio.enviando.value" @click="quitarFutura">
-        {{ t('versiones.quitar', { fecha: fechaMedia(siguiente) }) }}
+        {{ t('versiones.quitar', { fecha: delDia(siguiente) }) }}
       </button>
     </BarraGuardar>
     <p v-if="fechas.length" class="secundario">
       {{ t('versiones.guardadas', { fechas: fechas.map((d) => `${fechaMedia(d)} ${d.slice(0, 4)}`).join(' · ') }) }}
     </p>
-    <DialogoConfirmar ref="dialogoQuitar" :titulo="t('versiones.quitar_titulo', { fecha: fechaMedia(siguiente) })"
+    <DialogoConfirmar ref="dialogoQuitar" :titulo="t('versiones.quitar_titulo', { fecha: delDia(siguiente) })"
       :texto="t('versiones.quitar_texto')" :accion="t('versiones.quitar_accion')" />
     <DialogoSinGuardar ref="dialogo" />
   </form>

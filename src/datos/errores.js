@@ -37,6 +37,7 @@ const POR_MENSAJE = {
   semana_pasada: 'semana_pasada',
   tablero_cambiado: 'tablero_cambiado',
   tablero_sin_guardar: 'tablero_sin_guardar',
+  medicion_repetida: 'medicion_repetida',
   tablero_no_valido: 'generico',
   demasiadas_raciones: 'demasiadas_raciones',
   faltan_datos: 'faltan_datos'

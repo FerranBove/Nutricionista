@@ -25,6 +25,7 @@ it('nadie más las ve ni las toca', async () => {
   await medir(NUTRI, FICHA_A, f.hoy);
   for (const otro of [PAC_B, NUTRI_2, NUEVO]) {
     expect(await filas(otro, 'select 1 from mediciones')).toEqual([]);
+    expect(await afectadas(otro, 'update mediciones set peso_kg = 60')).toBe(0);
     expect(await afectadas(otro, 'delete from mediciones')).toBe(0);
     await expect(medir(otro, FICHA_A, '2026-01-01')).rejects.toThrow(RLS);
   }

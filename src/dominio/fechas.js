@@ -12,6 +12,12 @@ export function aDate(fecha) {
   return new Date(a, m - 1, d, 12);
 }
 
+// Con «de» o «a» y artículo: «del 5…», «al 5…». En catalán, el 1 y el 11 se apostrofan.
+export function conArticulo(idioma, preposicion, fecha, texto) {
+  const apostrofo = idioma === 'ca' && ['01', '11'].includes(fecha.slice(8));
+  return apostrofo ? `${preposicion} l'${texto}` : `${preposicion === 'de' ? 'del' : 'al'} ${texto}`;
+}
+
 export function sumarDias(fecha, dias) {
   const date = aDate(fecha);
   date.setDate(date.getDate() + dias);

@@ -27,7 +27,7 @@ const { pacienteId, antes } = defineProps({
   antes: { type: Function, default: null }
 });
 const { t } = useI18n();
-const { fechaLarga, fechaMedia, fechaCorta, mesLargo, diaCorto, diaLargo, nombreProteina } = useFormato();
+const { fechaLarga, delDia, alDia, mayuscula, fechaCorta, mesLargo, diaCorto, diaLargo, nombreProteina } = useFormato();
 const { describir } = useDetalle();
 cargarAlimentos().catch((e) => console.error(e)); // solo para los nombres del detalle
 const progreso = useProgreso();
@@ -62,7 +62,7 @@ const titulo = computed(() => {
   const domingo = sumarDias(lunes.value, 6);
   const cruza = lunes.value.slice(0, 4) !== domingo.slice(0, 4);
   return t('semana.rango', {
-    desde: fechaMedia(lunes.value), hasta: fechaMedia(domingo, cruza || deOtroAno(domingo))
+    desde: mayuscula(delDia(lunes.value)), hasta: alDia(domingo, cruza || deOtroAno(domingo))
   });
 });
 
@@ -222,7 +222,7 @@ const ICONOS = { cumplido: 'hecho', no_cumplido: 'aviso', incompleto: 'duda', en
           <tr>
             <th scope="col"><span class="solo-lector">{{ t('historial.tipo') }}</span></th>
             <th v-for="l in semanas" :key="l" scope="col">
-              <button v-if="l <= hoy && l >= PRIMER_DIA" type="button" :aria-label="t('historial.semana_del', { fecha: fechaMedia(l) })"
+              <button v-if="l <= hoy && l >= PRIMER_DIA" type="button" :aria-label="t('historial.semana_del', { fecha: delDia(l) })"
                 @click="entrar('semana', l)">{{ fechaCorta(l) }}</button>
               <span v-else class="futuro">{{ fechaCorta(l) }}</span>
             </th>

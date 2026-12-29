@@ -53,7 +53,8 @@
     "tablero_cambiado": "El tauler havia canviat en un altre dispositiu. Ja el veus al dia: torna a fer el canvi.",
     "demasiadas_raciones": "Les racions sumen més de 14. Treu-ne alguna.",
     "faltan_datos": "Falten dades. Torna a obrir la fitxa.",
-    "tablero_sin_guardar": "L'últim canvi del tauler no s'ha desat: torna'l a fer."
+    "tablero_sin_guardar": "L'últim canvi del tauler no s'ha desat: torna'l a fer.",
+    "medicion_repetida": "Aquest dia ja té una medició. Corregeix-la a la llista."
   },
   "acceso": {
     "entrar": "Entra",
@@ -163,7 +164,9 @@
     "salir": "Surt sense desar",
     "objetivos": "Objectius",
     "registros": "Registres",
-    "pauta": "Pauta"
+    "pauta": "Pauta",
+    "resumen": "Resum",
+    "medidas": "Mesures"
   },
   "alimentos": {
     "buscar": "Escriu per buscar i afegir",
@@ -279,7 +282,7 @@
   },
   "semana": {
     "titulo": "Setmana",
-    "rango": "Del {desde} al {hasta}",
+    "rango": "{desde} {hasta}",
     "tablero": "Tauler de proteïnes",
     "por_colocar": "Per col·locar",
     "todo_colocado": "Ho tens tot col·locat. Toca una targeta per moure-la.",
@@ -308,11 +311,6 @@
     "de": "{n} de {v}",
     "exceso": "{n} de més"
   },
-  "proximamente": {
-    "evolucion": "Aquí veuràs el pes i les mides de cada visita.",
-    "estado": "Encara no està disponible.",
-    "ir": "Ves a la setmana"
-  },
   "objetivos": {
     "plantilla_aviso": "Encara no té objectius. Aquesta és la plantilla: canvia el que calgui i desa-la.",
     "sentido": "Mínim o màxim",
@@ -333,7 +331,7 @@
     "anterior": "Anterior",
     "siguiente": "Següent",
     "tipo": "Què",
-    "semana_del": "Setmana del {fecha}",
+    "semana_del": "Setmana {fecha}",
     "mes_ayuda": "Cada columna és una setmana, amb la data del dilluns.",
     "cumplido": "Complert",
     "no_cumplido": "No complert",
@@ -350,9 +348,9 @@
     "semana_que_viene": "La setmana que ve (dilluns {fecha})",
     "desde_ayuda": "Les setmanes anteriors no canvien.",
     "usar_plantilla": "Torna a la plantilla",
-    "quitar": "Treu els canvis del {fecha}",
+    "quitar": "Treu els canvis {fecha}",
     "guardadas": "Versions desades: {fechas}",
-    "quitar_titulo": "Vols treure els canvis del {fecha}?",
+    "quitar_titulo": "Vols treure els canvis {fecha}?",
     "quitar_texto": "Seguirà valent el que hi ha ara. El que no hagis desat es perdrà.",
     "quitar_accion": "Treu-los"
   },
@@ -426,5 +424,39 @@
     "hecho": "Detall apuntat.",
     "deshacer_titulo": "Vols desfer aquest àpat?",
     "deshacer_texto": "També s'esborrarà el detall que hi has apuntat."
+  },
+  "medida": {
+    "peso_kg": "Pes",
+    "cintura_max_cm": "Cintura màxima",
+    "cintura_min_cm": "Cintura mínima",
+    "cadera_cm": "Maluc"
+  },
+  "medidas": {
+    "ninguna": "Encara no hi ha cap medició.",
+    "tabla": "Medicions, de la més recent a la més antiga",
+    "medida": "Mesura",
+    "valor": "Valor",
+    "anterior": "Des de l'anterior",
+    "primera": "Des de la primera",
+    "quien": "Les mesures les apunta el teu nutricionista a cada visita.",
+    "nueva": "Nova medició",
+    "corregir": "Corregeix la medició",
+    "fecha": "Data",
+    "corregir_de": "Corregeix la {fecha}",
+    "borrar_de": "Esborra la {fecha}",
+    "borrar": "Esborra",
+    "borrar_titulo": "Vols esborrar la medició {fecha}?",
+    "borrar_texto": "No es pot desfer.",
+    "lista": "Medicions apuntades"
+  },
+  "resumen": {
+    "cumplimiento": "Objectius per setmanes",
+    "sin_semanas": "Encara no ha acabat cap setmana sencera des de la medició {fecha}.",
+    "desde_medicion": "Des de la medició {fecha}: 1 setmana sencera, a partir {desde}. | Des de la medició {fecha}: {n} setmanes senceres, a partir {desde}.",
+    "sin_medicion": "Encara no hi ha medicions. Última setmana sencera, a partir {desde}. | Encara no hi ha medicions. Últimes {n} setmanes senceres, a partir {desde}.",
+    "sin_objetivos": "En aquestes setmanes no tenia objectius.",
+    "ultima": "Última medició",
+    "respecto_anterior": "{n} des de l'anterior",
+    "recortado": "Última setmana sencera, a partir {desde}. | Últimes {n} setmanes senceres, a partir {desde}. La medició {fecha} és anterior."
   }
 }

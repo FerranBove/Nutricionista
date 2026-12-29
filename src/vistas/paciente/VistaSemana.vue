@@ -16,7 +16,7 @@ import { PROTEINAS } from '../../dominio/pauta.js';
 import { MOMENTOS, buscarHueco, resumen, sugerenciaDe } from '../../dominio/tablero.js';
 
 const { t } = useI18n();
-const { nombreProteina, nombreHueco, diaCorto, diaLargo, fechaMedia } = useFormato();
+const { nombreProteina, nombreHueco, diaCorto, diaLargo, delDia, alDia, mayuscula } = useFormato();
 const datos = useTablero();
 const { errorLectura } = datos;
 const dialogoDeshacer = ref(null);
@@ -200,7 +200,7 @@ function etiquetaHueco(h) {
   <div ref="raiz" @keydown.esc="cancelar">
     <h1>{{ t('semana.titulo') }}</h1>
     <p class="secundario">
-      {{ t('semana.rango', { desde: fechaMedia(dias[0].fecha), hasta: fechaMedia(dias[6].fecha) }) }}
+      {{ t('semana.rango', { desde: mayuscula(delDia(dias[0].fecha)), hasta: alDia(dias[6].fecha) }) }}
     </p>
     <RouterLink class="enlace historial" :to="{ name: 'historial' }">{{ t('nav.historial') }}</RouterLink>
     <AvisoError :clave="errorLectura" />

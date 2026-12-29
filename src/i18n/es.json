@@ -53,7 +53,8 @@
     "tablero_cambiado": "El tablero había cambiado en otro dispositivo. Ya lo ves al día: vuelve a hacer el cambio.",
     "demasiadas_raciones": "Las raciones suman más de 14. Quita alguna.",
     "faltan_datos": "Faltan datos. Vuelve a abrir la ficha.",
-    "tablero_sin_guardar": "El último cambio del tablero no se ha guardado: vuelve a hacerlo."
+    "tablero_sin_guardar": "El último cambio del tablero no se ha guardado: vuelve a hacerlo.",
+    "medicion_repetida": "Ese día ya tiene una medición. Corrígela en la lista."
   },
   "acceso": {
     "entrar": "Entrar",
@@ -163,7 +164,9 @@
     "salir": "Salir sin guardar",
     "objetivos": "Objetivos",
     "registros": "Registros",
-    "pauta": "Pauta"
+    "pauta": "Pauta",
+    "resumen": "Resumen",
+    "medidas": "Medidas"
   },
   "alimentos": {
     "buscar": "Escribe para buscar y añadir",
@@ -279,7 +282,7 @@
   },
   "semana": {
     "titulo": "Semana",
-    "rango": "Del {desde} al {hasta}",
+    "rango": "{desde} {hasta}",
     "tablero": "Tablero de proteínas",
     "por_colocar": "Por colocar",
     "todo_colocado": "Lo tienes todo colocado. Toca una tarjeta para moverla.",
@@ -308,11 +311,6 @@
     "de": "{n} de {v}",
     "exceso": "{n} de más"
   },
-  "proximamente": {
-    "evolucion": "Aquí verás el peso y las medidas de cada visita.",
-    "estado": "Todavía no está disponible.",
-    "ir": "Ir a la semana"
-  },
   "objetivos": {
     "plantilla_aviso": "Aún no tiene objetivos. Esta es la plantilla: cambia lo necesario y guárdala.",
     "sentido": "Mínimo o máximo",
@@ -333,7 +331,7 @@
     "anterior": "Anterior",
     "siguiente": "Siguiente",
     "tipo": "Qué",
-    "semana_del": "Semana del {fecha}",
+    "semana_del": "Semana {fecha}",
     "mes_ayuda": "Cada columna es una semana, con la fecha del lunes.",
     "cumplido": "Cumplido",
     "no_cumplido": "No cumplido",
@@ -350,9 +348,9 @@
     "semana_que_viene": "La semana que viene (lunes {fecha})",
     "desde_ayuda": "Las semanas anteriores no cambian.",
     "usar_plantilla": "Volver a la plantilla",
-    "quitar": "Quitar los cambios del {fecha}",
+    "quitar": "Quitar los cambios {fecha}",
     "guardadas": "Versiones guardadas: {fechas}",
-    "quitar_titulo": "¿Quieres quitar los cambios del {fecha}?",
+    "quitar_titulo": "¿Quieres quitar los cambios {fecha}?",
     "quitar_texto": "Seguirá valiendo lo que hay ahora. Lo que no hayas guardado se perderá.",
     "quitar_accion": "Quitarlos"
   },
@@ -426,5 +424,39 @@
     "hecho": "Detalle apuntado.",
     "deshacer_titulo": "¿Quieres deshacer esta comida?",
     "deshacer_texto": "También se borrará el detalle que has apuntado."
+  },
+  "medida": {
+    "peso_kg": "Peso",
+    "cintura_max_cm": "Cintura máxima",
+    "cintura_min_cm": "Cintura mínima",
+    "cadera_cm": "Cadera"
+  },
+  "medidas": {
+    "ninguna": "Aún no hay ninguna medición.",
+    "tabla": "Mediciones, de la más reciente a la más antigua",
+    "medida": "Medida",
+    "valor": "Valor",
+    "anterior": "Desde la anterior",
+    "primera": "Desde la primera",
+    "quien": "Las medidas las apunta tu nutricionista en cada visita.",
+    "nueva": "Nueva medición",
+    "corregir": "Corregir la medición",
+    "fecha": "Fecha",
+    "corregir_de": "Corregir la {fecha}",
+    "borrar_de": "Borrar la {fecha}",
+    "borrar": "Borrar",
+    "borrar_titulo": "¿Quieres borrar la medición {fecha}?",
+    "borrar_texto": "No se puede deshacer.",
+    "lista": "Mediciones apuntadas"
+  },
+  "resumen": {
+    "cumplimiento": "Objetivos por semanas",
+    "sin_semanas": "Aún no ha terminado ninguna semana entera desde la medición {fecha}.",
+    "desde_medicion": "Desde la medición {fecha}: 1 semana entera, a partir {desde}. | Desde la medición {fecha}: {n} semanas enteras, a partir {desde}.",
+    "sin_medicion": "Aún no hay mediciones. Última semana entera, a partir {desde}. | Aún no hay mediciones. Últimas {n} semanas enteras, a partir {desde}.",
+    "sin_objetivos": "En esas semanas no tenía objetivos.",
+    "ultima": "Última medición",
+    "respecto_anterior": "{n} desde la anterior",
+    "recortado": "Última semana entera, a partir {desde}. | Últimas {n} semanas enteras, a partir {desde}. La medición {fecha} es anterior."
   }
 }

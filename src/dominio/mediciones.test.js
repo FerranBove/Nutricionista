@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { conDiferencias, cumplimientoDesde, puntos, semanasDesde } from './mediciones.js';
+import { conDiferencias, cumplimientoDesde, etiquetasEje, medicionDeResumen, puntos, semanasDesde } from './mediciones.js';
 
 const m = (fecha, peso_kg, cadera_cm = null) => ({ id: fecha, fecha, peso_kg, cintura_max_cm: null, cintura_min_cm: null, cadera_cm });
 
@@ -28,4 +28,16 @@ it('resume el cumplimiento sin contar semanas sin objetivo', () => {
   const r = cumplimientoDesde(['2026-11-30', '2026-12-07', '2026-12-14', '2026-12-21'], '2026-12-29',
     (l) => (l >= '2026-12-07' ? o : undefined), (d) => valores[d] ?? null);
   expect(r).toEqual({ cumplidas: 1, falladas: 0, incompletas: 2, total: 3 });
+});
+it('el resumen parte de la última medición con alguna semana entera terminada', () => {
+  const fechas = ['2026-12-01', '2026-12-29', '2026-10-05'];
+  expect(medicionDeResumen(fechas, '2026-12-29')).toBe('2026-12-01');
+  expect(medicionDeResumen(['2026-12-29'], '2026-12-29')).toBe('2026-12-29');
+  expect(medicionDeResumen([], '2026-12-29')).toBeNull();
+});
+it('la gráfica escribe la primera fecha, la última y las que quepan', () => {
+  expect(etiquetasEje([0, 680, 687, 694], 290, 80)).toEqual([0, 694]);
+  expect(etiquetasEje([0, 28, 56, 84], 290, 56)).toEqual([0, 28, 56, 84]);
+  expect(etiquetasEje([0, 5, 50, 95, 100], 290, 56)).toEqual([0, 50, 100]);
+  expect(etiquetasEje([3, 4], 290, 56)).toEqual([3, 4]);
 });
