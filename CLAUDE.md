@@ -5,6 +5,7 @@ PWA (web instalable) para móvil y ordenador: seguimiento entre un nutricionista
 ## Leer antes de trabajar
 - `PLAN.md`: qué hace la app, reglas de negocio, datos, seguridad y fases. Es la referencia.
 - `DESIGN.md`: antes de tocar cualquier interfaz.
+- `PROGRESO.md`: qué está hecho, qué se ha decidido y qué falta.
 - `docs/diccionario.md`: alimentos, categorías y textos en catalán y castellano.
 
 Si algo del código contradice estos documentos, o un documento contradice a otro, avisar en lugar de elegir en silencio. Si una decisión cambia, actualizar el documento en el mismo commit.
@@ -61,13 +62,17 @@ Los dos procesos son independientes y pueden acabar en cualquier orden. Los camb
 - Nunca poner en el repositorio ni en un `VITE_*` la contraseña de la base de datos, claves `sb_secret_...` ni `service_role`. Si hace falta una, avisar al usuario y no pedirle que la pegue en el chat.
 
 ## Cómo trabajar
-1. Trabajar solo en la fase indicada. Proponer primero un plan breve y esperar el visto bueno.
-2. Implementar en pasos pequeños.
-3. Ejecutar `npm test` y `npm run build`, y corregir los errores.
-4. Decir al usuario qué probar y en qué pantalla.
-5. Hacer commit con un mensaje claro en español.
-6. Hacer push solo cuando el usuario lo pida.
-7. Tras el push, pedirle que compruebe la web publicada.
+Las fases 2 a 7 se hacen seguidas, sin esperar el visto bueno entre ellas (decisión del 29/12/2026). `PROGRESO.md` dice por dónde va el trabajo: si se corta la sesión, continuar desde ahí.
+
+En cada fase, por orden:
+1. Escribir un plan breve en `PROGRESO.md`.
+2. Implementar, con tests de las reglas y de RLS, incluido lo que NO se puede hacer.
+3. Ejecutar `npm test` y `npm run build`. No seguir si algo falla, ni quitar o debilitar un test para que pase.
+4. Lanzar un subagente que no haya escrito el código para revisar la fase contra `PLAN.md`: RLS, fechas, reglas de negocio, textos sin traducir y móvil. Corregir lo grave y repetir el paso 3.
+5. Apuntar en `PROGRESO.md` lo hecho, las decisiones, lo pendiente y lo que debe probar el usuario.
+6. Hacer commit, con mensaje claro en español, y push a `main`. Las migraciones, en un push anterior al de las pantallas que las usan.
+
+Ante una duda menor, elegir lo más sencillo que cumpla `PLAN.md` y apuntarlo. Parar y preguntar solo si hay que borrar o transformar datos existentes, hace falta una clave o un servicio de pago, dos reglas de `PLAN.md` se contradicen o un fallo de seguridad sigue sin resolverse. Nunca `push --force`.
 
 ## Base de datos
 - Todo cambio va en un archivo nuevo: `supabase/migrations/AAAAMMDDHHMMSS_descripcion.sql`, con fecha posterior a la última.
@@ -127,9 +132,9 @@ create policy "Cada usuario gestiona lo suyo" on public.ejemplo
 ## Estado
 - Infraestructura funcionando: probada la lectura de Supabase desde la web publicada (29/12/2026).
 - Fase 0 terminada y aprobada (29/12/2026).
-- Fase actual: 1. Parte A (base de datos) publicada; parte B (acceso, pacientes e invitaciones) hecha, pendiente de probar con el Supabase real y de push.
+- Fase 1 terminada y aprobada (29/12/2026).
+- Fases 2 a 7: ver `PROGRESO.md`.
 - Confirmación de email: debe estar desactivada en Supabase solo durante las pruebas.
 - Hoy y Semana siguen con datos ficticios de `src/composables/useMuestra.js`, avisados en pantalla con «Dades de mostra», hasta las fases 2 y 4.
-- Hasta el push de la parte B, la web publicada no tiene login ni consulta Supabase.
 
 Mantener este archivo al día cuando cambie algo de lo anterior.

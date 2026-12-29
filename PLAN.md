@@ -268,7 +268,7 @@ docs/diccionario.md
 
 ## 7. Fases
 
-Una fase por conversación. No pasar a la siguiente sin el visto bueno del usuario.
+Las fases 0 y 1 se aprobaron una a una. Las fases 2 a 7 se hacen seguidas, sin esperar el visto bueno entre ellas; el avance y las decisiones se apuntan en `PROGRESO.md`.
 
 **Fase 0. Base y estilo.** Vue, rutas, idiomas, tests, estilos de `DESIGN.md`, icono nuevo y dos pantallas de muestra con datos ficticios: Hoy y Semana.
 *Hecho cuando:* se ven bien a 360 px y 1280 px, se cambia de idioma y el usuario aprueba el estilo.
