@@ -28,7 +28,8 @@ async function revision(id) {
   const [r] = await real(`select f.otras_alergias,
       (select coalesce(jsonb_agg(alergeno_id), '[]') from paciente_alergenos where paciente_id = f.id) as alergenos,
       (select coalesce(jsonb_agg(alimento_id), '[]') from paciente_alimentos where paciente_id = f.id and motivo = 'alergia') as alergias,
-      (select jsonb_agg(to_jsonb(h)) from menu_huecos h where h.menu_id = m.id) as huecos
+      (select jsonb_agg(to_jsonb(h)) from menu_huecos h where h.menu_id = m.id) as huecos,
+      (select jsonb_build_object('nombre', m.nombre, 'huecos', jsonb_agg(to_jsonb(h))) from menu_huecos h where h.menu_id = m.id) as antes
     from menus m join pacientes f on f.id = m.paciente_id where m.id = '${id}'`);
   return r;
 }
@@ -213,6 +214,84 @@ describe('alergias al publicar', () => {
     await real(`update pacientes set otras_alergias = 'Làtex' where id = '${FICHA_A}'`);
     await expect(publicar(NUTRI, await conPlato({ ingredientes_completos: false }))).rejects.toThrow('plato_incompleto');
     await publicar(NUTRI, await conPlato({}));
+  });
+});
+
+describe('corregir un menú publicado', () => {
+  const corregir = async (usuario, id, lista, { nombre = ' Corregit ', revisado } = {}) =>
+    api(usuario, 'select corregir_menu($1, $2, $3::jsonb, $4::jsonb)', [id, nombre, JSON.stringify(lista), JSON.stringify(revisado === undefined ? await revision(id) : revisado)]);
+  const publicado = async (opciones) => {
+    const id = await menu(NUTRI, opciones);
+    await publicar(NUTRI, id);
+    return id;
+  };
+  const verPlatos = (usuario) => filas(usuario, 'select plato_id from menu_huecos where plato_id is not null');
+
+  it('cambia el nombre y los platos, y el paciente ve el corregido', async () => {
+    const [viejo, nuevo] = [await plato(), await plato(NUTRI, { nombre_ca: 'Nou' })];
+    const id = await publicado({ lista: huecos(viejo) });
+    await corregir(NUTRI, id, huecos(nuevo));
+    expect(await filas(PAC_A, 'select id, nombre, estado, vigente_desde::text from menus')).toEqual([{ id, nombre: 'Corregit', estado: 'publicado', vigente_desde: f.lunes }]);
+    expect(await verPlatos(PAC_A)).toEqual([{ plato_id: nuevo }]);
+    expect(await filas(PAC_A, 'select 1 from menu_huecos')).toHaveLength(14);
+    // La marca no queda puesta: a mano sigue sin poderse
+    expect(await afectadas(NUTRI, 'delete from menu_huecos')).toBe(0);
+    await expect(api(NUTRI, "update menus set nombre = 'x'")).rejects.toThrow('menu_no_borrador');
+  });
+  it('también uno que empezó hace semanas, y sin cambiarle la fecha', async () => {
+    const id = await publicado();
+    await real('alter table menus disable trigger validar_publicacion');
+    await real(`update menus set vigente_desde = '${f.anterior}'`);
+    await real('alter table menus enable trigger validar_publicacion');
+    await corregir(NUTRI, id, huecos());
+    expect(await real('select nombre, vigente_desde::text from menus')).toEqual([{ nombre: 'Corregit', vigente_desde: f.anterior }]);
+  });
+  it('solo su nutricionista, y solo si está publicado', async () => {
+    const id = await publicado();
+    for (const otro of [PAC_A, PAC_B, NUTRI_2, NUEVO]) await expect(corregir(otro, id, huecos())).rejects.toThrow('sin_cambios');
+    await expect(corregir(null, id, huecos())).rejects.toThrow(SIN_PERMISO);
+    await expect(corregir(NUTRI, await menu(NUTRI, { desde: f.siguiente }), huecos())).rejects.toThrow('menu_no_publicado');
+    await expect(corregir(NUTRI, id, huecos(await plato(NUTRI_2)))).rejects.toThrow(RLS);
+    await afectadas(NUTRI, `update menus set estado = 'archivado' where id = '${id}'`);
+    await expect(corregir(NUTRI, id, huecos())).rejects.toThrow('menu_no_publicado');
+  });
+  it('no deja colar alérgenos ni platos incompletos, y el menú queda como estaba', async () => {
+    const [bueno, malo, incompleto] = [await plato(NUTRI, { alimentos: PLATO.alimentos.slice(1, 2) }), await plato(), await plato(NUTRI, { alimentos: PLATO.alimentos.slice(1, 2), ingredientes_completos: false })];
+    await real(`insert into paciente_alergenos values ('${FICHA_A}', 'crustaceos')`);
+    const id = await publicado({ lista: huecos(bueno) });
+    await expect(corregir(NUTRI, id, huecos(malo))).rejects.toThrow('menu_con_alergenos');
+    await expect(corregir(NUTRI, id, huecos(incompleto))).rejects.toThrow('plato_incompleto');
+    expect(await verPlatos(PAC_A)).toEqual([{ plato_id: bueno }]);
+    expect(await real('select nombre from menus')).toEqual([{ nombre: 'Menú' }]);
+  });
+  it('exige haber revisado las alergias de ahora y los 14 huecos', async () => {
+    const id = await publicado();
+    const antes = await revision(id);
+    for (const nada of [null, {}, { ...antes, alergias: null }, { ...antes, antes: null }, { ...antes, antes: { nombre: 'Menú' } }]) await expect(corregir(NUTRI, id, huecos(), { revisado: nada })).rejects.toThrow('falta_revision');
+    await expect(corregir(NUTRI, id, huecos().slice(1))).rejects.toThrow('faltan_datos');
+    await expect(corregir(NUTRI, id, [...huecos().slice(1), huecos()[1]])).rejects.toThrow(/duplicate key/);
+    await real(`insert into paciente_alergenos values ('${FICHA_A}', 'soja')`);
+    await expect(corregir(NUTRI, id, huecos(), { revisado: antes })).rejects.toThrow('revision_anticuada');
+  });
+  it('no pisa lo que se ha corregido en otro dispositivo', async () => {
+    const p = await plato();
+    const id = await publicado();
+    const antes = await revision(id);
+    await corregir(NUTRI, id, huecos(p), { nombre: 'Menú' });
+    await expect(corregir(NUTRI, id, huecos(), { revisado: antes })).rejects.toThrow('revision_anticuada');
+    expect(await verPlatos(PAC_A)).toEqual([{ plato_id: p }]);
+    const luego = await revision(id);
+    await corregir(NUTRI, id, huecos(p), { nombre: 'Un altre nom' });
+    await expect(corregir(NUTRI, id, huecos(p), { revisado: luego })).rejects.toThrow('revision_anticuada');
+  });
+  it('si el paciente ya comió el plato que se quita, lo sigue viendo y puede corregir la comida', async () => {
+    const [comido, otro] = [await plato(), await plato(NUTRI, { nombre_ca: 'Nou' })];
+    const id = await publicado({ lista: huecos(comido) });
+    await api(PAC_A, "insert into comidas (paciente_id, fecha, momento, plato_id) values ($1, $2, 'comida', $3)", [FICHA_A, f.hoy, comido]);
+    await corregir(NUTRI, id, huecos(otro));
+    expect(await filas(PAC_A, `select 1 from platos where id = '${comido}'`)).toHaveLength(1);
+    expect(await afectadas(PAC_A, "update comidas set nota = 'bo'")).toBe(1);
+    expect(await filas(PAC_B, 'select 1 from platos')).toEqual([]);
   });
 });
 
