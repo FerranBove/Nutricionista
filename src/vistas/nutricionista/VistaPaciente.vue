@@ -13,6 +13,7 @@ const { id } = defineProps({ id: { type: String, required: true } });
 const PESTANAS = [
   ['ficha', 'ficha.datos'],
   ['ficha_objetivos', 'ficha.objetivos'],
+  ['ficha_registros', 'ficha.registros'],
   ['ficha_acceso', 'ficha.acceso']
 ];
 const { t } = useI18n();

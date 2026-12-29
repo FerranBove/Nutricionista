@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { createI18n } from 'vue-i18n';
-import { evaluarPeriodo } from '../dominio/objetivos.js';
+import { evaluarPeriodo, evaluarSemana } from '../dominio/objetivos.js';
 import ca from '../i18n/ca.json';
 import { fraseProgreso } from './useProgreso.js';
 
@@ -23,5 +23,9 @@ it('un máximo de cero no dice que se haya llegado al máximo', () => {
   const nada = { ...dulce, valor: 0 };
   expect(frase(nada, HOY)).toContain("L'objectiu és no passar de zero");
   expect(frase(nada, HOY, { [HOY]: 1 })).toContain('Has passat el màxim');
+});
+it('resume en la semana un objetivo diario', () => {
+  const r = evaluarSemana(fruta, '2026-12-28', HOY, (d) => (d === '2026-12-28' ? 1 : null));
+  expect(fraseProgreso(t, fruta, r)).toBe('1 de 7 dies. Falta 1 dia per apuntar');
 });
 it('sin objetivo', () => expect(fraseProgreso(t, undefined, undefined)).toBe('Sense objectiu'));

@@ -12,7 +12,8 @@
     "menu": "Menú",
     "evolucion": "Evolución",
     "pacientes": "Pacientes",
-    "perfil": "Perfil"
+    "perfil": "Perfil",
+    "historial": "Historial"
   },
   "version": {
     "texto": "Hay una versión nueva.",
@@ -157,7 +158,8 @@
     "salir_titulo": "¿Quieres salir sin guardar?",
     "salir_texto": "Se perderán los cambios que has hecho.",
     "salir": "Salir sin guardar",
-    "objetivos": "Objetivos"
+    "objetivos": "Objetivos",
+    "registros": "Registros"
   },
   "alimentos": {
     "buscar": "Escribe para buscar y añadir",
@@ -264,7 +266,8 @@
     "faltan_dias": "Falta 1 día por apuntar | Faltan {n} días por apuntar",
     "incompleto": "Datos incompletos",
     "ninguno": "Sin objetivo",
-    "cero": "El objetivo es no pasar de cero"
+    "cero": "El objetivo es no pasar de cero",
+    "dias_cumplidos": "{n} de {v} días"
   },
   "semana": {
     "titulo": "Semana",
@@ -324,5 +327,24 @@
     "quitar_titulo": "¿Quieres quitar los objetivos del {fecha}?",
     "quitar_texto": "Seguirán valiendo los que hay ahora. Lo que no hayas guardado se perderá.",
     "quitar_accion": "Quitarlos"
+  },
+  "historial": {
+    "vista": "Qué quieres ver",
+    "dia": "Día",
+    "semana": "Semana",
+    "mes": "Mes",
+    "anterior": "Anterior",
+    "siguiente": "Siguiente",
+    "tipo": "Qué",
+    "semana_del": "Semana del {fecha}",
+    "mes_ayuda": "Cada columna es una semana, con la fecha del lunes.",
+    "cumplido": "Cumplido",
+    "no_cumplido": "No cumplido",
+    "en_curso": "En curso",
+    "incompleto": "Faltan datos",
+    "sin_datos": "Sin datos",
+    "sin_objetivo": "Sin objetivo",
+    "sin_nada": "Sin datos o sin objetivo",
+    "cambiar": "Cambiar este día"
   }
 }

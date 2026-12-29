@@ -55,8 +55,8 @@ Usar `rem`. Los campos de formulario, a 16 px o más, para que iPhone no haga zo
 - Radios según función: tarjeta de proteína 14 px, botones y campos 8 px, bloques de contenido 0.
 - Las listas de contadores son **filas separadas por líneas**, no una tarjeta por fila.
 - Sombra solo en la tarjeta que se está moviendo.
-- Zonas táctiles de 48 × 48 px. Respetar `safe-area-inset`.
-- Todo alineado a la izquierda. Números de tablas a la derecha.
+- Zonas táctiles de 48 × 48 px. Excepción: las cabeceras de las tablas del historial miden 48 px de alto, pero menos de ancho, porque siete columnas no caben a 360 px; hay otra vía, las vistas y las flechas. Respetar `safe-area-inset`.
+- Todo alineado a la izquierda. Números de tablas a la derecha, salvo en el historial, centrados bajo su día.
 
 ## Pantallas clave
 

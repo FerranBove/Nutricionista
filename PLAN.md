@@ -47,7 +47,7 @@ Plantilla inicial, editable para cada paciente:
 - **Sin dato no es cero.** Un día sin apuntar se muestra como «sin apuntar» y se avisa de cuántos faltan. El 0 se guarda solo si la persona lo indica. Sin apuntar se ve «–» (en cardio, el campo vacío). El botón − está desactivado si no hay nada que restar. El botón «El resto, cero» rellena con 0 lo no apuntado de ese día.
 - Estados de un mínimo: `en_curso`, `conseguido`; `no_conseguido` solo cuando el periodo ha terminado.
 - Estados de un máximo: `dentro`, `al_limite` (igual al máximo), `superado`.
-- Con días sin apuntar en un periodo terminado, un máximo `dentro` y un mínimo `no_conseguido` se marcan como «datos incompletos».
+- Con días sin apuntar en un periodo terminado, un máximo `dentro` y un mínimo `no_conseguido` se marcan como «datos incompletos». En el resumen del mes, también un máximo `al_limite`: uno más en un día sin apuntar ya lo superaría.
 - Los objetivos diarios se resumen en la semana como «5 de 7 días».
 - Los cambios de objetivos y de pauta empiezan siempre en lunes. Cada semana se evalúa con la versión vigente ese lunes; cambiarla no altera semanas anteriores.
 - No se puede apuntar en fechas futuras. Sí modificar cualquier día pasado.

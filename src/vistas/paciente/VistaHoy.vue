@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRoute, useRouter } from 'vue-router';
 import AvisoError from '../../componentes/AvisoError.vue';
 import Contador from '../../componentes/Contador.vue';
 import Icono from '../../componentes/Icono.vue';
@@ -15,6 +16,7 @@ import { useMuestra } from '../../composables/useMuestra.js';
 import { useProgreso } from '../../composables/useProgreso.js';
 import { useRegistros } from '../../composables/useRegistros.js';
 import { lunesDe } from '../../dominio/fechas.js';
+import { fechaValida } from '../../dominio/historial.js';
 import { TIPOS, evaluarPeriodo, sinDato, vigentes } from '../../dominio/objetivos.js';
 
 const { t } = useI18n();
@@ -25,7 +27,14 @@ const { valor, apuntar, errorLectura } = registros;
 const progreso = useProgreso();
 const { aviso, comer, deshacer } = useComidas();
 
-const dia = ref(hoy.value);
+// Desde el historial se puede venir a cambiar un día concreto
+// La dirección manda: sin día, es hoy, aunque pase la medianoche
+const ruta = useRoute();
+const router = useRouter();
+const dia = computed({
+  get: () => fechaValida(ruta.query.dia, hoy.value),
+  set: (d) => router.replace({ query: { ...ruta.query, dia: d === hoy.value ? undefined : d } })
+});
 const lunes = computed(() => lunesDe(dia.value));
 // Datos de muestra, solo de esta semana y la anterior, hasta la fase 4
 const comidas = computed(() => (tablero(lunes.value)?.huecos ?? []).filter((h) => h.fecha === dia.value));
@@ -37,8 +46,6 @@ document.addEventListener('visibilitychange', alVolver);
 onBeforeUnmount(() => document.removeEventListener('visibilitychange', alVolver));
 
 watch(dia, () => { aviso.value = ''; });
-// Si cambia el día con la app abierta y se estaba en «hoy», se sigue en «hoy»
-watch(hoy, (nuevo, viejo) => { if (dia.value === viejo) dia.value = nuevo; });
 
 const objetivos = computed(() => vigentes(registros.versiones.value ?? [], lunes.value));
 const contadores = computed(() =>
@@ -130,7 +137,10 @@ const etiqueta = (accion, h) =>
     </div>
 
     <section class="contadores" aria-labelledby="titulo-contadores">
-      <h2 id="titulo-contadores">{{ t('hoy.contadores') }}</h2>
+      <div class="cabecera-contadores">
+        <h2 id="titulo-contadores">{{ t('hoy.contadores') }}</h2>
+        <RouterLink class="enlace" :to="{ name: 'historial', query: { vista: 'semana', fecha: dia } }">{{ t('nav.historial') }}</RouterLink>
+      </div>
       <template v-if="registros.leida(lunes)">
         <Contador v-for="c in contadores" :key="c.id" :tipo="c.id" :unidad="c.unidad" :estado="c.estado"
           :progreso="c.progreso" :model-value="valor(dia, c.id)" @update:model-value="apuntar(dia, c.id, $event)" />
@@ -169,7 +179,13 @@ li h2 { font-size: 1rem; }
 .aviso { margin-top: 8px; padding: 12px; border-left: 4px solid var(--berenjena); background: var(--superficie); }
 
 .contadores { margin-top: 24px; }
-.contadores h2 { padding-bottom: 8px; border-bottom: 1px solid var(--linea); }
+.cabecera-contadores {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--linea);
+}
+.cabecera-contadores a { display: flex; align-items: center; min-height: var(--tactil); }
 .completo { margin-top: 16px; }
 
 @media (min-width: 900px) {

@@ -5,7 +5,7 @@ Si se corta la sesión, continuar por la primera fase sin marcar como publicada.
 | Fase | Estado |
 |---|---|
 | 2. Objetivos y registro diario | publicada (29/12/2026) |
-| 3. Historial | |
+| 3. Historial | publicada (29/12/2026) |
 | 4. Pauta y tablero | |
 | 5. Medidas | |
 | 6. Platos y menús | |
@@ -40,3 +40,26 @@ Si se corta la sesión, continuar por la primera fase sin marcar como publicada.
 - Nutricionista: Objectius, guardar la plantilla, cambiar algo para la semana que viene y quitarlo.
 - Paciente: apuntar en Hoy y en días pasados, recargar, y apuntar en modo avión y reintentar.
 - En iPhone: escribir los minutos de cardio y tocar directamente otro botón.
+
+## Fase 3. Historial
+
+**Plan**
+- Dominio: semanas de un mes y cumplimiento de cada objetivo en una semana.
+- Una sola pantalla con día, semana y mes, para el paciente (desde Hoy y Semana) y para el nutricionista (pestaña Registros, solo lectura).
+- Semana: tabla de 9 tipos por 7 días. Mes: cumplimiento por semanas.
+- La vista y la fecha van en la dirección, para que funcione «atrás».
+- Sin cambios en la base de datos. Las comidas se añadirán en la fase 4.
+
+**Hecho:** todo lo del plan. Desde la vista de día, el paciente puede ir a cambiarlo.
+
+**Revisión independiente:** sin fallos de permisos. Se han corregido: Hoy se quedaba en el día abierto desde el historial, el mes daba por cumplido un máximo justo en el límite con días sin apuntar y el historial no se actualizaba al guardarse algo pendiente. También el año en fechas de otros años y el foco del teclado.
+
+**Decisiones**
+- El mes agrupa por semanas enteras: una semana a caballo sale en los dos meses.
+- Un objetivo diario sale «En curso» hasta el domingo, aunque ya haya un día fallado.
+- En el mes, un máximo justo en el límite con días sin apuntar es «Faltan datos» (aclarado en `PLAN.md`).
+- El nutricionista ve las mismas frases que el paciente («Llevas 4 de 11»).
+
+**Qué probar**
+- Paciente: Historial desde Hoy, pasar de mes a semana y a día, cambiar un día y volver atrás.
+- Nutricionista: pestaña Registros de un paciente con datos.

@@ -12,7 +12,8 @@
     "menu": "Menú",
     "evolucion": "Evolució",
     "pacientes": "Pacients",
-    "perfil": "Perfil"
+    "perfil": "Perfil",
+    "historial": "Historial"
   },
   "version": {
     "texto": "Hi ha una versió nova.",
@@ -157,7 +158,8 @@
     "salir_titulo": "Vols sortir sense desar?",
     "salir_texto": "Es perdran els canvis que has fet.",
     "salir": "Surt sense desar",
-    "objetivos": "Objectius"
+    "objetivos": "Objectius",
+    "registros": "Registres"
   },
   "alimentos": {
     "buscar": "Escriu per buscar i afegir",
@@ -264,7 +266,8 @@
     "faltan_dias": "Falta 1 dia per apuntar | Falten {n} dies per apuntar",
     "incompleto": "Dades incompletes",
     "ninguno": "Sense objectiu",
-    "cero": "L'objectiu és no passar de zero"
+    "cero": "L'objectiu és no passar de zero",
+    "dias_cumplidos": "{n} de {v} dies"
   },
   "semana": {
     "titulo": "Setmana",
@@ -324,5 +327,24 @@
     "quitar_titulo": "Vols treure els objectius del {fecha}?",
     "quitar_texto": "Continuaran valent els que hi ha ara. El que no hagis desat es perdrà.",
     "quitar_accion": "Treu-los"
+  },
+  "historial": {
+    "vista": "Què vols veure",
+    "dia": "Dia",
+    "semana": "Setmana",
+    "mes": "Mes",
+    "anterior": "Anterior",
+    "siguiente": "Següent",
+    "tipo": "Què",
+    "semana_del": "Setmana del {fecha}",
+    "mes_ayuda": "Cada columna és una setmana, amb la data del dilluns.",
+    "cumplido": "Complert",
+    "no_cumplido": "No complert",
+    "en_curso": "En curs",
+    "incompleto": "Falten dades",
+    "sin_datos": "Sense dades",
+    "sin_objetivo": "Sense objectiu",
+    "sin_nada": "Sense dades o sense objectiu",
+    "cambiar": "Canvia aquest dia"
   }
 }

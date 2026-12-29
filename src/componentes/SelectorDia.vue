@@ -29,7 +29,7 @@ function saltar(semanas) {
 
 <template>
   <div class="fecha">
-    <h1>{{ fechaLarga(dia) }}</h1>
+    <h1>{{ fechaLarga(dia, dia.slice(0, 4) !== hoy.slice(0, 4)) }}</h1>
     <button type="button" class="boton-icono" :aria-label="t('hoy.semana_anterior')"
       :aria-disabled="!hayAnterior" @click="saltar(-1)"><Icono nombre="anterior" /></button>
     <button type="button" class="boton-icono" :aria-label="t('hoy.semana_siguiente')"

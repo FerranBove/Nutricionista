@@ -176,6 +176,7 @@ function etiquetaHueco(h) {
     <p class="secundario">
       {{ t('semana.rango', { desde: fechaMedia(dias[0].fecha), hasta: fechaMedia(dias[6].fecha) }) }}
     </p>
+    <RouterLink class="enlace historial" :to="{ name: 'historial' }">{{ t('nav.historial') }}</RouterLink>
     <p v-if="aviso" class="aviso">{{ aviso }}</p>
 
     <section class="tablero" :aria-label="t('semana.tablero')">
@@ -281,6 +282,7 @@ function etiquetaHueco(h) {
 </template>
 
 <style scoped>
+.historial { display: inline-flex; align-items: center; min-height: var(--tactil); }
 .aviso { margin-top: 12px; padding: 12px; border-left: 4px solid var(--berenjena); background: var(--superficie); }
 
 /* Móvil: una fila por día */
